@@ -11,7 +11,7 @@ Proyecto de práctica del primer parcial de Programación Móvil. El caso de apl
 
 El repositorio reúne ambas aplicaciones, con dependencias y ejecución independientes. La arquitectura inicial es un frontend y una API modular; aún no se han definido microservicios.
 
-## Estructura prevista
+## Estructura
 
 ```text
 frontend/             Aplicación Angular
@@ -21,9 +21,91 @@ docs/                 Decisiones y evidencias
 .github/workflows/    Automatización
 ```
 
-## Estado inicial
+## Preparar el entorno
 
-Este primer avance establece el alcance y el flujo de trabajo. La creación de las aplicaciones se realizará en la rama `chore/estructura-inicial`. El registro de observaciones, la autenticación y el modelo de visión se implementarán en tareas posteriores. Todavía no hay un modelo entrenado ni resultados agrícolas validados.
+Requisitos: Node.js 22.14.0 (o una versión compatible con Angular 21), npm, Python 3.13 y Git. Docker Desktop se necesita solo si se ejecuta MongoDB con Compose. Referencia de compatibilidad: https://angular.dev/reference/versions.
+
+Desde la raíz del repositorio, en PowerShell:
+
+```powershell
+npm.cmd ci --prefix frontend
+python -m venv backend/.venv
+.\backend\.venv\Scripts\python.exe -m pip install -r backend/requirements.lock.txt
+Copy-Item backend/.env.example backend/.env
+```
+
+No sobrescribir un `.env` que ya tenga configuración propia. El archivo `requirements.lock.txt` fija las versiones del entorno de desarrollo y pruebas; `requirements.txt` y `requirements-dev.txt` declaran las dependencias directas.
+
+## Ejecutar las aplicaciones
+
+En una terminal situada en la raíz, iniciar FastAPI:
+
+```powershell
+.\backend\.venv\Scripts\python.exe -m uvicorn app.main:app --app-dir backend --reload --host 127.0.0.1 --port 8000
+```
+
+En otra terminal, también desde la raíz, iniciar Angular:
+
+```powershell
+npm.cmd start --prefix frontend
+```
+
+- Interfaz: http://localhost:4200.
+- Documentación de la API: http://127.0.0.1:8000/docs.
+- Disponibilidad de la API: http://127.0.0.1:8000/api/health.
+- Disponibilidad de MongoDB: http://127.0.0.1:8000/api/health/database.
+
+Angular redirige `/api/**` al backend mediante `frontend/proxy.conf.json`. Si la API está detenida, la pantalla muestra un fallo de conexión y permite reintentar. La comprobación de la API no verifica la base de datos.
+
+## MongoDB local
+
+Con Docker Desktop ejecutándose, desde la raíz:
+
+```powershell
+docker compose up -d mongodb
+```
+
+La base escucha solo en la interfaz local, en el puerto 27017. Esta configuración sin autenticación está destinada a desarrollo local. El volumen `mongodb_data` conserva los datos fuera de Git. Para detener el servicio conservando los datos:
+
+```powershell
+docker compose stop mongodb
+```
+
+La API puede arrancar sin MongoDB; la comprobación específica de la base devuelve 503 mientras no esté disponible. En este avance todavía no hay colecciones de observaciones ni persistencia de datos agrícolas.
+
+## Comprobaciones
+
+Desde la raíz:
+
+```powershell
+npm.cmd test --prefix frontend -- --watch=false
+npm.cmd run build --prefix frontend
+```
+
+Para el backend, entrar en su carpeta:
+
+```powershell
+cd backend
+.\.venv\Scripts\python.exe -m ruff check .
+.\.venv\Scripts\python.exe -m ruff format --check .
+.\.venv\Scripts\python.exe -m pytest -q
+```
+
+La prueba de integración se omite si no se habilita de forma explícita. Con MongoDB disponible se puede ejecutar desde `backend/`:
+
+```powershell
+$env:MONGODB_INTEGRATION_TEST = '1'
+.\.venv\Scripts\python.exe -m pytest -q
+Remove-Item Env:MONGODB_INTEGRATION_TEST
+```
+
+GitHub Actions prepara una instancia temporal de MongoDB y ejecuta también esa prueba. El pipeline comprueba el backend, prueba Angular, lo construye y guarda su distribución como artefacto descargable; no publica un sitio ni despliega la API.
+
+## Estado del primer avance
+
+El avance de `chore/estructura-inicial` incluye las aplicaciones, las comprobaciones de disponibilidad y el pipeline. Se verificaron tres pruebas del frontend, tres pruebas unitarias del backend, la construcción de Angular y la comunicación HTTP entre las aplicaciones. La prueba contra MongoDB real quedó omitida porque Docker Desktop no estaba ejecutándose. Las ejecuciones remotas de GitHub Actions están pendientes de conectar el repositorio.
+
+El registro de observaciones, la autenticación y el modelo de visión se implementarán en tareas posteriores. Todavía no hay un modelo entrenado ni resultados agrícolas validados. El detalle de las comprobaciones está en [el registro de avances](docs/avances.md).
 
 Consulta [la especificación inicial](specs/001-inicializacion/spec.md), [el flujo de contribución](CONTRIBUTING.md) y [las decisiones de arquitectura](docs/arquitectura.md).
 
