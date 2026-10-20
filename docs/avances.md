@@ -19,8 +19,14 @@ El avance incluye Angular 21, FastAPI, configuración local de MongoDB, especifi
 
 Las pruebas y la comprobación HTTP se ejecutaron fuera del sandbox tras restricciones de archivos temporales y sockets locales. Estos bloqueos no correspondían a fallos de la aplicación.
 
-## Pendientes
+## Publicación y validación remota
 
-Docker Desktop estaba detenido; no se comprobó una conexión real con MongoDB. El workflow de CI incluye un servicio temporal de MongoDB y habilita la prueba de integración, pero su resultado remoto solo podrá registrarse después de publicar el repositorio.
+Se conectó el remoto [xGustavozzz/cacao_proy](https://github.com/xGustavozzz/cacao_proy) y se publicaron `main` y `chore/estructura-inicial`. El código de las aplicaciones se revisa en el [PR 1](https://github.com/xGustavozzz/cacao_proy/pull/1).
 
-Quedan pendientes conectar el remoto de GitHub, publicar las ramas, abrir el PR, obtener una revisión del otro integrante y configurar la protección de `main`, los issues y el tablero. La preparación desde este chat utilizó Codex; no constituye evidencia de uso de GitHub Copilot ni de ejecución de GitHub Spec Kit.
+En la [primera ejecución remota](https://github.com/xGustavozzz/cacao_proy/actions/runs/39439588026), el frontend aprobó las pruebas y la construcción. El backend no llegó a ejecutar pruebas porque MongoDB detectó un kernel incompatible en `ubuntu-latest`. Se ajustó el trabajo del backend a `ubuntu-22.04`; el motivo y las referencias están en [arquitectura](arquitectura.md). Las nuevas ejecuciones y sus resultados se consultan en el PR y en Actions.
+
+Docker Desktop estaba detenido en el equipo local. El workflow de CI incluye un servicio temporal de MongoDB y habilita la prueba real de integración.
+
+## Pendientes de colaboración
+
+Quedan pendientes una revisión del otro integrante, la fusión del PR, la protección de `main`, los issues y el tablero. La preparación desde este chat utilizó Codex; no constituye evidencia de uso de GitHub Copilot ni de ejecución de GitHub Spec Kit.

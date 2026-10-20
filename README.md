@@ -103,7 +103,9 @@ GitHub Actions prepara una instancia temporal de MongoDB y ejecuta también esa 
 
 ## Estado del primer avance
 
-El avance de `chore/estructura-inicial` incluye las aplicaciones, las comprobaciones de disponibilidad y el pipeline. Se verificaron tres pruebas del frontend, tres pruebas unitarias del backend, la construcción de Angular y la comunicación HTTP entre las aplicaciones. La prueba contra MongoDB real quedó omitida porque Docker Desktop no estaba ejecutándose. Las ejecuciones remotas de GitHub Actions están pendientes de conectar el repositorio.
+El avance de `chore/estructura-inicial` incluye las aplicaciones, las comprobaciones de disponibilidad y el pipeline. Se verificaron tres pruebas del frontend, tres pruebas unitarias del backend, la construcción de Angular y la comunicación HTTP entre las aplicaciones. La prueba contra MongoDB real quedó omitida localmente porque Docker Desktop no estaba ejecutándose; CI la ejecuta con una instancia temporal.
+
+El proyecto está publicado en [xGustavozzz/cacao_proy](https://github.com/xGustavozzz/cacao_proy). El avance se revisa en el [PR 1](https://github.com/xGustavozzz/cacao_proy/pull/1); las comprobaciones remotas se consultan en [GitHub Actions](https://github.com/xGustavozzz/cacao_proy/actions).
 
 El registro de observaciones, la autenticación y el modelo de visión se implementarán en tareas posteriores. Todavía no hay un modelo entrenado ni resultados agrícolas validados. El detalle de las comprobaciones está en [el registro de avances](docs/avances.md).
 

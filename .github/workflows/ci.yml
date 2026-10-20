@@ -17,7 +17,9 @@ concurrency:
 jobs:
   backend:
     name: Backend - estilo y pruebas
-    runs-on: ubuntu-latest
+    # MongoDB 8.0 no arranca con el kernel del runner ubuntu-latest actual.
+    # Ubuntu 22.04 usa kernel 6.8; revisar al cambiar las imágenes de GitHub.
+    runs-on: ubuntu-22.04
     timeout-minutes: 10
     defaults:
       run:
