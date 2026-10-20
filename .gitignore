@@ -1,0 +1,30 @@
+# Node y Angular
+node_modules/
+.angular/
+dist/
+coverage/
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# Configuración local y secretos
+.env
+.env.*
+!.env.example
+
+# Herramientas y archivos temporales
+.idea/
+.DS_Store
+Thumbs.db
+*.log
+tmp/
+
+# Los datos de MongoDB se guardan fuera de Git
+data/
