@@ -30,7 +30,7 @@ Registro e historial de observaciones, login, captura de fotografías, inferenci
 ## Tareas
 
 - [x] Definir el alcance, las convenciones de Git y la arquitectura inicial.
-- [ ] Generar Angular y preparar la pantalla de conexión.
-- [ ] Crear FastAPI, configuración de MongoDB y pruebas.
-- [ ] Preparar GitHub Actions y verificar las aplicaciones localmente.
-- [ ] Conectar el remoto, publicar las ramas y abrir el PR.
+- [x] Generar Angular y preparar la pantalla de conexión.
+- [x] Crear FastAPI, configuración de MongoDB y pruebas.
+- [x] Preparar GitHub Actions y verificar las aplicaciones localmente.
+- [x] Conectar el remoto, publicar las ramas y abrir el PR.

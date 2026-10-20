@@ -1,0 +1,45 @@
+<div class="page">
+  <header class="brand" aria-label="Inicio">
+    <span class="brand-mark" aria-hidden="true">C</span>
+    <span>Cacao <strong>Observa</strong></span>
+  </header>
+
+  <main>
+    <p class="eyebrow">OBSERVACIONES DE CAMPO</p>
+    <h1>Un registro para cuidar el cacao.</h1>
+    <p class="intro">
+      Un espacio para organizar observaciones de mazorcas y dar seguimiento a posibles
+      síntomas de moniliasis.
+    </p>
+
+    <section class="connection" aria-labelledby="connection-title">
+      <div>
+        <h2 id="connection-title">Estado de conexión</h2>
+        <p role="status" aria-live="polite">
+          @switch (apiStatus()) {
+            @case ('loading') {
+              Comprobando la conexión…
+            }
+            @case ('available') {
+              Conexión disponible.
+            }
+            @case ('unavailable') {
+              No se pudo conectar. Vuelve a intentarlo en unos momentos.
+            }
+          }
+        </p>
+      </div>
+      <button type="button" (click)="checkApi()" [disabled]="apiStatus() === 'loading'">
+        {{ apiStatus() === 'loading' ? 'Comprobando…' : 'Comprobar conexión' }}
+      </button>
+    </section>
+
+    <p class="scope">
+      Proyecto académico en desarrollo. El registro y el historial de observaciones estarán
+      disponibles en próximos avances.
+    </p>
+    <router-outlet />
+  </main>
+
+  <footer>Programación Móvil · Primer parcial</footer>
+</div>

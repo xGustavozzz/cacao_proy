@@ -17,3 +17,11 @@ FastAPI se conecta a MongoDB desde el servidor. El navegador no recibe la cadena
 - Una API modular permite iniciar la práctica con un proceso sencillo. Separar servicios requerirá definir límites, datos y despliegues independientes; las carpetas por sí solas no constituyen microservicios.
 - La disponibilidad de la API y de la base se consultan por separado. El backend puede arrancar aunque MongoDB esté detenido.
 - Los resultados agrícolas futuros serán orientativos. El alcance inicial no incluye un modelo de visión.
+
+## Compatibilidad del runner de CI
+
+La primera ejecución remota mostró que MongoDB 8.0 no podía arrancar con el kernel del runner `ubuntu-latest`. MongoDB documenta la incompatibilidad con los kernels Linux 6.19 a 7.0.13; la imagen de Ubuntu 22.04 de GitHub usa actualmente kernel 6.8. Por ello, el trabajo del backend fija temporalmente `ubuntu-22.04`. El frontend conserva `ubuntu-latest`.
+
+Revisar esta decisión cuando cambien las imágenes de GitHub, teniendo en cuenta la retirada programada del runner Ubuntu 22.04. No se omite la prueba de integración para hacer pasar CI.
+
+Referencias: [notas de MongoDB 8.0](https://www.mongodb.com/docs/manual/release-notes/8.0/) y [software de la imagen Ubuntu 22.04](https://github.com/actions/runner-images/blob/main/images/ubuntu/Ubuntu2204-Readme.md).
