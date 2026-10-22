@@ -32,10 +32,10 @@ Login, usuarios, edición y eliminación de observaciones, reportes, aplicación
 ## Tareas
 
 - [x] Definir modelos TypeScript del contrato (`frontend/src/app/models/`).
-- [ ] Crear servicios `parcelas` y `observaciones` con rutas relativas `/api`.
-- [ ] Implementar página de historial con filtros, paginación y estados.
+- [x] Crear servicios `parcelas` y `observaciones` con rutas relativas `/api`.
+- [x] Implementar página de historial con filtros, paginación y estados.
 - [ ] Implementar página de registro con validación y envío `FormData`.
 - [ ] Implementar página de detalle con manejo de `pendiente_modelo`.
-- [ ] Agregar navegación y aviso de proyecto académico en el inicio.
-- [ ] Escribir pruebas de comportamiento con `HttpTestingController`.
+- [x] Agregar navegación y aviso de proyecto académico en el inicio.
+- [x] Escribir pruebas de comportamiento con `HttpTestingController` (servicios y utilidades).
 - [ ] Documentar ejecución y límites en `docs/frontend-avance-inicial.md`.

@@ -1,0 +1,105 @@
+<section class="historial" aria-labelledby="historial-title">
+  <p class="eyebrow">HISTORIAL</p>
+  <h1 id="historial-title">Observaciones registradas</h1>
+  <p class="intro">
+    Consulta las fotografías registradas por parcela y rango de fechas. Las parcelas de este
+    avance son simuladas y el resultado se mantiene como orientativo.
+  </p>
+
+  <a class="accion" routerLink="/observaciones/nueva">Registrar observación</a>
+
+  <form class="filtros" [formGroup]="filtros" (ngSubmit)="aplicarFiltros()" novalidate>
+    <h2>Filtros</h2>
+
+    <div class="campo">
+      <label for="parcela_id">Parcela</label>
+      <select id="parcela_id" formControlName="parcela_id">
+        <option value="">Todas las parcelas</option>
+        @for (parcela of parcelasDisponibles(); track parcela.id) {
+          <option [value]="parcela.id">{{ parcela.codigo }} · {{ parcela.nombre }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="campo">
+      <label for="fecha_desde">Desde (UTC)</label>
+      <input id="fecha_desde" type="date" formControlName="fecha_desde" />
+    </div>
+
+    <div class="campo">
+      <label for="fecha_hasta">Hasta (UTC)</label>
+      <input id="fecha_hasta" type="date" formControlName="fecha_hasta" />
+    </div>
+
+    @if (rangoInvertido) {
+      <p class="aviso-error" role="alert">
+        La fecha "Desde" no puede ser posterior a la fecha "Hasta".
+      </p>
+    }
+
+    <div class="acciones">
+      <button type="submit" [disabled]="rangoInvertido">Aplicar filtros</button>
+      <button type="button" class="secundario" (click)="limpiarFiltros()" [disabled]="!hayFiltros">
+        Limpiar
+      </button>
+    </div>
+  </form>
+
+  @switch (estado()) {
+    @case ('cargando') {
+      <p class="estado" role="status" aria-live="polite">Cargando observaciones…</p>
+    }
+    @case ('error') {
+      <div class="estado estado-error" role="alert">
+        <p>{{ mensajeError() }}</p>
+        <button type="button" (click)="reintentar()">Reintentar</button>
+      </div>
+    }
+    @case ('listo') {
+      @if (lista().length === 0) {
+        <p class="estado vacio" role="status">No hay observaciones para los filtros seleccionados</p>
+      } @else {
+        <p class="resumen" role="status">
+          {{ total() }} {{ total() === 1 ? 'observación' : 'observaciones' }} ·
+          página {{ pagina() }} de {{ totalPaginas }}
+        </p>
+
+        <ul class="lista">
+          @for (observacion of lista(); track observacion.id) {
+            <li>
+              <a [routerLink]="['/observaciones', observacion.id]" class="item">
+                <img
+                  [src]="observacion.imagen_url"
+                  [alt]="'Fotografía de la observación en ' + observacion.parcela.nombre"
+                  loading="lazy"
+                />
+                <div class="datos">
+                  <p class="fecha">{{ fechaHora(observacion.fecha) }}</p>
+                  <p class="parcela">{{ observacion.parcela.codigo }} · {{ observacion.parcela.nombre }}</p>
+                  <p class="resultado">{{ observacion.resultado.mensaje }}</p>
+                  <p class="etiqueta">Estado: pendiente de modelo</p>
+                </div>
+              </a>
+            </li>
+          }
+        </ul>
+
+        @if (totalPaginas > 1) {
+          <nav class="paginacion" aria-label="Paginación del historial">
+            <button type="button" (click)="irAPagina(pagina() - 1)" [disabled]="pagina() === 1">
+              Anterior
+            </button>
+            <span>Página {{ pagina() }} de {{ totalPaginas }}</span>
+            <button
+              type="button"
+              (click)="irAPagina(pagina() + 1)"
+              [disabled]="pagina() === totalPaginas"
+            >
+              Siguiente
+            </button>
+          </nav>
+        }
+      }
+    }
+  }
+</section>
