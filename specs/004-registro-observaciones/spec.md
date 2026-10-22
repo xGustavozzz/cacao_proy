@@ -16,12 +16,15 @@ Como técnico o integrante del equipo, quiero consultar parcelas demostrativas y
 - Endpoint `GET /api/observaciones/{id}` para obtener el detalle de una observación.
 - Endpoint `GET /api/imagenes/{nombre}` para servir fotografías de observaciones de forma segura.
 
-## Criterios de aceptación (Avance inicial: Base de datos y parcelas)
+## Criterios de aceptación (Avance: Registro fotográfico y almacenamiento)
 
-1. `python -m scripts.init_db` conecta a la base configurada (`cacao`), crea las colecciones e índices necesarios y realiza un *upsert* de las 3 parcelas simuladas sin duplicar registros al ejecutarse múltiples veces.
-2. `GET /api/parcelas` responde `200 OK` con la lista de parcelas en formato `{"items": [{"id": "...", "codigo": "PAR-001", "nombre": "Parcela demostrativa 1", "ubicacion": "Escenario simulado", "simulada": true}]}`.
-3. Si MongoDB no está disponible al consultar parcelas, la API responde `503 Service Unavailable` sin filtrar credenciales en el mensaje de error.
-4. Las pruebas unitarias con dobles verifican la respuesta y el manejo de errores sin depender de un servicio externo activo.
+1. `POST /api/observaciones` recibe `multipart/form-data` con archivo de imagen, `parcela_id` y `notas`.
+2. Valida que el archivo no supere los 5 MiB; si lo supera, responde `413 Request Entity Too Large`.
+3. Valida que la imagen sea un archivo JPEG o PNG válido (contenido binario); si no, responde `422 Unprocessable Entity`.
+4. Si la parcela especificada no existe, responde `404 Not Found`. Si el identificador es inválido, responde `422`.
+5. Si ocurre un fallo en MongoDB durante la inserción, el archivo guardado en disco se elimina (rollback) y la API responde `503 Service Unavailable`.
+6. Al guardarse exitosamente, responde `201 Created` con el contrato de `Observacion` (con fecha UTC y resultado en estado `pendiente_modelo`).
+7. `GET /api/imagenes/{nombre}` sirve la fotografía almacenada y previene vulnerabilidades de path traversal (retornando `404 Not Found`).
 
 ## Fuera de este avance
 
@@ -34,6 +37,7 @@ Autenticación y roles de usuario, edición y eliminación de observaciones, rep
 - [x] Implementar esquemas Pydantic y repositorio para consulta de parcelas.
 - [x] Crear y registrar router `GET /api/parcelas`.
 - [x] Agregar pruebas unitarias para inicialización de BD y listado de parcelas.
-- [ ] Implementar servicio de almacenamiento de imágenes y registro multipart `POST /api/observaciones`.
+- [x] Implementar servicio de almacenamiento de imágenes y registro multipart `POST /api/observaciones`.
+- [x] Implementar servidor seguro de imágenes `GET /api/imagenes/{nombre}`.
 - [ ] Implementar listado filtrado y paginado `GET /api/observaciones`.
-- [ ] Implementar detalle `GET /api/observaciones/{id}` y servidor seguro de imágenes `GET /api/imagenes/{nombre}`.
+- [ ] Implementar detalle `GET /api/observaciones/{id}`.
