@@ -12,6 +12,20 @@ describe('Utilidades de fecha', () => {
     expect(texto).toMatch(/\(.+\)$/);
   });
 
+  it('interpreta como UTC una fecha sin zona horaria', () => {
+    const sinZona = formatearFechaHora('2026-10-23T05:21:04.574000');
+    const conZ = formatearFechaHora('2026-10-23T05:21:04.574Z');
+
+    expect(sinZona).toBe(conZ);
+  });
+
+  it('respeta el offset cuando la fecha lo incluye', () => {
+    const conOffset = formatearFechaHora('2026-10-23T00:21:04-05:00');
+    const enUtc = formatearFechaHora('2026-10-23T05:21:04Z');
+
+    expect(conOffset).toBe(enUtc);
+  });
+
   it('indica UTC en el día del filtro', () => {
     const texto = formatearDiaUtc('2026-10-01');
 
