@@ -6,6 +6,7 @@ import { Router, RouterLink } from '@angular/router';
 import { timeout } from 'rxjs';
 
 import { Parcela } from '../../models/parcela';
+import { AvisosService } from '../../services/avisos.service';
 import { ObservacionesService } from '../../services/observaciones.service';
 import { ParcelasService } from '../../services/parcelas.service';
 import { mensajeDeError } from '../../utils/errores-api';
@@ -32,6 +33,7 @@ type EstadoEnvio = 'edicion' | 'enviando';
 })
 export class RegistrarObservacion implements OnInit {
   private readonly observaciones = inject(ObservacionesService);
+  private readonly avisos = inject(AvisosService);
   private readonly parcelas = inject(ParcelasService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
@@ -182,10 +184,10 @@ export class RegistrarObservacion implements OnInit {
       .subscribe({
         next: (observacion) => {
           this.estado.set('edicion');
-          // Navega al detalle del registro devuelto, con confirmación.
-          void this.router.navigate(['/observaciones', observacion.id], {
-            state: { creada: true },
-          });
+          // La confirmación se conserva en memoria para el detalle y no se
+          // repite al recargar la página.
+          this.avisos.marcarCreada(observacion.id);
+          void this.router.navigate(['/observaciones', observacion.id]);
         },
         error: (error: HttpErrorResponse) => {
           this.estado.set('edicion');

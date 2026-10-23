@@ -4,6 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 
 import { Observacion } from '../../models/observacion';
+import { AvisosService } from '../../services/avisos.service';
 import { DetalleObservacion } from './detalle-observacion';
 
 /**
@@ -32,7 +33,7 @@ describe('DetalleObservacion', () => {
     },
   };
 
-  async function crear(id = observacion.id): Promise<void> {
+  async function crear(id = observacion.id, recienCreada = false): Promise<void> {
     await TestBed.configureTestingModule({
       imports: [DetalleObservacion],
       providers: [
@@ -45,6 +46,10 @@ describe('DetalleObservacion', () => {
         },
       ],
     }).compileComponents();
+
+    if (recienCreada) {
+      TestBed.inject(AvisosService).marcarCreada(id);
+    }
 
     http = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(DetalleObservacion);
@@ -94,6 +99,24 @@ describe('DetalleObservacion', () => {
     expect(texto()).toContain('1280');
     expect(texto()).toContain('720');
     expect(texto()).toContain('jpeg');
+  });
+
+  it('muestra la confirmación cuando la observación se acaba de registrar', async () => {
+    await crear(observacion.id, true);
+    http.expectOne(`/api/observaciones/${observacion.id}`).flush(observacion);
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(texto()).toContain('Observación registrada correctamente.');
+  });
+
+  it('no muestra la confirmación al abrir un registro existente', async () => {
+    await crear();
+    http.expectOne(`/api/observaciones/${observacion.id}`).flush(observacion);
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(texto()).not.toContain('Observación registrada correctamente.');
   });
 
   it('informa cuando la observación no existe', async () => {

@@ -5,6 +5,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 
 import { Observacion } from '../../models/observacion';
+import { AvisosService } from '../../services/avisos.service';
 import { MAXIMO_BYTES, MAXIMO_CARACTERES_NOTAS, RegistrarObservacion } from './registrar-observacion';
 
 /** Página mínima para que la navegación del detalle tenga una ruta válida. */
@@ -20,6 +21,7 @@ describe('RegistrarObservacion', () => {
   let fixture: ComponentFixture<RegistrarObservacion>;
   let http: HttpTestingController;
   let router: Router;
+  let avisos: AvisosService;
 
   const parcela = {
     id: '651f2b7c8a1e4d0012ab34cd',
@@ -57,6 +59,7 @@ describe('RegistrarObservacion', () => {
     }).compileComponents();
 
     router = TestBed.inject(Router);
+    avisos = TestBed.inject(AvisosService);
     http = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(RegistrarObservacion);
     fixture.detectChanges();
@@ -209,9 +212,9 @@ describe('RegistrarObservacion', () => {
       .flush(observacionCreada, { status: 201, statusText: 'Created' });
     await fixture.whenStable();
 
-    expect(navegar).toHaveBeenCalledWith(['/observaciones', observacionCreada.id], {
-      state: { creada: true },
-    });
+    expect(navegar).toHaveBeenCalledWith(['/observaciones', observacionCreada.id]);
+    // El aviso de creación queda disponible para el detalle.
+    expect(avisos.consumirCreada(observacionCreada.id)).toBe(true);
     navegar.mockRestore();
   });
 

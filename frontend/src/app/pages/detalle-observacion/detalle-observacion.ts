@@ -1,10 +1,11 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { timeout } from 'rxjs';
 
 import { Observacion } from '../../models/observacion';
+import { AvisosService } from '../../services/avisos.service';
 import { ObservacionesService } from '../../services/observaciones.service';
 import { mensajeDeError } from '../../utils/errores-api';
 import { FechasService } from '../../utils/fechas';
@@ -26,9 +27,9 @@ type EstadoDetalle = 'cargando' | 'listo' | 'no-encontrado' | 'error';
 })
 export class DetalleObservacion implements OnInit {
   private readonly observaciones = inject(ObservacionesService);
+  private readonly avisos = inject(AvisosService);
   private readonly fechas = inject(FechasService);
   private readonly ruta = inject(ActivatedRoute);
-  private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly estado = signal<EstadoDetalle>('cargando');
@@ -38,11 +39,11 @@ export class DetalleObservacion implements OnInit {
   protected readonly recienCreada = signal(false);
 
   ngOnInit(): void {
-    // La navegación posterior al registro envía `state.creada = true`.
-    const estadoNavegacion = this.router.getCurrentNavigation()?.extras.state as
-      | { creada?: boolean }
-      | undefined;
-    this.recienCreada.set(estadoNavegacion?.creada === true);
+    // La confirmación solo aparece si se llega desde un registro exitoso.
+    const id = this.ruta.snapshot.paramMap.get('id');
+    if (id) {
+      this.recienCreada.set(this.avisos.consumirCreada(id));
+    }
     this.cargar();
   }
 
