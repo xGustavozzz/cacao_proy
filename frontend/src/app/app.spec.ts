@@ -1,7 +1,11 @@
+import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 
 import { App } from './app';
+
+@Component({ selector: 'app-pagina-vacia', template: '', standalone: true })
+class PaginaVacia {}
 
 /** El armazón aporta navegación y un único destino de contenido por página. */
 describe('App', () => {
@@ -10,7 +14,7 @@ describe('App', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideRouter([])],
+      providers: [provideRouter([{ path: 'observaciones', component: PaginaVacia }])],
     }).compileComponents();
 
     fixture = TestBed.createComponent(App);
@@ -35,5 +39,16 @@ describe('App', () => {
 
     expect(enlace.getAttribute('href')).toBe('#contenido');
     expect(main.id).toBe('contenido');
+    expect(main.getAttribute('tabindex')).toBe('-1');
+  });
+
+  it('marca la sección activa para lectores de pantalla', async () => {
+    await TestBed.inject(Router).navigateByUrl('/observaciones');
+    fixture.detectChanges();
+
+    const activo: HTMLAnchorElement = fixture.nativeElement.querySelector(
+      '.navegacion a[aria-current="page"]',
+    );
+    expect(activo.textContent?.trim()).toBe('Historial');
   });
 });

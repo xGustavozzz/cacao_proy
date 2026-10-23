@@ -8,13 +8,23 @@
     </a>
 
     <nav class="navegacion" aria-label="Secciones del avance">
-      <a routerLink="/" routerLinkActive="activo" [routerLinkActiveOptions]="{ exact: true }">Inicio</a>
-      <a routerLink="/observaciones" routerLinkActive="activo">Historial</a>
-      <a routerLink="/observaciones/nueva" routerLinkActive="activo">Registrar</a>
+      <a
+        routerLink="/"
+        routerLinkActive="activo"
+        ariaCurrentWhenActive="page"
+        [routerLinkActiveOptions]="{ exact: true }"
+        >Inicio</a
+      >
+      <a routerLink="/observaciones" routerLinkActive="activo" ariaCurrentWhenActive="page"
+        >Historial</a
+      >
+      <a routerLink="/observaciones/nueva" routerLinkActive="activo" ariaCurrentWhenActive="page"
+        >Registrar</a
+      >
     </nav>
   </header>
 
-  <main id="contenido">
+  <main id="contenido" tabindex="-1">
     <router-outlet />
   </main>
 

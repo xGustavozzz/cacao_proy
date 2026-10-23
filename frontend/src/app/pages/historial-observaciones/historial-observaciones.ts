@@ -12,6 +12,7 @@ import { ObservacionesService, TAMANO_PAGINA } from '../../services/observacione
 import { ParcelasService } from '../../services/parcelas.service';
 import { mensajeDeError } from '../../utils/errores-api';
 import { FechasService } from '../../utils/fechas';
+import { etiquetaEstado } from '../../utils/resultado';
 
 type EstadoCarga = 'inicial' | 'cargando' | 'listo' | 'error';
 
@@ -72,6 +73,11 @@ export class HistorialObservaciones implements OnInit {
 
   protected fechaHora(fechaIso: string): string {
     return this.fechas.fechaHora(fechaIso);
+  }
+
+  /** Etiqueta derivada del `resultado.estado` que informa la API. */
+  protected etiquetaEstado(estado: string): string {
+    return etiquetaEstado(estado);
   }
 
   /** Aplica los filtros: valida el rango y siempre vuelve a la página 1. */

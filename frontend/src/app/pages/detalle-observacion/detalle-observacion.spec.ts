@@ -162,4 +162,19 @@ describe('DetalleObservacion', () => {
     expect(texto()).toContain('No existe una observación');
     expect(texto()).not.toContain('No se pudo cargar la observación');
   });
+
+  it('trata un identificador con formato inválido como inexistente', async () => {
+    await crear();
+    http
+      .expectOne(`/api/observaciones/${observacion.id}`)
+      .flush(
+        { detail: 'El identificador de observación no es válido.' },
+        { status: 422, statusText: 'Unprocessable Entity' },
+      );
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(texto()).toContain('No existe una observación');
+    expect(texto()).not.toContain('No se pudo cargar la observación');
+  });
 });

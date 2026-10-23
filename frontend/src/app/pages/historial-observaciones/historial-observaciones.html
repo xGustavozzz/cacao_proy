@@ -83,7 +83,7 @@
                   <p class="fecha">{{ fechaHora(observacion.fecha) }}</p>
                   <p class="parcela">{{ observacion.parcela.codigo }} · {{ observacion.parcela.nombre }}</p>
                   <p class="resultado">{{ observacion.resultado.mensaje }}</p>
-                  <p class="etiqueta">Estado: pendiente de modelo</p>
+                  <p class="etiqueta">{{ etiquetaEstado(observacion.resultado.estado) }}</p>
                 </div>
               </a>
             </li>

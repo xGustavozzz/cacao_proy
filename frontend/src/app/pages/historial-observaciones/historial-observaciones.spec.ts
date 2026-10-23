@@ -87,6 +87,7 @@ describe('HistorialObservaciones', () => {
     expect(texto()).toContain('PAR-001');
     expect(texto()).toContain('2026');
     expect(texto()).toContain('Imagen validada. Modelo de detección pendiente de integrar.');
+    expect(texto()).toContain('Estado: pendiente de modelo');
   });
 
   it('muestra el mensaje exacto cuando no hay resultados', async () => {

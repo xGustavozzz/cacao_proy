@@ -74,7 +74,9 @@ export class DetalleObservacion implements OnInit {
           this.estado.set('listo');
         },
         error: (error: HttpErrorResponse) => {
-          if (error.status === 404) {
+          // Un id con formato inválido (422) tampoco corresponde a una
+          // observación existente; no se presenta como fallo de conexión.
+          if (error.status === 404 || error.status === 422) {
             this.estado.set('no-encontrado');
             return;
           }
