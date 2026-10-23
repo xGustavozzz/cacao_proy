@@ -8,12 +8,19 @@ from pymongo import MongoClient
 from pymongo.errors import PyMongoError
 
 from app.config import Settings, get_settings
+from app.routers.imagenes import router as imagenes_router
+from app.routers.observaciones import router as observaciones_router
+from app.routers.parcelas import router as parcelas_router
 
 app = FastAPI(
     title="API de observaciones de cacao",
     version="0.1.0",
     description="Base inicial del proyecto de Programación Móvil.",
 )
+
+app.include_router(parcelas_router, prefix="/api")
+app.include_router(observaciones_router, prefix="/api")
+app.include_router(imagenes_router, prefix="/api")
 
 
 class HealthResponse(BaseModel):
