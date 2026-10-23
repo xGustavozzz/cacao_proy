@@ -37,7 +37,17 @@ Se expondrán `analyze_image(image_bytes: bytes) -> dict` y `VisionInputError` d
 }
 ```
 
-Los números del ejemplo no son datos de una fotografía real. Validar una imagen no demuestra que contenga cacao ni diagnostica una enfermedad. El día 1 no implementa todavía analyze_image ni devuelve resultados agrícolas.
+Los números del ejemplo no son datos de una fotografía real. Validar una imagen no demuestra que contenga cacao ni diagnostica una enfermedad. El día 1 implementó únicamente validate_image; el día 2 incorpora analyze_image con el contrato anterior.
+
+## Criterios de aceptación del día 2
+
+1. `from app.vision import analyze_image, VisionInputError` expone la interfaz acordada. analyze_image aplica las mismas restricciones de archivo que validate_image y devuelve únicamente imagen y resultado, con los campos y valores del contrato anterior. Cada llamada obtiene un resultado independiente.
+2. La preparación aplica las ocho orientaciones EXIF, incluidos los reflejos, antes de generar la metadata final. Un JPEG de 24 por 16 con orientación 6 se informa como ancho 16 y alto 24. validate_image conserva su comportamiento del día 1 y describe la cabecera original.
+3. La imagen preparada es RGB, sin redimensionar ni aplicar normalizaciones numéricas. La escala de grises se convierte mediante Pillow. Las imágenes con alfa o transparencia por paleta/color se componen sobre blanco (255, 255, 255); los píxeles opacos conservan su color y los parcialmente transparentes se mezclan con ese fondo.
+4. La función interna prepare_image devuelve la imagen RGB y su metadata. El llamador es responsable de cerrar esa imagen. analyze_image la cierra antes de devolver el resultado; no devuelve objetos Pillow ni bytes de píxeles. La preparación y el punto de integración de inferencia futura quedan en archivos separados.
+5. Este avance prepara la imagen inicial de un archivo PNG animado, no una secuencia. No transforma perfiles de color ICC ni elige un tensor de entrada de un modelo inexistente.
+6. Desde backend se ejecuta `python -m scripts.vision_inspect RUTA`. El comando lee como máximo 5 MiB más un byte, llama analyze_image e imprime JSON en stdout. Devuelve 0 al validar; devuelve 1 con JSON de error en stderr ante una imagen inválida, y 2 ante problemas de lectura o argumentos. La biblioteca no accede al disco.
+7. Se comprueban orientaciones, contenido RGB, transparencia, contrato exacto, errores y demostración con imágenes sintéticas, sin red ni servicios externos.
 
 ## Límites de responsabilidad
 

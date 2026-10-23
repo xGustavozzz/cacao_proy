@@ -1,10 +1,12 @@
-"""Validación del archivo; la preparación EXIF/RGB se añadirá en la siguiente etapa."""
+"""Validación y preparación de imágenes, sin inferencia ni acceso al disco."""
 
 import warnings
+from collections.abc import Iterator
+from contextlib import contextmanager
 from io import BytesIO
 from typing import Literal, TypedDict
 
-from PIL import Image
+from PIL import Image, ImageOps
 
 from .errors import VisionInputError
 
@@ -38,12 +40,9 @@ def _verify_png_end(image_bytes: bytes) -> None:
     raise VisionInputError(INVALID_IMAGE_MESSAGE)
 
 
-def validate_image(image_bytes: bytes) -> ImageMetadata:
-    """Validar y decodificar JPEG/PNG; devolver dimensiones originales, sin orientar.
-
-    No escribe archivos ni realiza inferencia. Las dimensiones finales después de
-    aplicar EXIF pertenecerán a analyze_image, prevista para la siguiente etapa.
-    """
+@contextmanager
+def _open_validated_image(image_bytes: bytes) -> Iterator[tuple[Image.Image, ImageMetadata]]:
+    """Mantener abierta una imagen verificada solo mientras la utiliza el llamador."""
     if not isinstance(image_bytes, bytes):
         raise VisionInputError("La imagen debe enviarse como bytes.")
     if not image_bytes:
@@ -75,6 +74,7 @@ def validate_image(image_bytes: bytes) -> ImageMetadata:
                 Image.open(buffer, formats=("JPEG", "PNG")) as image,
             ):
                 image.load()
+                yield image, {"formato": image_format, "ancho": width, "alto": height}
     except VisionInputError:
         raise
     except (Image.DecompressionBombError, Image.DecompressionBombWarning):
@@ -82,4 +82,30 @@ def validate_image(image_bytes: bytes) -> ImageMetadata:
     except (OSError, SyntaxError, ValueError):
         raise VisionInputError(INVALID_IMAGE_MESSAGE) from None
 
-    return {"formato": image_format, "ancho": width, "alto": height}
+
+def validate_image(image_bytes: bytes) -> ImageMetadata:
+    """Validar y decodificar JPEG/PNG; devolver dimensiones originales, sin orientar."""
+    with _open_validated_image(image_bytes) as (_, metadata):
+        return metadata
+
+
+def _to_rgb(image: Image.Image) -> Image.Image:
+    """Componer transparencias sobre blanco y entregar una imagen RGB independiente."""
+    if "A" not in image.getbands() and "transparency" not in image.info:
+        return image.convert("RGB")
+    with image.convert("RGBA") as rgba, rgba.getchannel("A") as alpha:
+        rgb = Image.new("RGB", image.size, (255, 255, 255))
+        rgb.paste(rgba, mask=alpha)
+        return rgb
+
+
+def prepare_image(image_bytes: bytes) -> tuple[Image.Image, ImageMetadata]:
+    """Validar, orientar con EXIF y preparar RGB sin redimensionar.
+
+    El llamador debe cerrar la imagen devuelta. Sus dimensiones ya incluyen la
+    orientación corregida; el formato sigue identificando el archivo de origen.
+    """
+    with _open_validated_image(image_bytes) as (image, metadata):
+        with ImageOps.exif_transpose(image) as oriented:
+            rgb = _to_rgb(oriented)
+        return rgb, {"formato": metadata["formato"], "ancho": rgb.width, "alto": rgb.height}

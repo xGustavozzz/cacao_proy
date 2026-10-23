@@ -14,7 +14,7 @@ Revisión local del 22 de octubre de 2026: rama main en el commit 97ce50c, sin c
 
 Gustavo confirmó que todavía no tiene imágenes, un conjunto de datos ni un modelo entrenado. No se necesita un dataset para terminar este módulo inicial: las pruebas usarán imágenes sintéticas generadas en memoria, y la demostración puede usar una fotografía propia o una imagen sintética identificada como tal.
 
-Este documento contiene el plan y un registro del día 1 al final. Las tareas de los días 2 y 3 siguen pendientes; su descripción no significa que ya estén implementadas.
+Este documento contiene el plan y los registros de los días 1 y 2 al final. Las tareas del día 3 siguen pendientes; su descripción no significa que ya estén implementadas.
 
 ## Alcance de la entrega
 
@@ -105,12 +105,12 @@ Ante una imagen inválida se lanza VisionInputError. Vladimir transforma esa exc
 
 ## Lista para considerar terminada la tarea
 
-- [x] JPEG y PNG válidos producen formato y dimensiones reales (todavía sin aplicar EXIF).
+- [x] JPEG y PNG válidos producen formato y dimensiones reales después de aplicar EXIF.
 - [x] Archivos inválidos y límites excedidos se rechazan de forma comprobada.
-- [ ] Orientación EXIF, escala de grises y transparencia tienen comportamiento definido y probado.
-- [ ] analyze_image devuelve el contrato exacto, con resultado pendiente_modelo.
-- [ ] La función se prueba sin red, GPU, modelo, FastAPI en ejecución ni MongoDB.
-- [ ] La demostración muestra un caso válido y un caso inválido.
+- [x] Orientación EXIF, escala de grises y transparencia tienen comportamiento definido y probado.
+- [x] analyze_image devuelve el contrato exacto, con resultado pendiente_modelo.
+- [x] La función se prueba sin red, GPU, modelo, FastAPI en ejecución ni MongoDB.
+- [x] La demostración muestra un caso válido y un caso inválido.
 - [x] Las pruebas anteriores siguen pasando o se documenta una incidencia ajena con evidencia.
 - [ ] CI instala Pillow y ejecuta las pruebas nuevas.
 - [ ] Vladimir dispone del ejemplo de uso y de la documentación.
@@ -139,3 +139,25 @@ cd backend
 La instalación ya se realizó en este equipo; no es necesario repetirla cada vez. El validador puede importarse desde backend con `from app.vision import validate_image, VisionInputError`. No requiere levantar el servidor ni MongoDB.
 
 Los resultados detallados están en specs/003-preparacion-imagenes/tasks.md. La preparación EXIF/RGB, analyze_image y el comando demostrativo se implementarán en el día 2. CI, documentación de integración y PR siguen previstos para el día 3. La rama y los commits de este día se guardan localmente; aún no se han publicado en GitHub.
+
+## Registro del día 2 — 22 de octubre de 2026
+
+El bloque del día 2 se completó en la misma fecha que el día 1. No se han cambiado fechas de commits para simular jornadas diferentes.
+
+analyze_image ya se importa desde app.vision, valida el archivo, aplica EXIF y prepara RGB. Las transparencias se componen sobre blanco; no se redimensiona la imagen ni se elige una normalización para un modelo futuro. La metadata describe las dimensiones orientadas y el formato original. validate_image conserva las dimensiones de la cabecera original para mantener su contrato del día 1.
+
+El resultado contiene únicamente imagen y resultado. Su estado es pendiente_modelo y categoria, puntuacion y modelo_version permanecen nulos. El módulo no detecta moniliasis ni verifica que la foto sea de cacao.
+
+La comprobación completa del backend aprobó 57 pruebas (54 de visión y 3 anteriores de la API), con 1 integración de MongoDB omitida. Ruff y pip check aprobaron. La demostración real devolvió 160 por 240 para un JPEG sintético guardado como 240 por 160 con orientación 6; rechazó el archivo de texto con código de salida 1.
+
+En este equipo quedaron dos fixtures de demostración en tmp/vision-demo, excluidas de Git e identificadas como sintéticas. Desde backend se pueden repetir así:
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.vision_inspect "..\tmp\vision-demo\sintetica-orientada.jpg"
+.\.venv\Scripts\python.exe -m scripts.vision_inspect "..\tmp\vision-demo\invalida.txt"
+.\.venv\Scripts\python.exe -m pytest tests/vision -q
+```
+
+Para probar una fotografía propia, sustituir la ruta por la de un JPEG o PNG. Una salida válida tiene código 0 y JSON en stdout; una imagen inválida, código 1 y JSON de error en stderr; un problema de lectura, código 2. No hace falta iniciar FastAPI ni MongoDB.
+
+La rama sigue siendo feat/preparacion-imagenes. Al cerrar este bloque, origin/feat/preparacion-imagenes ya apunta al commit 50fc42b del día 1, publicado mientras trabajábamos; los cambios nuevos del día 2 siguen locales. CI, la guía completa para Vladimir y la publicación de los cambios pendientes y del PR se mantienen para el día 3. El seguimiento está en el issue #6 de GitHub.
