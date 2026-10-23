@@ -43,3 +43,12 @@ class ObservacionResponse(BaseModel):
     resultado: ResultadoDiagnostico
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class ObservacionesListResponse(BaseModel):
+    items: list[ObservacionResponse]
+    total: int
+    page: int
+    page_size: int
+
+    model_config = ConfigDict(from_attributes=True)

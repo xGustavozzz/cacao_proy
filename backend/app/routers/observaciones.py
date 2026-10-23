@@ -1,16 +1,22 @@
-"""Rutas para el registro de observaciones fotográficas."""
+"""Rutas para el registro y consulta de observaciones fotográficas."""
 
-from datetime import datetime, timezone
+from datetime import date, datetime, time, timedelta, timezone
+from typing import Optional
 
 from bson import ObjectId
-from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile, status
 from pymongo.database import Database
 from pymongo.errors import PyMongoError
 
 from app.config import Settings, get_settings
 from app.database import get_db
-from app.repositories.observaciones import crear_observacion, obtener_parcela_por_id
-from app.schemas.observacion import ObservacionResponse
+from app.repositories.observaciones import (
+    crear_observacion,
+    listar_observaciones,
+    obtener_observacion_por_id,
+    obtener_parcela_por_id,
+)
+from app.schemas.observacion import ObservacionesListResponse, ObservacionResponse
 from app.services.image_service import (
     MAX_FILE_SIZE,
     VisionValidationError,
@@ -104,3 +110,103 @@ async def registrar_observacion(
         raise
 
     return ObservacionResponse(**obs_doc)
+
+
+@router.get(
+    "/observaciones",
+    response_model=ObservacionesListResponse,
+    tags=["Observaciones"],
+)
+def consultar_observaciones(
+    parcela_id: Optional[str] = Query(default=None, description="Filtrar por ID de parcela"),
+    fecha_desde: Optional[date] = Query(default=None, description="Fecha inicial YYYY-MM-DD UTC"),
+    fecha_hasta: Optional[date] = Query(default=None, description="Fecha final YYYY-MM-DD UTC"),
+    page: int = Query(default=1, ge=1, description="Número de página (comienza en 1)"),
+    page_size: int = Query(default=20, ge=1, le=100, description="Cantidad por página (1-100)"),
+    db: Database = Depends(get_db),
+) -> ObservacionesListResponse:
+    """Consulta observaciones con filtros opcionales por parcela, rango de fechas y paginación."""
+    parcela_oid = None
+    if parcela_id:
+        try:
+            parcela_oid = ObjectId(parcela_id)
+        except Exception:
+            raise HTTPException(
+                status_code=422,
+                detail="El identificador de parcela no es válido.",
+            )
+
+    if fecha_desde and fecha_hasta and fecha_desde > fecha_hasta:
+        raise HTTPException(
+            status_code=422,
+            detail="La fecha inicial no puede ser posterior a la fecha final.",
+        )
+
+    # Las fechas son inclusivas por día UTC; el fin se implementa como inicio del día siguiente
+    fecha_inicio = None
+    if fecha_desde:
+        fecha_inicio = datetime.combine(fecha_desde, time.min, tzinfo=timezone.utc)
+
+    fecha_fin = None
+    if fecha_hasta:
+        fecha_fin = datetime.combine(fecha_hasta + timedelta(days=1), time.min, tzinfo=timezone.utc)
+
+    skip = (page - 1) * page_size
+    limit = page_size
+
+    try:
+        items, total = listar_observaciones(
+            db=db,
+            parcela_oid=parcela_oid,
+            fecha_inicio=fecha_inicio,
+            fecha_fin=fecha_fin,
+            skip=skip,
+            limit=limit,
+        )
+    except PyMongoError:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="La base de datos no está disponible.",
+        ) from None
+
+    return ObservacionesListResponse(
+        items=items,
+        total=total,
+        page=page,
+        page_size=page_size,
+    )
+
+
+@router.get(
+    "/observaciones/{id}",
+    response_model=ObservacionResponse,
+    tags=["Observaciones"],
+)
+def obtener_detalle_observacion(
+    id: str,
+    db: Database = Depends(get_db),
+) -> ObservacionResponse:
+    """Recupera el detalle de una observación por su identificador único."""
+    try:
+        obs_oid = ObjectId(id)
+    except Exception:
+        raise HTTPException(
+            status_code=422,
+            detail="El identificador de observación no es válido.",
+        )
+
+    try:
+        obs = obtener_observacion_por_id(db, obs_oid)
+    except PyMongoError:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="La base de datos no está disponible.",
+        ) from None
+
+    if not obs:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Observación no encontrada.",
+        )
+
+    return ObservacionResponse(**obs)

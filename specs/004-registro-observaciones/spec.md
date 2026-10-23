@@ -16,15 +16,15 @@ Como técnico o integrante del equipo, quiero consultar parcelas demostrativas y
 - Endpoint `GET /api/observaciones/{id}` para obtener el detalle de una observación.
 - Endpoint `GET /api/imagenes/{nombre}` para servir fotografías de observaciones de forma segura.
 
-## Criterios de aceptación (Avance: Registro fotográfico y almacenamiento)
+## Criterios de aceptación
 
-1. `POST /api/observaciones` recibe `multipart/form-data` con archivo de imagen, `parcela_id` y `notas`.
-2. Valida que el archivo no supere los 5 MiB; si lo supera, responde `413 Request Entity Too Large`.
-3. Valida que la imagen sea un archivo JPEG o PNG válido (contenido binario); si no, responde `422 Unprocessable Entity`.
-4. Si la parcela especificada no existe, responde `404 Not Found`. Si el identificador es inválido, responde `422`.
-5. Si ocurre un fallo en MongoDB durante la inserción, el archivo guardado en disco se elimina (rollback) y la API responde `503 Service Unavailable`.
-6. Al guardarse exitosamente, responde `201 Created` con el contrato de `Observacion` (con fecha UTC y resultado en estado `pendiente_modelo`).
-7. `GET /api/imagenes/{nombre}` sirve la fotografía almacenada y previene vulnerabilidades de path traversal (retornando `404 Not Found`).
+1. `GET /api/parcelas` responde `200 OK` con las parcelas demostrativas sembradas.
+2. `POST /api/observaciones` valida archivo (formato JPEG/PNG, máx 5 MiB), parcela existente, guarda en `backend/storage/images` con UUID y persiste en MongoDB retornando `201 Created` con estado `pendiente_modelo`.
+3. Si ocurre un fallo en MongoDB al guardar una observación, la API realiza rollback eliminando el archivo del disco y responde `503 Service Unavailable`.
+4. `GET /api/observaciones` lista las observaciones con paginación (`page`, `page_size`), orden cronológico descendente y filtros por `parcela_id` y fechas UTC inclusivas. Si el rango de fechas es invertido, responde `422`.
+5. `GET /api/observaciones/{id}` retorna el detalle completo de la observación; si no existe retorna `404`, y si el identificador es inválido retorna `422`.
+6. `GET /api/imagenes/{nombre}` sirve la imagen protegida contra *path traversal*.
+7. Ante errores de conexión con MongoDB, ningún endpoint filtra credenciales ni rutas internas en las respuestas `503`.
 
 ## Fuera de este avance
 
@@ -39,5 +39,6 @@ Autenticación y roles de usuario, edición y eliminación de observaciones, rep
 - [x] Agregar pruebas unitarias para inicialización de BD y listado de parcelas.
 - [x] Implementar servicio de almacenamiento de imágenes y registro multipart `POST /api/observaciones`.
 - [x] Implementar servidor seguro de imágenes `GET /api/imagenes/{nombre}`.
-- [ ] Implementar listado filtrado y paginado `GET /api/observaciones`.
-- [ ] Implementar detalle `GET /api/observaciones/{id}`.
+- [x] Implementar listado filtrado y paginado `GET /api/observaciones`.
+- [x] Implementar detalle `GET /api/observaciones/{id}`.
+- [x] Agregar pruebas unitarias para listado y detalle de observaciones con validaciones.
