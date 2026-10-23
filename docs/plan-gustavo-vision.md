@@ -14,7 +14,7 @@ Revisión local del 22 de octubre de 2026: rama main en el commit 97ce50c, sin c
 
 Gustavo confirmó que todavía no tiene imágenes, un conjunto de datos ni un modelo entrenado. No se necesita un dataset para terminar este módulo inicial: las pruebas usarán imágenes sintéticas generadas en memoria, y la demostración puede usar una fotografía propia o una imagen sintética identificada como tal.
 
-Este documento es un plan. No significa que las tareas, pruebas o funcionalidades descritas ya estén implementadas.
+Este documento contiene el plan y un registro del día 1 al final. Las tareas de los días 2 y 3 siguen pendientes; su descripción no significa que ya estén implementadas.
 
 ## Alcance de la entrega
 
@@ -105,13 +105,13 @@ Ante una imagen inválida se lanza VisionInputError. Vladimir transforma esa exc
 
 ## Lista para considerar terminada la tarea
 
-- [ ] JPEG y PNG válidos producen formato y dimensiones reales.
-- [ ] Archivos inválidos y límites excedidos se rechazan de forma comprobada.
+- [x] JPEG y PNG válidos producen formato y dimensiones reales (todavía sin aplicar EXIF).
+- [x] Archivos inválidos y límites excedidos se rechazan de forma comprobada.
 - [ ] Orientación EXIF, escala de grises y transparencia tienen comportamiento definido y probado.
 - [ ] analyze_image devuelve el contrato exacto, con resultado pendiente_modelo.
 - [ ] La función se prueba sin red, GPU, modelo, FastAPI en ejecución ni MongoDB.
 - [ ] La demostración muestra un caso válido y un caso inválido.
-- [ ] Las pruebas anteriores siguen pasando o se documenta una incidencia ajena con evidencia.
+- [x] Las pruebas anteriores siguen pasando o se documenta una incidencia ajena con evidencia.
 - [ ] CI instala Pillow y ejecuta las pruebas nuevas.
 - [ ] Vladimir dispone del ejemplo de uso y de la documentación.
 - [ ] Hay commits reales y un PR listo para revisión.
@@ -121,3 +121,21 @@ Ante una imagen inválida se lanza VisionInputError. Vladimir transforma esa exc
 En cada sesión, acordamos el bloque del día, implementamos un comportamiento pequeño, lo probamos y revisamos juntos el cambio antes de continuar. Gustavo debe poder explicar por qué se valida el contenido, cómo se prepara RGB, qué devuelve la función y por qué todavía no clasifica la enfermedad.
 
 No es necesario diseñar ni levantar la base de datos para comenzar esta tarea. MongoDB es responsabilidad de Vladimir; Angular es responsabilidad de José. La comprobación completa del formulario al registro persistido será una tarea de integración del equipo cuando esas partes estén listas.
+
+## Registro del día 1 — 22 de octubre de 2026
+
+Implementado en feat/preparacion-imagenes: especificación 003, dependencia Pillow 13.0.0 y módulo app.vision con validate_image y VisionInputError. El validador recibe bytes, acepta JPEG/PNG, comprueba integridad y decodificación y aplica los límites de 5 MiB y 20 millones de píxeles. Devuelve formato y dimensiones originales. No aplica todavía EXIF ni prepara RGB.
+
+Las imágenes de las pruebas son sintéticas y se generan en memoria. Se comprobaron 26 casos de visión y las 3 pruebas existentes de la API: 29 aprobadas. Se omitió la prueba contra MongoDB real porque no se habilitó esa integración. Ruff y pip check aprobaron.
+
+Para instalar la dependencia y repetir las pruebas del módulo, desde la raíz en PowerShell:
+
+```powershell
+.\backend\.venv\Scripts\python.exe -m pip install -r backend/requirements-vision.txt
+cd backend
+.\.venv\Scripts\python.exe -m pytest tests/vision -q
+```
+
+La instalación ya se realizó en este equipo; no es necesario repetirla cada vez. El validador puede importarse desde backend con `from app.vision import validate_image, VisionInputError`. No requiere levantar el servidor ni MongoDB.
+
+Los resultados detallados están en specs/003-preparacion-imagenes/tasks.md. La preparación EXIF/RGB, analyze_image y el comando demostrativo se implementarán en el día 2. CI, documentación de integración y PR siguen previstos para el día 3. La rama y los commits de este día se guardan localmente; aún no se han publicado en GitHub.

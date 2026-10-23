@@ -1,0 +1,2 @@
+# Dependencia del módulo de visión; instalar además del entorno general del backend.
+Pillow==13.0.0
