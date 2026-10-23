@@ -19,6 +19,12 @@
           <option [value]="parcela.id">{{ parcela.codigo }} · {{ parcela.nombre }}</option>
         }
       </select>
+      @if (errorParcelas()) {
+        <p class="aviso-error" role="status">{{ errorParcelas() }}</p>
+        <button type="button" class="secundario" (click)="reintentarParcelas()">
+          Reintentar parcelas
+        </button>
+      }
     </div>
 
     <div class="campo">

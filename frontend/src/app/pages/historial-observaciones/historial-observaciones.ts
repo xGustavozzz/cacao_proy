@@ -41,6 +41,7 @@ export class HistorialObservaciones implements OnInit {
   protected readonly total = signal(0);
   protected readonly pagina = signal(1);
   protected readonly mensajeError = signal('');
+  protected readonly errorParcelas = signal('');
 
   protected readonly filtros = new FormGroup({
     parcela_id: new FormControl('', { nonNullable: true }),
@@ -99,15 +100,27 @@ export class HistorialObservaciones implements OnInit {
     this.consultar();
   }
 
+  /** Reintenta la carga de parcelas que alimenta el filtro. */
+  protected reintentarParcelas(): void {
+    this.cargarParcelas();
+  }
+
   private cargarParcelas(): void {
+    this.errorParcelas.set('');
+
     this.parcelas
       .listar()
       .pipe(timeout(5000), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (parcelas) => this.parcelasDisponibles.set(parcelas),
-        // La falta de parcelas no impide consultar el historial; el filtro
-        // simplemente queda vacío y el error real se informa al consultar.
-        error: () => this.parcelasDisponibles.set([]),
+        // La falta de parcelas no impide consultar el historial; se informa
+        // del fallo del filtro sin tapar el resultado de la consulta.
+        error: (error: HttpErrorResponse) => {
+          this.parcelasDisponibles.set([]);
+          this.errorParcelas.set(
+            mensajeDeError(error, 'No se pudieron cargar las parcelas para el filtro.'),
+          );
+        },
       });
   }
 
