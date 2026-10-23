@@ -1,48 +1,20 @@
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
+
 <div class="page">
-  <header class="brand" aria-label="Inicio">
-    <span class="brand-mark" aria-hidden="true">C</span>
-    <span>Cacao <strong>Observa</strong></span>
-  </header>
-
-  <main>
-    <p class="eyebrow">OBSERVACIONES DE CAMPO</p>
-    <h1>Un registro para cuidar el cacao.</h1>
-    <p class="intro">
-      Un espacio para organizar observaciones de mazorcas y dar seguimiento a posibles
-      síntomas de moniliasis.
-    </p>
-
-    <section class="connection" aria-labelledby="connection-title">
-      <div>
-        <h2 id="connection-title">Estado de conexión</h2>
-        <p role="status" aria-live="polite">
-          @switch (apiStatus()) {
-            @case ('loading') {
-              Comprobando la conexión…
-            }
-            @case ('available') {
-              Conexión disponible.
-            }
-            @case ('unavailable') {
-              No se pudo conectar. Vuelve a intentarlo en unos momentos.
-            }
-          }
-        </p>
-      </div>
-      <button type="button" (click)="checkApi()" [disabled]="apiStatus() === 'loading'">
-        {{ apiStatus() === 'loading' ? 'Comprobando…' : 'Comprobar conexión' }}
-      </button>
-    </section>
+  <header class="barra">
+    <a class="brand" routerLink="/" aria-label="Cacao Observa, volver al inicio">
+      <span class="brand-mark" aria-hidden="true">C</span>
+      <span>Cacao <strong>Observa</strong></span>
+    </a>
 
     <nav class="navegacion" aria-label="Secciones del avance">
-      <a routerLink="/observaciones">Consultar historial</a>
-      <a routerLink="/observaciones/nueva">Registrar observación</a>
+      <a routerLink="/" routerLinkActive="activo" [routerLinkActiveOptions]="{ exact: true }">Inicio</a>
+      <a routerLink="/observaciones" routerLinkActive="activo">Historial</a>
+      <a routerLink="/observaciones/nueva" routerLinkActive="activo">Registrar</a>
     </nav>
+  </header>
 
-    <p class="scope">
-      Proyecto académico en desarrollo con parcelas simuladas. El resultado de cada observación es
-      orientativo y el modelo de detección sigue pendiente de integrar.
-    </p>
+  <main id="contenido">
     <router-outlet />
   </main>
 

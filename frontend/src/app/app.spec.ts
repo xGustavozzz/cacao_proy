@@ -1,63 +1,39 @@
-import { provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+
 import { App } from './app';
 
-describe('Conexión con la API', () => {
+/** El armazón aporta navegación y un único destino de contenido por página. */
+describe('App', () => {
   let fixture: ComponentFixture<App>;
-  let http: HttpTestingController;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+      providers: [provideRouter([])],
     }).compileComponents();
-    http = TestBed.inject(HttpTestingController);
+
     fixture = TestBed.createComponent(App);
     fixture.detectChanges();
   });
 
-  afterEach(() => {
-    http.verify();
+  it('ofrece la navegación principal a la portada, el historial y el registro', () => {
+    const enlaces = Array.from(
+      fixture.nativeElement.querySelectorAll('.navegacion a') as NodeListOf<HTMLAnchorElement>,
+    ).map((a) => a.textContent?.trim());
+
+    expect(enlaces).toEqual(['Inicio', 'Historial', 'Registrar']);
   });
 
-  it('muestra la conexión disponible cuando responde la API', async () => {
-    http.expectOne('/api/health').flush({ status: 'ok', service: 'api' });
-    await fixture.whenStable();
-
-    expect(fixture.nativeElement.querySelector('[role="status"]').textContent).toContain(
-      'Conexión disponible',
-    );
+  it('no duplica el encabezado principal de las páginas', () => {
+    expect(fixture.nativeElement.querySelector('h1')).toBeNull();
   });
 
-  it('permite reintentar tras un fallo de conexión', async () => {
-    http.expectOne('/api/health').error(new ProgressEvent('error'));
-    await fixture.whenStable();
+  it('enlaza el salto de contenido con el main', () => {
+    const enlace: HTMLAnchorElement = fixture.nativeElement.querySelector('.skip-link');
+    const main: HTMLElement = fixture.nativeElement.querySelector('main');
 
-    expect(fixture.nativeElement.querySelector('[role="status"]').textContent).toContain(
-      'No se pudo conectar',
-    );
-
-    const button: HTMLButtonElement = fixture.nativeElement.querySelector('button');
-    button.click();
-    fixture.detectChanges();
-    expect(button.disabled).toBe(true);
-
-    http.expectOne('/api/health').flush({ status: 'ok', service: 'api' });
-    await fixture.whenStable();
-    expect(button.disabled).toBe(false);
-    expect(fixture.nativeElement.querySelector('[role="status"]').textContent).toContain(
-      'Conexión disponible',
-    );
-  });
-
-  it('rechaza una respuesta que no corresponde al contrato de disponibilidad', async () => {
-    http.expectOne('/api/health').flush({ status: 'ok', service: 'otro-servicio' });
-    await fixture.whenStable();
-
-    expect(fixture.nativeElement.querySelector('[role="status"]').textContent).toContain(
-      'No se pudo conectar',
-    );
+    expect(enlace.getAttribute('href')).toBe('#contenido');
+    expect(main.id).toBe('contenido');
   });
 });
