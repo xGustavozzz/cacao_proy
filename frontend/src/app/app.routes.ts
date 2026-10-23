@@ -15,4 +15,20 @@ export const routes: Routes = [
       ),
     title: 'Historial de observaciones',
   },
+  {
+    path: 'observaciones/nueva',
+    loadComponent: () =>
+      import('./pages/registrar-observacion/registrar-observacion').then(
+        (modulo) => modulo.RegistrarObservacion,
+      ),
+    title: 'Registrar observación',
+  },
+  {
+    path: 'observaciones/:id',
+    loadComponent: () =>
+      import('./pages/detalle-observacion/detalle-observacion').then(
+        (modulo) => modulo.DetalleObservacion,
+      ),
+    title: 'Detalle de la observación',
+  },
 ];
