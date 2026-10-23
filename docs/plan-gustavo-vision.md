@@ -1,0 +1,123 @@
+# Plan del avance de visión por computadora de Gustavo
+
+## Objetivo y plazo
+
+Dejar un módulo Python que valide y prepare imágenes, exponga la interfaz acordada para Vladimir y pueda demostrarse y probarse por separado. El plazo estimado es de 2 a 3 días de trabajo con ayuda del asistente.
+
+Se estima un esfuerzo de 6 a 8 horas, con hasta una hora adicional de reserva para resolver problemas de entorno o CI. Son estimaciones de planificación, no tiempos medidos ni una garantía. La opción recomendada distribuye el trabajo en tres sesiones de 2 a 3 horas; dos sesiones requieren unas 3 a 4 horas cada una y menos margen para correcciones.
+
+La meta del plazo es código comprobado y un PR listo para revisión. La aprobación de otro integrante y la integración completa del equipo dependen de su disponibilidad.
+
+## Punto de partida comprobado
+
+Revisión local del 22 de octubre de 2026: rama main en el commit 97ce50c, sin cambios pendientes al comenzar esta planificación. La base inicial ya está integrada y existen avances del frontend. No existe todavía backend/app/vision ni la especificación de esta tarea. El backend conserva las comprobaciones de disponibilidad y no implementa aún las rutas de registro de observaciones.
+
+Gustavo confirmó que todavía no tiene imágenes, un conjunto de datos ni un modelo entrenado. No se necesita un dataset para terminar este módulo inicial: las pruebas usarán imágenes sintéticas generadas en memoria, y la demostración puede usar una fotografía propia o una imagen sintética identificada como tal.
+
+Este documento es un plan. No significa que las tareas, pruebas o funcionalidades descritas ya estén implementadas.
+
+## Alcance de la entrega
+
+- Aceptar bytes de una imagen JPEG o PNG real.
+- Rechazar archivos vacíos, corruptos, truncados y formatos no admitidos.
+- Aplicar límites de 5 MiB y 20 millones de píxeles, comprobando los límites antes de operaciones costosas cuando corresponda.
+- Corregir la orientación EXIF y preparar RGB de manera determinista.
+- Informar formato y dimensiones reales después de corregir la orientación.
+- Exponer analyze_image y VisionInputError desde app.vision.
+- Devolver estado pendiente_modelo y campos de clasificación nulos.
+- Añadir pruebas, una demostración desde terminal y una guía de integración para Vladimir.
+- Mantener las comprobaciones existentes y preparar CI para instalar la nueva dependencia.
+
+El entrenamiento, la detección real de moniliasis, la selección final de arquitectura del modelo, el almacenamiento, las rutas HTTP y las pantallas corresponden a otras etapas o responsabilidades. Validar una imagen no identifica si contiene cacao ni si tiene moniliasis.
+
+## Día 1 — Especificación y validación de archivos
+
+Tiempo orientativo: 2 a 3 horas.
+
+1. Revisar el estado real del repositorio, actualizar las referencias y crear feat/preparacion-imagenes desde main actualizado. No descartar cambios de otro integrante ni sobrescribir una rama existente.
+2. Crear specs/003-preparacion-imagenes/spec.md, plan.md y tasks.md con el alcance, contrato y criterios de aceptación. Revisar el prompt de Gustavo y los tipos que ya usa el frontend para conservar los mismos nombres.
+3. Definir la estructura de backend/app/vision y su excepción VisionInputError. Preparar las primeras pruebas de JPEG/PNG válidos, archivo vacío y contenido inválido.
+4. Declarar una versión de Pillow compatible con Python 3.13 en backend/requirements-vision.txt e instalarla en el entorno virtual del proyecto.
+5. Implementar apertura y validación del contenido real, formatos admitidos y límites de bytes y píxeles. No confiar únicamente en extensión o MIME y no desactivar globalmente las protecciones de Pillow.
+6. Ejecutar las pruebas de esta etapa y registrar un commit que describa el avance real.
+
+Entrega del día: validador ejecutable con pruebas de archivos válidos e inválidos; contrato y alcance versionados en la rama de trabajo.
+
+## Día 2 — Preparación e interfaz de integración
+
+Tiempo orientativo: 2 a 3 horas.
+
+1. Aplicar la orientación EXIF y la conversión a RGB; comprobar casos en escala de grises y PNG con transparencia, definiendo y documentando el tratamiento del canal alfa.
+2. Separar la preparación de imágenes de la inferencia futura. No fijar dimensiones ni normalizaciones que dependan de un modelo aún no elegido.
+3. Implementar analyze_image(image_bytes: bytes) -> dict y exportarla con VisionInputError desde app.vision.
+4. Devolver metadata real y exactamente el resultado pendiente_modelo acordado, sin puntuar ni clasificar la fotografía.
+5. Completar pruebas de orientación, RGB, límites y contrato de salida. Evitar fixtures enormes para probar límites: construir casos controlados y mantener las pruebas rápidas y reproducibles.
+6. Preparar backend/scripts/vision_inspect.py para leer una imagen de prueba desde terminal y mostrar la salida en JSON. El acceso al disco pertenece al comando de demostración, no a analyze_image.
+7. Ejecutar las pruebas y guardar otro commit que corresponda al comportamiento añadido.
+
+Entrega del día: interfaz completa, preparación comprobada y demostración local con una imagen válida y una inválida.
+
+## Día 3 — Verificación, documentación y PR
+
+Tiempo orientativo: 2 a 3 horas. Incluye margen para incidencias de entorno o integración.
+
+1. Ejecutar Ruff, las pruebas del módulo y las pruebas existentes del backend. Distinguir las pruebas locales omitidas por no tener MongoDB de las pruebas de visión, que deben funcionar sin base de datos.
+2. Hacer el ajuste mínimo de CI necesario para instalar requirements-vision.txt antes de pytest, además del bloqueo general existente. No modificar las dependencias generales ni su archivo de bloqueo sin coordinarlo con Vladimir; su integración posterior incorporará el manifiesto de visión.
+3. Escribir docs/vision-avance-inicial.md con instalación, comandos, ejemplos, errores, tratamiento EXIF/RGB y límites. Incluir los requisitos de un futuro dataset: procedencia, permisos/licencia, etiquetas y partición sin fuga de muestras.
+4. Preparar para Vladimir un ejemplo de importación, una salida válida y el manejo de VisionInputError. Si su backend aún no está disponible, comprobar el contrato mediante una llamada directa y pruebas; no declarar una integración HTTP que no se haya ejecutado.
+5. Publicar la rama y abrir un PR con alcance, pruebas reales y asistencia de IA declarada. Revisar el resultado del pipeline y resolver fallos atribuibles a este cambio.
+6. Dejar el PR para revisión de otro integrante. La revisión puede comenzar antes con un borrador si conviene; no es necesario esperar al último día para recibir comentarios.
+
+Entrega del día: módulo documentado, comprobaciones verificadas, demostración reproducible y PR listo para revisión.
+
+## Alternativa en dos días
+
+- Primera sesión, 3 a 4 horas: especificación, validador, preparación EXIF/RGB y pruebas de esos comportamientos.
+- Segunda sesión, 3 a 4 horas: contrato público, demostración, pruebas restantes, documentación, ajuste de CI y PR.
+
+Se conserva el mismo alcance y los mismos criterios de aceptación. Si aparece un problema de instalación o CI, usar el tercer día como reserva en lugar de quitar comprobaciones o simular resultados.
+
+## Contrato de entrega a Vladimir
+
+Importación prevista:
+
+```python
+from app.vision import VisionInputError, analyze_image
+```
+
+La función recibe bytes y devuelve únicamente las claves imagen y resultado. Un ejemplo de la forma de salida —con dimensiones que deben proceder de la imagen real— es:
+
+```json
+{
+  "imagen": {"formato": "jpeg", "ancho": 1280, "alto": 720},
+  "resultado": {
+    "estado": "pendiente_modelo",
+    "categoria": null,
+    "puntuacion": null,
+    "modelo_version": null,
+    "mensaje": "Imagen validada. Modelo de detección pendiente de integrar.",
+    "orientativo": true
+  }
+}
+```
+
+Ante una imagen inválida se lanza VisionInputError. Vladimir transforma esa excepción en una respuesta HTTP y gestiona el almacenamiento. La función de visión no conoce MongoDB, FastAPI, archivos del disco ni rutas HTTP.
+
+## Lista para considerar terminada la tarea
+
+- [ ] JPEG y PNG válidos producen formato y dimensiones reales.
+- [ ] Archivos inválidos y límites excedidos se rechazan de forma comprobada.
+- [ ] Orientación EXIF, escala de grises y transparencia tienen comportamiento definido y probado.
+- [ ] analyze_image devuelve el contrato exacto, con resultado pendiente_modelo.
+- [ ] La función se prueba sin red, GPU, modelo, FastAPI en ejecución ni MongoDB.
+- [ ] La demostración muestra un caso válido y un caso inválido.
+- [ ] Las pruebas anteriores siguen pasando o se documenta una incidencia ajena con evidencia.
+- [ ] CI instala Pillow y ejecuta las pruebas nuevas.
+- [ ] Vladimir dispone del ejemplo de uso y de la documentación.
+- [ ] Hay commits reales y un PR listo para revisión.
+
+## Cómo trabajaremos Gustavo y el asistente
+
+En cada sesión, acordamos el bloque del día, implementamos un comportamiento pequeño, lo probamos y revisamos juntos el cambio antes de continuar. Gustavo debe poder explicar por qué se valida el contenido, cómo se prepara RGB, qué devuelve la función y por qué todavía no clasifica la enfermedad.
+
+No es necesario diseñar ni levantar la base de datos para comenzar esta tarea. MongoDB es responsabilidad de Vladimir; Angular es responsabilidad de José. La comprobación completa del formulario al registro persistido será una tarea de integración del equipo cuando esas partes estén listas.
