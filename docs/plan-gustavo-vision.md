@@ -112,9 +112,9 @@ Ante una imagen inválida se lanza VisionInputError. Vladimir transforma esa exc
 - [x] La función se prueba sin red, GPU, modelo, FastAPI en ejecución ni MongoDB.
 - [x] La demostración muestra un caso válido y un caso inválido.
 - [x] Las pruebas anteriores siguen pasando o se documenta una incidencia ajena con evidencia.
-- [ ] CI instala Pillow y ejecuta las pruebas nuevas.
+- [x] CI instala Pillow y ejecuta las pruebas nuevas.
 - [x] Vladimir dispone del ejemplo de uso y de la documentación.
-- [ ] Hay commits reales y un PR listo para revisión.
+- [x] Hay commits reales y un PR listo para revisión.
 
 ## Cómo trabajaremos Gustavo y el asistente
 
@@ -170,4 +170,4 @@ Se corrigió la lectura UTC de PyMongo y la exigencia de una observación asocia
 
 Con MongoDB 8.0 local en Docker se ejecutaron 89 pruebas sin omisiones, incluyendo el flujo completo con una base temporal exclusiva que se eliminó al terminar. Ruff y pip check aprobaron. Sin habilitar MongoDB, el conjunto registra 87 aprobadas y 2 omitidas, identificadas como integraciones reales.
 
-El PR y las comprobaciones remotas se registran en tasks.md cuando se publiquen. Otro integrante debe revisar y aprobar; este cierre no incluye fusión ni entrenamiento del modelo.
+La entrega está publicada en el PR #8 y su primera comprobación remota aprobó backend y frontend. Los enlaces están en tasks.md. Otro integrante debe revisar y aprobar; este cierre no incluye fusión ni entrenamiento del modelo.

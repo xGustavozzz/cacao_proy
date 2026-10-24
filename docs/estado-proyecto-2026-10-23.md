@@ -83,3 +83,7 @@ Estos puntos requieren coordinación con Vladimir; no son carencias de entrenami
 5. Abrir el PR de visión, comprobar su pipeline y obtener revisión de otro integrante. La rama ya está publicada; no falta subir los días 1 y 2.
 
 La próxima tarea recomendada es cerrar esta integración. La auditoría del dataset y el primer modelo entrenado pueden abordarse después como una tarea separada. No se modificó código funcional ni se publicaron comentarios, aprobaciones o fusiones durante esta revisión.
+
+## Cierre posterior a la revisión
+
+Tras autorizar Gustavo el cierre, los ajustes se implementaron en el [PR #8](https://github.com/xGustavozzz/cacao_proy/pull/8). Pasaron 89 pruebas locales con MongoDB real, sin omisiones, y el primer pipeline remoto aprobó backend y frontend. La guía está en vision-avance-inicial.md y el registro detallado en specs/003-preparacion-imagenes/tasks.md. Los hallazgos anteriores describen el main bd56891 examinado; el PR queda pendiente de revisión y fusión para incorporarlos a main.

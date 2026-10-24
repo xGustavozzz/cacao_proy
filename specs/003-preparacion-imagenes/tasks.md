@@ -1,6 +1,6 @@
 # Tareas y verificación
 
-Seguimiento del módulo: [issue #6](https://github.com/xGustavozzz/cacao_proy/issues/6). Los días 1 y 2 están publicados. El día 3 integra main y prepara la entrega del módulo; el PR y su pipeline se enlazan en el registro de cierre.
+Seguimiento del módulo: [issue #6](https://github.com/xGustavozzz/cacao_proy/issues/6). Entrega publicada en el [PR #8](https://github.com/xGustavozzz/cacao_proy/pull/8), pendiente de revisión de otro integrante y fusión.
 
 ## Día 1
 
@@ -25,7 +25,7 @@ Seguimiento del módulo: [issue #6](https://github.com/xGustavozzz/cacao_proy/is
 - [x] Escribir docs/vision-avance-inicial.md y el ejemplo para Vladimir.
 - [x] Añadir instalación de requirements-vision.txt a CI.
 - [x] Ejecutar las comprobaciones finales y documentar la etapa de dataset.
-- [ ] Publicar los cambios pendientes de la rama, abrir el PR y verificar su pipeline.
+- [x] Publicar los cambios pendientes de la rama, abrir el PR y verificar su pipeline.
 - [ ] Obtener revisión de otro integrante antes de integrar.
 
 ## Registro de comprobaciones
@@ -62,6 +62,7 @@ Verificación local con Python 3.13 y Pillow 13.0.0:
 - Ruff check y Ruff format --check aprobaron (34 archivos Python); pip check no encontró dependencias incompatibles.
 - El frontend no tiene cambios funcionales en este PR; su revisión sobre el mismo código de main bd56891 había aprobado 69 pruebas y la construcción. CI lo vuelve a comprobar para la entrega.
 - Se entregó docs/vision-avance-inicial.md y se actualizaron las instrucciones de instalación, estado de integración y referencias desactualizadas de la documentación.
+- Se publicó el PR #8 contra main. El [pipeline 40050693972](https://github.com/xGustavozzz/cacao_proy/actions/runs/40050693972) aprobó backend y frontend sobre 6efdd62, incluido MongoDB real en el runner. Las comprobaciones de la revisión actual se consultan en [el PR](https://github.com/xGustavozzz/cacao_proy/pull/8/checks).
 
 El resultado agrícola continúa pendiente_modelo. No se entrenó ni se descargó un modelo o dataset. La dependencia sigue en su manifiesto independiente, incorporado ahora a CI. La revisión de otro integrante y la fusión siguen pendientes.
 
