@@ -1,0 +1,85 @@
+<section class="detalle" aria-labelledby="detalle-title">
+  @if (recienCreada()) {
+    <p class="confirmacion" role="status">Observación registrada correctamente.</p>
+  }
+
+  <p class="eyebrow">DETALLE</p>
+  <h1 id="detalle-title">Observación</h1>
+
+  @switch (estado()) {
+    @case ('cargando') {
+      <p class="estado" role="status" aria-live="polite">Cargando la observación…</p>
+    }
+    @case ('no-encontrado') {
+      <div class="estado estado-aviso" role="alert">
+        <p>No existe una observación con ese identificador.</p>
+        <a class="accion" routerLink="/observaciones">Volver al historial</a>
+      </div>
+    }
+    @case ('error') {
+      <div class="estado estado-error" role="alert">
+        <p>{{ mensajeError() }}</p>
+        <button type="button" (click)="reintentar()">Reintentar</button>
+      </div>
+    }
+    @case ('listo') {
+      @if (observacion(); as datos) {
+        <article class="ficha">
+          <img
+            class="fotografia"
+            [src]="datos.imagen_url"
+            [alt]="'Fotografía registrada en ' + datos.parcela.nombre"
+          />
+
+          <div class="contenido">
+            <h2>{{ datos.parcela.codigo }} · {{ datos.parcela.nombre }}</h2>
+
+            <dl>
+              <dt>Parcela</dt>
+              <dd>{{ datos.parcela.nombre }} ({{ datos.parcela.codigo }})</dd>
+
+              <dt>Fecha y hora</dt>
+              <dd>{{ fechaHora(datos.fecha) }}</dd>
+
+              <dt>Notas</dt>
+              <dd>{{ datos.notas || 'Sin notas de campo.' }}</dd>
+
+              <dt>Imagen</dt>
+              <dd>
+                {{ datos.imagen.formato }} · {{ datos.imagen.ancho }} ×
+                {{ datos.imagen.alto }} px
+              </dd>
+            </dl>
+
+            <section class="resultado" aria-labelledby="resultado-title">
+              <h3 id="resultado-title">Resultado</h3>
+              @if (datos.resultado.estado === 'pendiente_modelo') {
+                <p class="mensaje">
+                  Imagen registrada. Modelo de detección pendiente de integrar.
+                </p>
+                <p class="detalle-tecnico">
+                  Estado: pendiente de modelo. Sin categoría ni puntuación calculadas.
+                </p>
+              } @else {
+                <p class="mensaje">{{ datos.resultado.mensaje }}</p>
+                @if (datos.resultado.categoria) {
+                  <p class="detalle-tecnico">Categoría informada por la API: {{ datos.resultado.categoria }}</p>
+                }
+                @if (datos.resultado.puntuacion !== null) {
+                  <p class="detalle-tecnico">
+                    Puntuación informada por la API: {{ datos.resultado.puntuacion }}
+                  </p>
+                }
+              }
+              @if (datos.resultado.orientativo) {
+                <p class="orientativo">Resultado orientativo, sujeto a revisión</p>
+              }
+            </section>
+
+            <a class="accion" routerLink="/observaciones">Volver al historial</a>
+          </div>
+        </article>
+      }
+    }
+  }
+</section>
