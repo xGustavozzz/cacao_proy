@@ -30,3 +30,17 @@ Docker Desktop estaba detenido en el equipo local. El workflow de CI incluye un 
 ## Pendientes de colaboración
 
 Quedan pendientes una revisión del otro integrante, la fusión del PR, la protección de `main`, los issues y el tablero. La preparación desde este chat utilizó Codex; no constituye evidencia de uso de GitHub Copilot ni de ejecución de GitHub Spec Kit.
+
+
+## 23 de octubre de 2026 — API de observaciones y persistencia (Vladimir)
+
+Se implementó el alcance completo de la API del backend según `specs/004-registro-observaciones`:
+- Inicialización idempotente de MongoDB con índices y siembra de parcelas demostrativas (`backend/scripts/init_db.py`).
+- Servicio de almacenamiento local de imágenes (`backend/storage/images`) con rollback ante fallos de persistencia.
+- Endpoint `GET /api/parcelas` para consultar parcelas demostrativas.
+- Endpoint multipart `POST /api/observaciones` con validaciones de tamaño (5 MiB), binarios JPEG/PNG y persistencia en MongoDB con estado `pendiente_modelo`.
+- Endpoint `GET /api/observaciones` con filtros por parcela, rango de fechas UTC inclusivo, orden cronológico y paginación.
+- Endpoint `GET /api/observaciones/{id}` para consulta de detalle.
+- Endpoint `GET /api/imagenes/{nombre}` para servir imágenes con protección contra *path traversal*.
+- Se implementaron 29 pruebas unitarias automatizadas con `pytest` y validaciones con `ruff check` y `ruff format` aprobadas al 100%.
+- Se documentó la [guía de integración de la API](backend-api-guide.md) para el equipo.

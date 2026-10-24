@@ -8,9 +8,21 @@ import { Injectable } from '@angular/core';
  * indica siempre la zona horaria para evitar interpretaciones erróneas.
  */
 
+/**
+ * Interpreta la fecha ISO del contrato como UTC cuando no trae zona.
+ *
+ * El contrato define la fecha en UTC, pero una fecha ISO sin sufijo (`Z` u
+ * offset) se interpretaría como hora local. Se añade `Z` para respetar el
+ * contrato aunque el backend omita la zona.
+ */
+function analizarFechaUtc(fechaIso: string): Date {
+  const conZona = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(fechaIso) ? fechaIso : `${fechaIso}Z`;
+  return new Date(conZona);
+}
+
 /** Fecha y hora local con la zona indicada explícitamente. */
 export function formatearFechaHora(fechaIso: string): string {
-  const fecha = new Date(fechaIso);
+  const fecha = analizarFechaUtc(fechaIso);
   if (Number.isNaN(fecha.getTime())) return fechaIso;
 
   const fechaHora = new Intl.DateTimeFormat('es-EC', {

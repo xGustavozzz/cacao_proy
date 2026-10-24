@@ -28,3 +28,6 @@ tmp/
 
 # Los datos de MongoDB se guardan fuera de Git
 data/
+
+# Almacenamiento local de fotografías
+backend/storage/

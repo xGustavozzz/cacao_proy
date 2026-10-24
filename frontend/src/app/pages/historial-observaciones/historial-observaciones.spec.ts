@@ -87,6 +87,7 @@ describe('HistorialObservaciones', () => {
     expect(texto()).toContain('PAR-001');
     expect(texto()).toContain('2026');
     expect(texto()).toContain('Imagen validada. Modelo de detección pendiente de integrar.');
+    expect(texto()).toContain('Estado: pendiente de modelo');
   });
 
   it('muestra el mensaje exacto cuando no hay resultados', async () => {
@@ -229,6 +230,30 @@ describe('HistorialObservaciones', () => {
 
     expect(texto()).toContain('No se pudo conectar con la API');
     expect(texto()).not.toContain('No hay observaciones para los filtros seleccionados');
+  });
+
+  it('informa si fallan las parcelas del filtro y permite reintentar', async () => {
+    const parcelasPeticion = http.expectOne('/api/parcelas');
+    http.expectOne((req) => req.url === '/api/observaciones').flush(respuesta([], 0));
+    parcelasPeticion.error(new ProgressEvent('error'));
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(texto()).toContain('No se pudieron cargar las parcelas para el filtro.');
+
+    const boton = [...fixture.nativeElement.querySelectorAll('button')].find((b) =>
+      (b as HTMLButtonElement).textContent?.includes('Reintentar parcelas'),
+    ) as HTMLButtonElement;
+    boton.click();
+    fixture.detectChanges();
+
+    http.expectOne('/api/parcelas').flush({ items: [parcela] });
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const opciones = fixture.nativeElement.querySelectorAll('#parcela_id option');
+    expect(opciones.length).toBe(2);
+    expect(texto()).not.toContain('No se pudieron cargar las parcelas');
   });
 
   it('cada elemento enlaza al detalle de la observación', async () => {
