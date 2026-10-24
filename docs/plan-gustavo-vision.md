@@ -14,7 +14,7 @@ Revisión local del 22 de octubre de 2026: rama main en el commit 97ce50c, sin c
 
 Gustavo confirmó que todavía no tiene imágenes, un conjunto de datos ni un modelo entrenado. No se necesita un dataset para terminar este módulo inicial: las pruebas usarán imágenes sintéticas generadas en memoria, y la demostración puede usar una fotografía propia o una imagen sintética identificada como tal.
 
-Este documento contiene el plan y los registros de los días 1 y 2 al final. Las tareas del día 3 siguen pendientes; su descripción no significa que ya estén implementadas.
+Este documento contiene el plan y los registros de las tres sesiones. El estado de revisión y el PR se consultan en specs/003-preparacion-imagenes/tasks.md; no se simulan aprobaciones.
 
 ## Alcance de la entrega
 
@@ -113,7 +113,7 @@ Ante una imagen inválida se lanza VisionInputError. Vladimir transforma esa exc
 - [x] La demostración muestra un caso válido y un caso inválido.
 - [x] Las pruebas anteriores siguen pasando o se documenta una incidencia ajena con evidencia.
 - [ ] CI instala Pillow y ejecuta las pruebas nuevas.
-- [ ] Vladimir dispone del ejemplo de uso y de la documentación.
+- [x] Vladimir dispone del ejemplo de uso y de la documentación.
 - [ ] Hay commits reales y un PR listo para revisión.
 
 ## Cómo trabajaremos Gustavo y el asistente
@@ -161,3 +161,13 @@ En este equipo quedaron dos fixtures de demostración en tmp/vision-demo, exclui
 Para probar una fotografía propia, sustituir la ruta por la de un JPEG o PNG. Una salida válida tiene código 0 y JSON en stdout; una imagen inválida, código 1 y JSON de error en stderr; un problema de lectura, código 2. No hace falta iniciar FastAPI ni MongoDB.
 
 La rama sigue siendo feat/preparacion-imagenes. Al cerrar este bloque, origin/feat/preparacion-imagenes ya apunta al commit 50fc42b del día 1, publicado mientras trabajábamos; los cambios nuevos del día 2 siguen locales. CI, la guía completa para Vladimir y la publicación de los cambios pendientes y del PR se mantienen para el día 3. El seguimiento está en el issue #6 de GitHub.
+
+## Registro del día 3 — 23 de octubre de 2026
+
+Se incorporó el main con los PR #7 y #5 ya integrados. El cierre conecta la validación real de visión con el registro, elimina el fallback por cabeceras y devuelve 503 si no se puede cargar el componente. Las pruebas usan imágenes completas, mantienen el rollback y comprueban los errores antes de guardar.
+
+Se corrigió la lectura UTC de PyMongo y la exigencia de una observación asociada para servir fotografías, según los hallazgos de la revisión previa. CI instala también requirements-vision.txt. La guía de uso, integración, errores y etapa futura de datos/modelo está en docs/vision-avance-inicial.md.
+
+Con MongoDB 8.0 local en Docker se ejecutaron 89 pruebas sin omisiones, incluyendo el flujo completo con una base temporal exclusiva que se eliminó al terminar. Ruff y pip check aprobaron. Sin habilitar MongoDB, el conjunto registra 87 aprobadas y 2 omitidas, identificadas como integraciones reales.
+
+El PR y las comprobaciones remotas se registran en tasks.md cuando se publiquen. Otro integrante debe revisar y aprobar; este cierre no incluye fusión ni entrenamiento del modelo.

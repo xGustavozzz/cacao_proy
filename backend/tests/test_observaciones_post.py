@@ -1,21 +1,22 @@
 """Pruebas del registro de observaciones POST /api/observaciones."""
 
-from unittest.mock import MagicMock
+import sys
+from io import BytesIO
+from unittest.mock import MagicMock, patch
 
 from bson import ObjectId
 from fastapi.testclient import TestClient
+from PIL import Image
 from pymongo.errors import ServerSelectionTimeoutError
 
 from app.config import Settings, get_settings
 from app.database import get_db
 from app.main import app
 
-# Muestra mínima válida de PNG 1x1
-SAMPLE_PNG = (
-    b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01"
-    b"\x08\x06\x00\x00\x00\x1f\x15c4\x00\x00\x00\nIDATx\x9cc\x00\x01\x00"
-    b"\x00\x05\x00\x01\r\n-\xb4\x00\x00\x00\x00IEND\xaeB`\x82"
-)
+# Imagen sintética completa; no representa una muestra agrícola.
+with BytesIO() as buffer, Image.new("RGBA", (1, 1), (255, 255, 255, 255)) as image:
+    image.save(buffer, format="PNG")
+    SAMPLE_PNG = buffer.getvalue()
 
 
 def test_registrar_observacion_exitoso(tmp_path):
@@ -110,7 +111,51 @@ def test_registrar_observacion_imagen_invalida_422(tmp_path):
             )
 
         assert response.status_code == 422
-        assert "no es una imagen JPEG o PNG válida" in response.json()["detail"]
+        assert "JPEG o PNG" in response.json()["detail"]
+    finally:
+        app.dependency_overrides.clear()
+
+
+def test_registrar_observacion_cabecera_incompleta_no_se_guarda(tmp_path):
+    parcela_id = ObjectId()
+    mock_db = MagicMock()
+    mock_db.parcelas.find_one.return_value = {"_id": parcela_id}
+    settings = Settings(storage_dir=tmp_path / "images", _env_file=None)
+    app.dependency_overrides[get_db] = lambda: mock_db
+    app.dependency_overrides[get_settings] = lambda: settings
+    header = b"\x89PNG\r\n\x1a\n\x00\x00\x00\x0dIHDR" + (1).to_bytes(4, "big") * 2
+    try:
+        with TestClient(app) as client:
+            response = client.post(
+                "/api/observaciones",
+                data={"parcela_id": str(parcela_id)},
+                files={"imagen": ("foto.png", header, "image/png")},
+            )
+        assert response.status_code == 422
+        mock_db.observaciones.insert_one.assert_not_called()
+        assert not list(settings.storage_dir.glob("*"))
+    finally:
+        app.dependency_overrides.clear()
+
+
+def test_registrar_observacion_vision_no_disponible_503_sin_fallback(tmp_path):
+    parcela_id = ObjectId()
+    mock_db = MagicMock()
+    mock_db.parcelas.find_one.return_value = {"_id": parcela_id}
+    settings = Settings(storage_dir=tmp_path / "images", _env_file=None)
+    app.dependency_overrides[get_db] = lambda: mock_db
+    app.dependency_overrides[get_settings] = lambda: settings
+    try:
+        with patch.dict(sys.modules, {"app.vision": None}), TestClient(app) as client:
+            response = client.post(
+                "/api/observaciones",
+                data={"parcela_id": str(parcela_id)},
+                files={"imagen": ("foto.png", SAMPLE_PNG, "image/png")},
+            )
+        assert response.status_code == 503
+        assert response.json() == {"detail": "El componente de análisis no está disponible."}
+        mock_db.observaciones.insert_one.assert_not_called()
+        assert not list(settings.storage_dir.glob("*"))
     finally:
         app.dependency_overrides.clear()
 

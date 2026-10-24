@@ -1,6 +1,6 @@
 # Tareas y verificación
 
-Seguimiento del módulo: [issue #6](https://github.com/xGustavozzz/cacao_proy/issues/6). La rama ya está publicada hasta el día 1; la publicación de los cambios del día 2 y el PR se mantienen para el día 3.
+Seguimiento del módulo: [issue #6](https://github.com/xGustavozzz/cacao_proy/issues/6). Los días 1 y 2 están publicados. El día 3 integra main y prepara la entrega del módulo; el PR y su pipeline se enlazan en el registro de cierre.
 
 ## Día 1
 
@@ -22,9 +22,9 @@ Seguimiento del módulo: [issue #6](https://github.com/xGustavozzz/cacao_proy/is
 
 ## Día 3
 
-- [ ] Escribir docs/vision-avance-inicial.md y el ejemplo para Vladimir.
-- [ ] Añadir instalación de requirements-vision.txt a CI.
-- [ ] Ejecutar las comprobaciones finales y documentar la etapa de dataset.
+- [x] Escribir docs/vision-avance-inicial.md y el ejemplo para Vladimir.
+- [x] Añadir instalación de requirements-vision.txt a CI.
+- [x] Ejecutar las comprobaciones finales y documentar la etapa de dataset.
 - [ ] Publicar los cambios pendientes de la rama, abrir el PR y verificar su pipeline.
 - [ ] Obtener revisión de otro integrante antes de integrar.
 
@@ -51,6 +51,18 @@ Verificación local con Python 3.13 y Pillow 13.0.0:
 - El comando tiene pruebas adicionales para archivos ilegibles y exceso de bytes. Lee como máximo el límite más un byte y mantiene la lectura de disco fuera de la biblioteca.
 - Ruff check, Ruff format --check y pip check: aprobados.
 
-La dependencia aún se instala aparte de requirements.lock.txt. La modificación de CI y la comprobación remota corresponden al día 3; no se ha abierto un PR desde esta sesión.
+### Día 3 — 23 de octubre de 2026
+
+- Se incorporó origin/main bd56891 a la rama publicada de visión mediante merge, conservando los avances del equipo y sin reescribir sus commits.
+- Se eliminaron la validación provisional por cabeceras y el fallback de ImportError. El adaptador usa analyze_image y diferencia imagen inválida (422) de componente no disponible (503). Se agregaron pruebas antes de la corrección, observando el fallo inicial del caso de componente ausente.
+- Se reemplazaron los PNG de pruebas no decodificables y se conservó la comprobación de rollback. Se agregaron pruebas de fotografías no registradas y base no disponible, que fallaron antes de incorporar su verificación.
+- Se configuró lectura UTC en PyMongo y se comprobó la zona explícita al recuperar un registro real. Las fotografías se sirven únicamente si están asociadas a una observación.
+- CI instala requirements.lock.txt y requirements-vision.txt, usando ambos para la caché. El bloqueo general no se modificó.
+- Sin activar integración: **87 pruebas aprobadas y 2 omitidas**. Con MONGODB_INTEGRATION_TEST=1 y MongoDB 8.0 local en Docker: **89 aprobadas, ninguna omitida**, incluyendo el nuevo recorrido completo con una base cacao_test_vision_<uuid> exclusiva, eliminada al finalizar. No se alteraron los datos de cacao.
+- Ruff check y Ruff format --check aprobaron (34 archivos Python); pip check no encontró dependencias incompatibles.
+- El frontend no tiene cambios funcionales en este PR; su revisión sobre el mismo código de main bd56891 había aprobado 69 pruebas y la construcción. CI lo vuelve a comprobar para la entrega.
+- Se entregó docs/vision-avance-inicial.md y se actualizaron las instrucciones de instalación, estado de integración y referencias desactualizadas de la documentación.
+
+El resultado agrícola continúa pendiente_modelo. No se entrenó ni se descargó un modelo o dataset. La dependencia sigue en su manifiesto independiente, incorporado ahora a CI. La revisión de otro integrante y la fusión siguen pendientes.
 
 Trabajo preparado con asistencia de Codex. No se ha utilizado un modelo agrícola, dataset ni GitHub Copilot en esta sesión.

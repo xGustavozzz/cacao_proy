@@ -49,6 +49,15 @@ Los números del ejemplo no son datos de una fotografía real. Validar una image
 6. Desde backend se ejecuta `python -m scripts.vision_inspect RUTA`. El comando lee como máximo 5 MiB más un byte, llama analyze_image e imprime JSON en stdout. Devuelve 0 al validar; devuelve 1 con JSON de error en stderr ante una imagen inválida, y 2 ante problemas de lectura o argumentos. La biblioteca no accede al disco.
 7. Se comprueban orientaciones, contenido RGB, transparencia, contrato exacto, errores y demostración con imágenes sintéticas, sin red ni servicios externos.
 
+## Criterios de integración del día 3
+
+1. La API utiliza analyze_image para toda fotografía. Se elimina el fallback por cabeceras: archivos vacíos, incompletos o corruptos responden 422 antes de guardarse. Un error al importar el componente de visión responde 503 con un mensaje público estable, sin convertirlo en una supuesta validación exitosa.
+2. Las pruebas HTTP usan JPEG/PNG sintéticos decodificables; se conserva la comprobación de rollback por fallo de MongoDB. Un registro válido mantiene estado pendiente_modelo y el contrato compartido.
+3. CI instala requirements.lock.txt y requirements-vision.txt; ambos manifiestos participan en la caché. No se modifica el bloqueo general en esta tarea.
+4. Las fechas consultadas desde MongoDB mantienen la zona UTC y se serializan con zona explícita. Las fotografías solo se sirven si existen en el almacenamiento y están vinculadas a una observación; imagen no registrada devuelve 404 y base no disponible devuelve 503.
+5. Una prueba de integración habilitada por MONGODB_INTEGRATION_TEST=1 verifica inicialización idempotente y el flujo parcelas → registro con EXIF → detalle → historial filtrado → descarga de imagen con MongoDB real. Usa una base temporal exclusiva y almacenamiento temporal, y elimina solo esa base al terminar.
+6. Se entrega la guía docs/vision-avance-inicial.md, se publica el PR contra main y se comprueba su CI. La revisión y fusión pertenecen a otro integrante; no se simulan aprobaciones.
+
 ## Límites de responsabilidad
 
-El módulo recibe bytes y no accede a disco, HTTP, MongoDB ni conexiones externas. Vladimir recibe los archivos, adapta las excepciones a HTTP y gestiona persistencia. José consume la API desde Angular. Quedan fuera de este avance entrenamiento, selección de modelo, detección real, microservicios y cambios en las pantallas.
+El módulo recibe bytes y no accede a disco, HTTP, MongoDB ni conexiones externas. Vladimir recibe los archivos, adapta las excepciones a HTTP y gestiona persistencia. Este cierre incorpora los ajustes de integración del adaptador HTTP y de los contratos UTC/fotografías detectados al revisar su PR. José consume la API desde Angular. Quedan fuera de este avance entrenamiento, selección de modelo, detección real, microservicios y cambios funcionales en las pantallas.
