@@ -12,6 +12,7 @@ from app.config import Settings, get_settings
 def create_mongo_client(settings: Settings) -> MongoClient:
     return MongoClient(
         settings.mongodb_uri,
+        tz_aware=True,
         serverSelectionTimeoutMS=2000,
         connectTimeoutMS=2000,
         socketTimeoutMS=2000,

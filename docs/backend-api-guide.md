@@ -15,7 +15,7 @@ Desde la raíz del repositorio en PowerShell:
    ```powershell
    cd backend
    .\.venv\Scripts\Activate.ps1
-   pip install -r requirements-dev.txt
+   python -m pip install -r requirements.lock.txt -r requirements-vision.txt
    ```
 
 3. **Inicializar la base de datos (idempotente):**
@@ -113,14 +113,15 @@ Desde la raíz del repositorio en PowerShell:
 ### E. Servir Fotografía Almacenada
 - **Ruta:** `GET /api/imagenes/{nombre}`
 - **Respuesta `200 OK`:** Archivo binario con encabezado `image/jpeg` o `image/png`.
+- Requiere un archivo existente y vinculado a una observación: archivo no registrado, 404; base no disponible, 503.
 
 ---
 
 ## 3. Estado de Integración con Gustavo (Visión)
 
-El backend utiliza una interfaz desacoplada en `app.services.image_service`. Cuando Gustavo integre `app.vision` con su función `analyze_image(image_bytes: bytes) -> dict`:
-- El backend la llamará automáticamente sin requerir cambios de endpoints ni de base de datos.
-- El estado cambiará de `"pendiente_modelo"` al resultado clasificado por el modelo real una vez validado.
+El backend llama app.vision.analyze_image desde app.services.image_service. Se comprueban integridad y decodificación, orientación EXIF y preparación RGB. Se eliminó la validación provisional por cabeceras. Una imagen inválida devuelve 422; un fallo al importar visión o sus dependencias devuelve 503 sin simular una validación exitosa.
+
+El resultado sigue siendo pendiente_modelo: integrar la preparación no entrena ni activa un clasificador. Las dimensiones son posteriores a EXIF, y las consultas de MongoDB mantienen zona UTC explícita. La interfaz y ejemplos están en [vision-avance-inicial.md](vision-avance-inicial.md).
 
 ---
 
@@ -132,4 +133,4 @@ python -m pytest
 python -m ruff check .
 python -m ruff format --check .
 ```
-Todas las 29 pruebas unitarias se ejecutan sin dependencias externas (utilizan dobles de prueba y mocks).
+Las pruebas unitarias se ejecutan sin servicios externos. Con MONGODB_INTEGRATION_TEST=1 se habilitan también disponibilidad y flujo completo con una base MongoDB temporal exclusiva. El registro de resultados está en [las tareas de visión](../specs/003-preparacion-imagenes/tasks.md).

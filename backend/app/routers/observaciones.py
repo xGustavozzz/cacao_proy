@@ -19,6 +19,7 @@ from app.repositories.observaciones import (
 from app.schemas.observacion import ObservacionesListResponse, ObservacionResponse
 from app.services.image_service import (
     MAX_FILE_SIZE,
+    VisionUnavailableError,
     VisionValidationError,
     analizar_imagen,
     eliminar_imagen,
@@ -82,6 +83,11 @@ async def registrar_observacion(
             status_code=422,
             detail=str(exc),
         )
+    except VisionUnavailableError:
+        raise HTTPException(
+            status_code=503,
+            detail="El componente de análisis no está disponible.",
+        ) from None
 
     # 5. Guardar la fotografía en el disco local
     formato = analisis["imagen"]["formato"]

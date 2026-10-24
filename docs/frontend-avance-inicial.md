@@ -41,7 +41,7 @@ npm test -- --watch=false
 npm run build
 ```
 
-Resultado de la última ejecución local: **64 pruebas aprobadas** en 11 archivos y construcción de producción correcta, con las cuatro páginas cargadas de forma diferida.
+La ejecución original registró 64 pruebas en 11 archivos. En la revisión del 23 de octubre sobre main bd56891 se comprobaron **69 pruebas aprobadas en 12 archivos** y construcción correcta, con las cuatro páginas cargadas de forma diferida.
 
 Las pruebas usan `HttpTestingController` y cubren carga, lista vacía, error y reintento del historial; fallo y reintento de las parcelas del filtro; validación del rango de fechas y de la paginación; validación del formulario, límite de 5 MiB y claves exactas de `FormData`; navegación al detalle tras un `201`; confirmación de creación sin repetirse al reabrir; protección contra doble envío; la visualización de `pendiente_modelo` sin clasificación ni puntuación inventadas; el orden de las rutas estáticas y dinámicas con `RouterTestingHarness`; y la interpretación como UTC de las fechas que no incluyen zona horaria.
 
@@ -49,9 +49,9 @@ Las pruebas usan `HttpTestingController` y cubren carga, lista vacía, error y r
 
 - **Sin modelo de detección.** Todas las respuestas usan `resultado.estado = "pendiente_modelo"` y los campos de clasificación son `null`. La interfaz muestra "Resultado orientativo, sujeto a revisión" y no presenta categorías, porcentajes ni afirmaciones de sanidad o enfermedad.
 - **Parcelas simuladas.** Los datos de parcela proceden de la API y son de demostración; no representan un cultivo real.
-- **Dependencia del backend de Vladimir.** El contrato de `POST/GET /api/observaciones`, `GET /api/imagenes/{nombre}` y `GET /api/parcelas` está implementado en la rama `backend-vladi`, que todavía no está integrada en `main`. Mientras no se fusione, un entorno sin esa rama muestra el estado de error real de la API; no se oculta el fallo ni se simula una operación guardada.
+- **Backend integrado.** El PR #7 de Vladimir ya incorporó a main el contrato de POST/GET /api/observaciones, GET /api/imagenes/{nombre} y GET /api/parcelas. Se necesita MongoDB disponible e inicializado para trabajar con registros persistidos.
 - **Comprobación real en entorno local.** Se ejecutó el backend de la rama `backend-vladi` en un *worktree* temporal (sin modificar el backend del repositorio) contra un MongoDB 9.0 local, con el proxy de Angular. Se verificó: `GET /api/health`, `GET /api/parcelas`, `POST /api/observaciones` con un JPEG real de 640 × 480, la apertura del detalle, la descarga de la imagen por `/api/imagenes/...` (200 `image/jpeg`), la confirmación tras el `201`, la aparición del registro en el historial, el filtro por parcela, la lista vacía y el mensaje exacto "No hay observaciones para los filtros seleccionados". También se revisó el ancho de las cuatro páginas a 375 px sin desbordamiento horizontal.
-- **Desviación detectada en la API (fecha sin zona).** La API devuelve `fecha` como `2026-10-23T05:21:04.574000`, sin `Z` ni offset. El contrato la define en UTC, así que el frontend la interpreta como UTC cuando falta la zona y muestra la conversión local (por ejemplo, 12:21 a. m. en `America/Guayaquil`). Conviene que el backend incluya el sufijo `Z`; se informó al responsable del backend.
+- **Fechas UTC.** La verificación original detectó fechas sin zona y el frontend incorporó su interpretación UTC. El cierre de visión configura ahora la lectura UTC en PyMongo y prueba la zona explícita de detalle e historial con MongoDB real; se conserva la tolerancia del frontend para datos anteriores.
 - **Fuera de alcance:** login, usuarios, edición y eliminación de observaciones, reportes, aplicación móvil, microservicios, entrenamiento del modelo y despliegue público.
 
 ## Accesibilidad

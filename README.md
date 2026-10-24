@@ -6,7 +6,7 @@ Proyecto de práctica del primer parcial de Programación Móvil. El caso de apl
 
 - Frontend: Angular 21 y TypeScript.
 - Backend: FastAPI y Python 3.13.
-- Base de datos prevista: MongoDB.
+- Base de datos: MongoDB.
 - Automatización: GitHub Actions.
 
 El repositorio reúne ambas aplicaciones, con dependencias y ejecución independientes. La arquitectura inicial es un frontend y una API modular; aún no se han definido microservicios.
@@ -30,11 +30,11 @@ Desde la raíz del repositorio, en PowerShell:
 ```powershell
 npm.cmd ci --prefix frontend
 python -m venv backend/.venv
-.\backend\.venv\Scripts\python.exe -m pip install -r backend/requirements.lock.txt
+.\backend\.venv\Scripts\python.exe -m pip install -r backend/requirements.lock.txt -r backend/requirements-vision.txt
 Copy-Item backend/.env.example backend/.env
 ```
 
-No sobrescribir un `.env` que ya tenga configuración propia. El archivo `requirements.lock.txt` fija las versiones del entorno de desarrollo y pruebas; `requirements.txt` y `requirements-dev.txt` declaran las dependencias directas.
+No sobrescribir un `.env` que ya tenga configuración propia. requirements.lock.txt fija el entorno general; requirements-vision.txt añade Pillow para validar y preparar imágenes. Instalar ambos archivos también en un entorno nuevo.
 
 ## Ejecutar las aplicaciones
 
@@ -71,7 +71,13 @@ La base escucha solo en la interfaz local, en el puerto 27017. Esta configuraci�
 docker compose stop mongodb
 ```
 
-La API puede arrancar sin MongoDB; la comprobación específica de la base devuelve 503 mientras no esté disponible. En este avance todavía no hay colecciones de observaciones ni persistencia de datos agrícolas.
+La API puede arrancar sin MongoDB; la comprobación específica de la base devuelve 503 mientras no esté disponible. Para crear índices y las tres parcelas simuladas, ejecutar desde backend:
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.init_db
+```
+
+La inicialización es idempotente. El formulario guarda observaciones reales en MongoDB y las fotografías originales en backend/storage/images, fuera de Git. Los escenarios agrícolas son simulados y el resultado permanece pendiente_modelo.
 
 ## Comprobaciones
 
@@ -91,7 +97,7 @@ cd backend
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
-La prueba de integración se omite si no se habilita de forma explícita. Con MongoDB disponible se puede ejecutar desde `backend/`:
+Las pruebas de integración se omiten si no se habilitan de forma explícita. Con MongoDB disponible se pueden ejecutar desde `backend/`:
 
 ```powershell
 $env:MONGODB_INTEGRATION_TEST = '1'
@@ -99,18 +105,18 @@ $env:MONGODB_INTEGRATION_TEST = '1'
 Remove-Item Env:MONGODB_INTEGRATION_TEST
 ```
 
-GitHub Actions prepara una instancia temporal de MongoDB y ejecuta también esa prueba. El pipeline comprueba el backend, prueba Angular, lo construye y guarda su distribución como artefacto descargable; no publica un sitio ni despliega la API.
+GitHub Actions prepara MongoDB y comprueba tanto su disponibilidad como el flujo de registro, persistencia, historial, detalle y fotografías con visión. La prueba del flujo usa una base temporal exclusiva, sin tocar cacao. El pipeline prueba y construye Angular y guarda su distribución; no despliega públicamente.
 
 ## Estado del primer avance
 
 El avance de `chore/estructura-inicial` incluye las aplicaciones, las comprobaciones de disponibilidad y el pipeline. Se verificaron tres pruebas del frontend, tres pruebas unitarias del backend, la construcción de Angular y la comunicación HTTP entre las aplicaciones. La prueba contra MongoDB real quedó omitida localmente porque Docker Desktop no estaba ejecutándose; CI la ejecuta con una instancia temporal.
 
-El proyecto está publicado en [xGustavozzz/cacao_proy](https://github.com/xGustavozzz/cacao_proy). El avance se revisa en el [PR 1](https://github.com/xGustavozzz/cacao_proy/pull/1); las comprobaciones remotas se consultan en [GitHub Actions](https://github.com/xGustavozzz/cacao_proy/actions).
+El proyecto está publicado en [xGustavozzz/cacao_proy](https://github.com/xGustavozzz/cacao_proy). La base del [PR 1](https://github.com/xGustavozzz/cacao_proy/pull/1) ya está integrada; las comprobaciones se consultan en [GitHub Actions](https://github.com/xGustavozzz/cacao_proy/actions).
 
-El registro de observaciones, la autenticación y el modelo de visión se implementarán en tareas posteriores. Todavía no hay un modelo entrenado ni resultados agrícolas validados. El detalle de las comprobaciones está en [el registro de avances](docs/avances.md).
+El avance actual añade registro e historial de observaciones, detalle y preparación real de imágenes. Todavía no hay autenticación ni modelo agrícola entrenado. Consulta la [guía de visión](docs/vision-avance-inicial.md), la [guía de API](docs/backend-api-guide.md) y [las pantallas](docs/frontend-avance-inicial.md). El detalle de comprobaciones de visión está en [sus tareas](specs/003-preparacion-imagenes/tasks.md).
 
 Consulta [la especificación inicial](specs/001-inicializacion/spec.md), [el flujo de contribución](CONTRIBUTING.md) y [las decisiones de arquitectura](docs/arquitectura.md).
 
 ## Evidencia del desarrollo
 
-Los commits corresponden a cambios realizados. Los PR, revisiones, issues y ejecuciones de GitHub Actions se registrarán cuando se conecte el repositorio a GitHub. No se atribuirá trabajo a colaboradores ni a herramientas que no hayan participado.
+Los commits, PR, issues y ejecuciones de GitHub Actions corresponden a trabajo real. Los PR requieren revisión de otro integrante antes de integrar. No se atribuye trabajo a colaboradores ni herramientas que no participaron.
