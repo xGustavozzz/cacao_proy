@@ -21,7 +21,11 @@ describe('Rutas de la aplicación', () => {
 
   const observacion = {
     id: '651f2b7c8a1e4d0012ab34ef',
-    parcela: { id: '651f2b7c8a1e4d0012ab34cd', codigo: 'PAR-001', nombre: 'Parcela demostrativa 1' },
+    parcela: {
+      id: '651f2b7c8a1e4d0012ab34cd',
+      codigo: 'PAR-001',
+      nombre: 'Parcela demostrativa 1',
+    },
     fecha: '2026-10-22T12:00:00Z',
     notas: '',
     imagen_url: '/api/imagenes/6f8a1c2b-9d3e-4a5f-8b7c-1d2e3f4a5b6c.jpg',
@@ -56,19 +60,13 @@ describe('Rutas de la aplicación', () => {
     const paths = routes.map((ruta) => ruta.path);
 
     expect(paths[0]).toBe('');
-    expect(paths.indexOf('observaciones/nueva')).toBeLessThan(
-      paths.indexOf('observaciones/:id'),
-    );
+    expect(paths.indexOf('observaciones/nueva')).toBeLessThan(paths.indexOf('observaciones/:id'));
   });
 
   it('carga cada página con una importación perezosa', async () => {
     await expect(ruta('')!.loadComponent!()).resolves.toBe(Inicio);
-    await expect(ruta('observaciones/nueva')!.loadComponent!()).resolves.toBe(
-      RegistrarObservacion,
-    );
-    await expect(ruta('observaciones/:id')!.loadComponent!()).resolves.toBe(
-      DetalleObservacion,
-    );
+    await expect(ruta('observaciones/nueva')!.loadComponent!()).resolves.toBe(RegistrarObservacion);
+    await expect(ruta('observaciones/:id')!.loadComponent!()).resolves.toBe(DetalleObservacion);
   });
 
   it('abre la portada en la ruta raíz', async () => {
@@ -76,9 +74,7 @@ describe('Rutas de la aplicación', () => {
     http.expectOne('/api/health').flush({ status: 'ok', service: 'api' });
     harness.detectChanges();
 
-    expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toContain(
-      'Un registro para cuidar el cacao.',
-    );
+    expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toContain('observar.');
   });
 
   it('abre el registro en /observaciones/nueva y no lo trata como identificador', async () => {

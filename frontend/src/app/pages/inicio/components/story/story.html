@@ -1,0 +1,57 @@
+<section class="story" appScrollScene="sequence" aria-labelledby="story-title">
+  <header class="story-heading">
+    <p class="eyebrow">UNA BITÁCORA, TRES MOMENTOS</p>
+    <h2 id="story-title">Del detalle a la <em>memoria.</em></h2>
+    <span>El recorrido de una observación</span>
+  </header>
+  <div class="story-grid">
+    <div class="story-visual" aria-hidden="true">
+      <div class="scene scene-one">
+        <img
+          src="/images/cacao-detail.webp"
+          width="1024"
+          height="1536"
+          loading="lazy"
+          alt=""
+        /><span class="image-note">01 / Mirar de cerca</span>
+      </div>
+      <div class="scene scene-two">
+        <img src="/images/cacao-hero.webp" width="1659" height="948" loading="lazy" alt="" /><span
+          class="viewfinder"
+        ></span
+        ><span class="image-note">02 / Conservar el contexto</span>
+      </div>
+      <div class="scene scene-three">
+        <img src="/images/cacao-detail.webp" width="1024" height="1536" loading="lazy" alt="" />
+        <div class="record">
+          <small>VISTA ILUSTRATIVA DEL REGISTRO</small
+          ><span>Una observación,<br />su propia historia.</span>
+          <hr />
+          <div>Fotografía original <b>↗</b></div>
+          <div>Parcela · Fecha · Notas</div>
+        </div>
+        <span class="image-note">03 / Volver a observar</span>
+      </div>
+      <div class="visual-progress"><i></i></div>
+    </div>
+    <div class="chapters">
+      @for (scene of scenes; track scene.number) {
+        <article class="chapter" [attr.aria-labelledby]="'chapter-' + scene.number">
+          <div data-reveal>
+            <p class="eyebrow">
+              <span>{{ scene.number }}</span> {{ scene.label }}
+            </p>
+            <h3 [id]="'chapter-' + scene.number">{{ scene.title }}</h3>
+            <p>{{ scene.description }}</p>
+            <p class="detail">{{ scene.detail }}</p>
+            @if (scene.number === '03') {
+              <a routerLink="/observaciones"
+                >Explorar el historial <span aria-hidden="true">↗</span></a
+              >
+            }
+          </div>
+        </article>
+      }
+    </div>
+  </div>
+</section>

@@ -2,6 +2,10 @@ import { HttpClient } from '@angular/common/http';
 import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { timeout } from 'rxjs';
+import { RouterLink } from '@angular/router';
+import { CacaoHero } from './components/hero/hero';
+import { CacaoStory } from './components/story/story';
+import { ScrollScene } from './animations/scroll-scene.directive';
 
 /**
  * Portada del avance.
@@ -11,6 +15,7 @@ import { timeout } from 'rxjs';
  */
 @Component({
   selector: 'app-inicio',
+  imports: [RouterLink, CacaoHero, CacaoStory, ScrollScene],
   templateUrl: './inicio.html',
   styleUrl: './inicio.css',
 })
