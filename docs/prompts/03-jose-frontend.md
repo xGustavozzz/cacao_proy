@@ -1,5 +1,7 @@
 # Prompt maestro para José — pantallas Angular del avance inicial
 
+> **Documento histórico del avance inicial.** Sus tareas, estados y exclusiones corresponden a esa entrega; no son el plan completo del producto. Antes de reutilizar este prompt, leer la [visión vigente](../vision-y-alcance.md), la [hoja de ruta](../hoja-ruta.md) y el código integrado en `main`. No volver a implementar una función ya entregada ni activar contratos futuros sin coordinación.
+
 Actúa como desarrollador de Angular y TypeScript. Ayúdame a implementar mi parte del siguiente avance del proyecto, explicándome la estructura y cómo probarla. Mi nombre es José y soy responsable del frontend.
 
 SITUACIÓN CONFIRMADA: el proyecto usa Angular 21 y el backend será FastAPI. No tenemos un modelo entrenado de moniliasis. Las pantallas deben permitir registrar y consultar fotografías y mostrar con claridad el estado pendiente_modelo. Los registros de la aplicación provendrán de la API real cuando esté disponible.

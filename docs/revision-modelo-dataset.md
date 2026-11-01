@@ -1,5 +1,15 @@
 # Revisión del modelo y del dataset de visión
 
+## Actualización del 31 de octubre de 2026
+
+La dirección vigente propone auditar primero CocoaMoniliaDataSet y comparar **EfficientNet-B0 y MobileNetV3** bajo particiones y evaluación compartidas. La variante de MobileNetV3, el entorno y el modelo definitivo se decidirán con evidencia; la recomendación histórica de MobileNetV3 Small que aparece debajo no es una elección final. DINOv2 queda como experimento adicional sujeto a recursos.
+
+No se han descargado datos ni pesos, entrenado o medido latencias durante esta actualización documental. Mantener la tarea de una mazorca bien encuadrada; verificar anotaciones por objeto, grupos y duplicados antes de crear recortes. “Sin síntomas visibles” no certifica ausencia de infección y “otro daño” no equivale a abstención o resultado inconcluso.
+
+La propuesta técnica se integra en un producto con revisión humana y seguimiento, según [visión y alcance](vision-y-alcance.md), [hoja de ruta](hoja-ruta.md) y [modelo de dominio](modelo-dominio-propuesto.md). Los contratos actuales no se modifican por este documento.
+
+**A partir de aquí se conserva la revisión histórica del 22 de octubre de 2026**, con sus fuentes y conclusiones de ese momento.
+
 Revisión: 22 de octubre de 2026. Responsable: Gustavo, con asistencia de Codex. Esta es una evaluación y una recomendación para una etapa posterior; no se han descargado imágenes ni pesos, instalado bibliotecas de entrenamiento o entrenado modelos durante esta revisión.
 
 ## Conclusión

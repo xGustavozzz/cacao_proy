@@ -1,5 +1,11 @@
 # Arquitectura inicial
 
+## Contexto de evolución
+
+La estructura descrita aquí corresponde a la aplicación implementada. La evolución acordada al 31 de octubre de 2026 se consulta en [visión y alcance](vision-y-alcance.md), la [hoja de ruta](hoja-ruta.md) y el [modelo de dominio propuesto](modelo-dominio-propuesto.md).
+
+Usuarios, permisos, auditoría, casos y revisiones se planifican como módulos de la API existente; sus documentos no los implementan ni implican microservicios. La futura aplicación Ionic Angular reutilizará el backend FastAPI y accederá a MongoDB mediante la API. El primer Android será conectado y el modelo visual permanecerá en el servidor. Cada contrato nuevo requiere especificación y compatibilidad con las observaciones existentes.
+
 ## Organización del código
 
 Se adopta un repositorio único para facilitar la revisión de los avances del parcial. `frontend/` contiene su propio `package.json` y `package-lock.json`. `backend/` mantiene sus dependencias de Python y su entorno virtual local. Solo existe un repositorio Git en la raíz.

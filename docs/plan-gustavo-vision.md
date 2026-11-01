@@ -1,5 +1,7 @@
 # Plan del avance de visión por computadora de Gustavo
 
+> **Plan histórico del módulo inicial.** El plazo de 2 a 3 días cubría validación y preparación de imágenes, no entrenamiento ni el producto ampliado. El contexto vigente está en [visión y alcance](vision-y-alcance.md) y la [hoja de ruta](hoja-ruta.md); se conservan aquí el plan y sus registros originales.
+
 ## Objetivo y plazo
 
 Dejar un módulo Python que valide y prepare imágenes, exponga la interfaz acordada para Vladimir y pueda demostrarse y probarse por separado. El plazo estimado es de 2 a 3 días de trabajo con ayuda del asistente.

@@ -1,6 +1,14 @@
-# Sistema de observaciones de cacao
+# Cacao Observa
 
-Proyecto de práctica del primer parcial de Programación Móvil. El caso de aplicación es el registro y la consulta de observaciones de posibles síntomas de moniliasis en cacao. El objetivo de la entrega es demostrar especificaciones, control de versiones, colaboración y automatización con GitHub.
+Sistema de apoyo al registro, la revisión y el seguimiento visual de posibles síntomas de moniliasis en mazorcas de cacao, organizado por parcelas. Nació como práctica del primer parcial de Programación Móvil y evoluciona hacia un flujo web completo con usuarios, valoración humana, seguimiento y auditoría; después se preparará una primera aplicación Android conectada.
+
+## Contexto compartido antes de contribuir
+
+Lee la [visión y el alcance del producto](docs/vision-y-alcance.md), la [hoja de ruta y el estado implementado](docs/hoja-ruta.md) y el [modelo de dominio propuesto](docs/modelo-dominio-propuesto.md). La [guía de documentación](docs/README.md) indica qué leer y cómo interpretar los documentos históricos.
+
+**Estado al 31 de octubre de 2026:** `main` permite registrar y consultar fotografías en parcelas demostrativas y preparar imágenes. El resultado sigue siendo `pendiente_modelo`: aún no hay clasificación agrícola, usuarios/roles, casos de seguimiento, revisiones humanas, dashboard, auditoría ni app móvil. La nueva landing está propuesta en el [PR #9](https://github.com/xGustavozzz/cacao_proy/pull/9); su integración se revisa por separado.
+
+Las funciones futuras descritas son alcance por desarrollar, no capacidades ya disponibles. Las especificaciones del primer parcial conservan sus límites históricos. La API, las pruebas y los comandos de ejecución actuales se mantienen a continuación.
 
 ## Tecnologías
 

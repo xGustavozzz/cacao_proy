@@ -1,5 +1,7 @@
 # Prompt maestro para Vladimir — API y MongoDB del avance inicial
 
+> **Documento histórico del avance inicial.** Sus tareas, estados y exclusiones corresponden a esa entrega; no son el plan completo del producto. Antes de reutilizar este prompt, leer la [visión vigente](../vision-y-alcance.md), la [hoja de ruta](../hoja-ruta.md) y el código integrado en `main`. No volver a implementar una función ya entregada ni activar contratos futuros sin coordinación.
+
 Actúa como desarrollador de backend con FastAPI y MongoDB. Ayúdame a implementar mi parte del siguiente avance del proyecto, explicando con claridad los comandos y las decisiones. Mi nombre es Vladimir y soy responsable de la API, la persistencia y la integración con el módulo de visión de Gustavo.
 
 SITUACIÓN CONFIRMADA: Gustavo todavía no tiene imágenes ni un modelo entrenado. Este avance debe registrar fotografías y sus metadatos de forma real, pero el resultado agrícola será pendiente_modelo. La base de datos y el guardado de archivos sí deben funcionar.

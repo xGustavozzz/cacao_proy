@@ -1,5 +1,15 @@
 # Flujo de contribución
 
+## Contexto común antes de implementar
+
+Leer [visión y alcance](docs/vision-y-alcance.md), la [hoja de ruta](docs/hoja-ruta.md) y el [modelo de dominio propuesto](docs/modelo-dominio-propuesto.md). El [índice de documentación](docs/README.md) distingue las guías actuales del historial del primer avance.
+
+Antes de tomar una tarea, indicar la etapa, el responsable real, las dependencias y los criterios de aceptación en su especificación. Los prompts iniciales conservan contexto histórico; no son instrucciones para reconstruir funciones ya integradas ni excluyen permanentemente los módulos posteriores.
+
+Un cambio de rutas, campos, categorías, estados, permisos o relaciones se acuerda entre las partes afectadas y documenta compatibilidad y migración. Separar predicción automática, valoración humana, estado del caso y auditoría. No publicar detecciones, mejoras de uso o métricas agrícolas no verificadas.
+
+Al completar una tarea, actualizar el estado de la hoja de ruta con su commit o PR, las comprobaciones efectivamente ejecutadas y los límites pendientes. No marcar una propuesta como implementada por haber creado su documentación. Para cambios exclusivamente documentales, revisar coherencia y enlaces; no declarar pruebas funcionales que no se ejecutaron.
+
 ## Trabajo por tarea
 
 1. Definir el comportamiento y los criterios de aceptación en `specs/`.

@@ -1,5 +1,13 @@
 # Registro de avances
 
+## 31 de octubre de 2026 — Contexto compartido del producto
+
+Se documenta, a solicitud de Gustavo, la evolución hacia un sistema de registro, revisión humana y seguimiento de posibles síntomas de moniliasis por parcela y unidad identificada. La [visión y alcance](vision-y-alcance.md), la [hoja de ruta](hoja-ruta.md) y el [modelo de dominio propuesto](modelo-dominio-propuesto.md) separan funciones actuales de la web completa, el primer Android conectado y las ampliaciones posteriores.
+
+Se añaden el índice de lectura, glosario, roles propuestos, responsabilidades técnicas, criterios de terminación y decisiones pendientes. Se identifican los prompts y planes históricos y se actualiza la recomendación abierta de comparación de modelos. No se implementaron módulos, modificaron contratos, descargaron datasets ni entrenaron modelos. No se arrancaron servicios ni se repitieron pruebas funcionales: esta entrega verifica documentación y enlaces.
+
+El commit se solicita directamente sobre `main`, sin PR para esta actualización documental. No constituye revisión de otros integrantes ni elimina el flujo habitual de revisión de futuras funcionalidades.
+
 ## 20 de octubre de 2026
 
 Se inicializó Git en `main` con el commit `df585cf`, que define el alcance y el flujo de contribución. El código de las aplicaciones se preparó después en `chore/estructura-inicial` para poder revisarlo mediante un PR cuando se conecte GitHub.
