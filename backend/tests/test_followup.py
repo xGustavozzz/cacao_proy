@@ -6,6 +6,7 @@ from bson import ObjectId
 from fastapi.testclient import TestClient
 from test_platform_access import photograph, sign_in
 from test_platform_access import platform_db as platform_db
+from test_platform_access import pytestmark as pytestmark
 
 from app.main import app
 from app.platform.store import now
