@@ -82,17 +82,22 @@ describe('Movimiento editorial accesible', () => {
     callback?.(0);
   }
 
-  it('avanza y revierte el encuadre y las máscaras al cambiar el scroll', () => {
+  it('desplaza el texto y revierte el zoom y las máscaras con el scroll', () => {
+    const initialScale = parseFloat(root.style.getPropertyValue('--image-scale'));
     top = -700;
     trackTop = -1000;
     scroll();
-    expect(parseFloat(root.style.getPropertyValue('--image-y'))).toBeGreaterThan(0);
+    expect(parseFloat(root.style.getPropertyValue('--image-scale'))).toBeLessThan(initialScale);
+    expect(parseFloat(root.style.getPropertyValue('--copy-y'))).toBeLessThan(0);
+    expect(root.style.getPropertyValue('--image-y')).toBe('');
+    expect(root.style.getPropertyValue('--photo-inset')).toBe('');
     expect(root.dataset['guideStep']).toBe('3');
     expect(root.style.getPropertyValue('--guide-mask-3')).toBe('0%');
     top = 0;
     trackTop = window.innerHeight;
     scroll();
-    expect(root.style.getPropertyValue('--image-y')).toBe('0px');
+    expect(parseFloat(root.style.getPropertyValue('--image-scale'))).toBe(initialScale);
+    expect(parseFloat(root.style.getPropertyValue('--copy-y'))).toBe(0);
     expect(root.dataset['guideStep']).toBe('0');
     expect(root.style.getPropertyValue('--guide-mask-3')).toBe('100%');
   });
@@ -122,7 +127,7 @@ describe('Movimiento editorial accesible', () => {
     top = -500;
     trackTop = -900;
     scroll();
-    expect(root.style.getPropertyValue('--image-y')).toBe('0px');
+    expect(root.style.getPropertyValue('--copy-y')).toBe('0px');
     expect(root.style.getPropertyValue('--image-scale')).toBe('1');
     expect(root.style.getPropertyValue('--guide-progress')).toBe('0');
   });

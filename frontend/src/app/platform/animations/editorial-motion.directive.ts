@@ -49,10 +49,10 @@ export class EditorialMotion {
       const progress = clamp(-rect.top / Math.max(1, rect.height));
       root.dataset['editorialMotion'] = reduced.matches ? 'off' : 'on';
       root.dataset['motionScope'] = this.appEditorialMotion();
-      root.style.setProperty('--image-y', `${quiet ? 0 : progress * 78}px`);
-      root.style.setProperty('--image-scale', String(quiet ? 1 : 1.12 - progress * 0.08));
-      root.style.setProperty('--copy-y', `${quiet ? 0 : progress * -26}px`);
-      root.style.setProperty('--photo-inset', `${quiet ? 0 : progress * 5}%`);
+      // Keep the first photograph centered: only its zoom follows the scroll.
+      // Give the copy the larger travel, without moving the access form.
+      root.style.setProperty('--image-scale', String(quiet ? 1 : 1.07 - progress * 0.07));
+      root.style.setProperty('--copy-y', `${quiet ? 0 : progress * -80}px`);
       for (const image of drifts) {
         const box = image.parentElement!.getBoundingClientRect();
         const through = clamp(

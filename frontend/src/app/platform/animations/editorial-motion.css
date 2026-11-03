@@ -31,13 +31,11 @@
   transform: scaleY(1);
 }
 [data-editorial-motion='on'] [data-motion-image] {
-  transform: translate3d(0, var(--image-y, 0px), 0) scale(var(--image-scale, 1));
+  transform: scale(var(--image-scale, 1));
+  transform-origin: center;
 }
 [data-editorial-motion='on'] [data-motion-copy] {
   transform: translate3d(0, var(--copy-y, 0px), 0);
-}
-[data-editorial-motion='on'] .hero-photo {
-  clip-path: inset(0 var(--photo-inset, 0%) 0 0);
 }
 [data-editorial-motion='on'] [data-drift] {
   transform: translate3d(0, var(--drift-y, 0px), 0) scale(1.13);
