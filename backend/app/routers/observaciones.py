@@ -10,6 +10,7 @@ from pymongo.errors import PyMongoError
 
 from app.config import Settings, get_settings
 from app.database import get_db
+from app.platform.security import current_user, observation_scope, parcel
 from app.repositories.observaciones import (
     crear_observacion,
     listar_observaciones,
@@ -41,6 +42,8 @@ async def registrar_observacion(
     notas: str = Form(default="", max_length=1000, description="Notas de campo opcionales"),
     db: Database = Depends(get_db),
     settings: Settings = Depends(get_settings),
+    user=Depends(current_user),
+    fecha_captura: datetime | None = Form(default=None),
 ) -> ObservacionResponse:
     """Registra una observación con imagen y guarda la fotografía localmente."""
     # 1. Validar el formato del identificador de parcela
@@ -66,6 +69,13 @@ async def registrar_observacion(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="La parcela especificada no existe.",
         )
+
+    parcel(db, parcela_id, user, writing=True)
+    if fecha_captura and (
+        fecha_captura.tzinfo is None
+        or fecha_captura > datetime.now(timezone.utc) + timedelta(minutes=5)
+    ):
+        raise HTTPException(422, "La captura requiere zona horaria y no puede estar en el futuro.")
 
     # 3. Leer hasta 5 MiB + 1 byte para detectar exceso de tamaño de forma fiable
     content = await imagen.read(MAX_FILE_SIZE + 1)
@@ -104,6 +114,8 @@ async def registrar_observacion(
             nombre_imagen=nombre_archivo,
             imagen_meta=analisis["imagen"],
             resultado_meta=analisis["resultado"],
+            autor=user,
+            fecha_captura=fecha_captura,
         )
     except PyMongoError:
         eliminar_imagen(ruta_archivo)
@@ -130,6 +142,7 @@ def consultar_observaciones(
     page: int = Query(default=1, ge=1, description="Número de página (comienza en 1)"),
     page_size: int = Query(default=20, ge=1, le=100, description="Cantidad por página (1-100)"),
     db: Database = Depends(get_db),
+    user=Depends(current_user),
 ) -> ObservacionesListResponse:
     """Consulta observaciones con filtros opcionales por parcela, rango de fechas y paginación."""
     parcela_oid = None
@@ -168,6 +181,7 @@ def consultar_observaciones(
             fecha_fin=fecha_fin,
             skip=skip,
             limit=limit,
+            autorizado=observation_scope(db, user),
         )
     except PyMongoError:
         raise HTTPException(
@@ -191,6 +205,7 @@ def consultar_observaciones(
 def obtener_detalle_observacion(
     id: str,
     db: Database = Depends(get_db),
+    user=Depends(current_user),
 ) -> ObservacionResponse:
     """Recupera el detalle de una observación por su identificador único."""
     try:
@@ -215,4 +230,5 @@ def obtener_detalle_observacion(
             detail="Observación no encontrada.",
         )
 
+    parcel(db, obs["parcela"]["id"], user)
     return ObservacionResponse(**obs)

@@ -9,6 +9,9 @@ class ParcelaItem(BaseModel):
     nombre: str
     ubicacion: str
     simulada: bool = True
+    finca_id: str | None = None
+    activo: bool = True
+    version: int = 1
 
     model_config = ConfigDict(from_attributes=True)
 

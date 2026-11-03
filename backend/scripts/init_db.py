@@ -65,7 +65,7 @@ def sembrar_parcelas_demo(db: Database) -> int:
     for parcela in PARCELAS_DEMO:
         resultado = db.parcelas.update_one(
             {"codigo": parcela["codigo"]},
-            {"$set": parcela},
+            {"$setOnInsert": parcela},
             upsert=True,
         )
         if resultado.upserted_id or resultado.modified_count > 0:
@@ -100,6 +100,9 @@ def init_db(settings: Optional[Settings] = None) -> bool:
             db.command("ping")
 
             configurar_colecciones_e_indices(db)
+            from scripts.bootstrap_platform import configure
+
+            configure(db)
             sembrar_parcelas_demo(db)
             inicializar_almacenamiento(cfg)
 
