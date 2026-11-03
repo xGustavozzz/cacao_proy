@@ -1,3 +1,4 @@
+import { EditorialMotion } from '../animations/editorial-motion.directive';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -7,7 +8,7 @@ import { mensajeDeError } from '../../utils/errores-api';
 
 @Component({
   selector: 'app-login',
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, EditorialMotion],
   templateUrl: './login.html',
   styleUrl: './login.css',
 })

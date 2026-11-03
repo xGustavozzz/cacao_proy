@@ -27,7 +27,7 @@
       src="/images/cacao-detail.webp"
       width="1024"
       height="1536"
-      alt="Detalle ilustrativo de una mazorca de cacao iluminada entre el follaje"
+      alt="Detalle de una mazorca de cacao iluminada entre el follaje"
       loading="lazy"
     /><span>El campo cambia.<br />Tu registro permanece.</span>
   </div>
@@ -52,29 +52,5 @@
       El modelo de detección sigue pendiente de integrar: todavía no se emiten diagnósticos de
       moniliasis.
     </p>
-    <small
-      >Imágenes de portada ilustrativas generadas con IA; no son registros de campo ni ejemplos de
-      diagnóstico.</small
-    >
   </div>
-  <aside class="connection" aria-labelledby="connection-title">
-    <h3 id="connection-title">Conexión con la aplicación</h3>
-    <p role="status" aria-live="polite">
-      @switch (apiStatus()) {
-        @case ('loading') {
-          Comprobando la conexión…
-        }
-        @case ('available') {
-          Conexión disponible.
-        }
-        @case ('unavailable') {
-          No se pudo conectar. Puedes volver a intentarlo.
-        }
-      }
-    </p>
-    <button type="button" (click)="checkApi()" [disabled]="apiStatus() === 'loading'">
-      {{ apiStatus() === 'loading' ? 'Comprobando…' : 'Comprobar conexión' }}
-      <span aria-hidden="true">↻</span></button
-    ><small>Este indicador solo confirma que la API responde; no comprueba MongoDB.</small>
-  </aside>
 </section>

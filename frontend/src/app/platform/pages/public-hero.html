@@ -1,6 +1,6 @@
-<header class="story-hero">
-  <div class="hero-copy">
-    <p class="overline">
+<header class="story-hero" appEditorialMotion="hero">
+  <div class="hero-copy" data-motion-copy>
+    <p class="overline" data-enter>
       Cacao Observa /
       {{
         section() === 'acerca'
@@ -12,28 +12,28 @@
     </p>
     @switch (section()) {
       @case ('acerca') {
-        <h1>Cada fruto,<br />una <em>historia.</em></h1>
-        <p class="intro">
+        <h1 data-enter>Cada fruto,<br />una <em>historia.</em></h1>
+        <p class="intro" data-enter>
           Observar es el comienzo. Conservar lo que vemos nos permite volver, revisar y cuidar con
           más contexto.
         </p>
       }
       @case ('guia') {
-        <h1>Del campo<br />al <em>seguimiento.</em></h1>
-        <p class="intro">
+        <h1 data-enter>Del campo<br />al <em>seguimiento.</em></h1>
+        <p class="intro" data-enter>
           Una fotografía abre el recorrido. La ubicación, la revisión humana y la próxima visita le
           dan continuidad.
         </p>
       }
       @case ('contacto') {
-        <h1>Las buenas ideas<br /><em>se cultivan.</em></h1>
-        <p class="intro">
+        <h1 data-enter>Las buenas ideas<br /><em>se cultivan.</em></h1>
+        <p class="intro" data-enter>
           Una duda, una propuesta o algo que podemos mejorar. Abramos una conversación y sigamos
           construyendo.
         </p>
       }
     }
-    <a class="text-link" [routerLink]="[]" fragment="recorrido"
+    <a data-enter class="text-link" [routerLink]="[]" fragment="recorrido"
       >{{
         section() === 'acerca'
           ? 'Conoce el proyecto'
@@ -44,15 +44,16 @@
       <span aria-hidden="true">↓</span></a
     >
   </div>
-  <figure class="hero-photo">
+  <figure class="hero-photo" data-enter="image">
     <img
+      data-motion-image
       [src]="section() === 'contacto' ? '/images/cacao-hero.webp' : '/images/cacao-detail.webp'"
-      alt="Detalle ilustrativo de mazorcas de cacao en el árbol"
+      alt="Detalle de mazorcas de cacao en el árbol"
       width="1536"
       height="1024"
       fetchpriority="high"
     />
-    <figcaption>Theobroma cacao <span>/ Imagen ilustrativa generada con IA</span></figcaption>
+    <figcaption>Theobroma cacao</figcaption>
   </figure>
   <span class="hero-index" aria-hidden="true">{{
     section() === 'acerca' ? '01' : section() === 'guia' ? '02' : '03'

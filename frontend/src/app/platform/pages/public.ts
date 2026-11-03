@@ -1,9 +1,10 @@
+import { EditorialMotion } from '../animations/editorial-motion.directive';
 import { Component, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { PublicHero } from './public-hero';
 @Component({
   selector: 'app-public',
-  imports: [RouterLink, PublicHero],
+  imports: [RouterLink, PublicHero, EditorialMotion],
   templateUrl: './public.html',
   styleUrl: './public.css',
 })

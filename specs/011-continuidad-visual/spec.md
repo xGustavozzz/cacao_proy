@@ -41,3 +41,31 @@ código. La cuenta local solicitada por el usuario se gestiona únicamente en su
 base de datos, con la contraseña almacenada como hash scrypt con sal aleatoria.
 
 Ver instrucciones del primer administrador en `docs/plataforma-web.md`.
+
+## Ampliación: movimiento editorial
+
+Solicitud del 3 de noviembre: extender el lenguaje de movimiento de la landing
+a las páginas públicas y al acceso, conservando controles estables.
+
+- Entradas de texto escalonadas y fotografías reveladas mediante recortes.
+- Portadas con escala, encuadre y desplazamiento reversibles según el scroll.
+- Guía con una secuencia de cuatro encuadres en una figura sticky, vinculada al
+  avance de los cuatro pasos. El texto permanece legible durante todo el recorrido.
+- Acerca de incorpora una ventana fotográfica con desplazamiento suave; Contacto
+  revela sus bloques al entrar en pantalla.
+- El formulario de acceso y los controles operativos no se desplazan ni ocultan.
+- En móvil se eliminan parallax y secuencia fija; se conservan entradas breves.
+- `prefers-reduced-motion` cancela el movimiento, incluso al cambiar en ejecución.
+  Sin JavaScript o APIs de animación, el contenido permanece visible.
+- Observar cambios fuera de Angular, agrupar scroll/resize en requestAnimationFrame
+  y liberar listeners, observadores y frames al salir de la ruta.
+- Verificar reversibilidad, accesibilidad por teclado y limpieza con pruebas;
+  comprobar escritorio/móvil en navegador antes de publicar el commit.
+
+## Ajuste de contenido solicitado
+
+Retirar el bloque de disponibilidad de Inicio y su llamada automática a health.
+Retirar las leyendas visibles/alternativas de imágenes ilustrativas o generadas
+con IA de las pantallas. Conservar la procedencia de los recursos en documentación
+y mantener el estado real de modelo pendiente. Integrar la entrega verificada en
+main con el PR existente, según autorización expresa del usuario.

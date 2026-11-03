@@ -125,7 +125,7 @@ p {
 }
 .project-note {
   display: grid;
-  grid-template-columns: 1.4fr 1fr;
+  grid-template-columns: 1fr;
   gap: clamp(40px, 8vw, 120px);
   padding: 80px clamp(24px, 7vw, 110px);
 }
@@ -142,39 +142,6 @@ small {
   color: #626c5c;
   font-size: 11px;
   line-height: 1.8;
-}
-.connection {
-  padding-left: 32px;
-  border-left: 1px solid #c9cebe;
-}
-.connection h3 {
-  margin: 0 0 20px;
-  font-size: 14px;
-  font-weight: 600;
-}
-.connection p {
-  min-height: 52px;
-}
-button {
-  display: inline-flex;
-  justify-content: space-between;
-  gap: 28px;
-  align-items: center;
-  min-height: 44px;
-  background: transparent;
-  border: 1px solid #9ba891;
-  padding: 12px 18px;
-  color: #234932;
-  font-size: 12px;
-  cursor: pointer;
-  margin-bottom: 16px;
-}
-button:hover:not(:disabled) {
-  background: #e3e7d8;
-}
-button:disabled {
-  opacity: 0.65;
-  cursor: wait;
 }
 a:focus-visible,
 button:focus-visible {
@@ -224,14 +191,6 @@ button:focus-visible {
     grid-template-columns: 1fr;
     padding-block: 55px;
     gap: 35px;
-  }
-  .connection {
-    padding: 28px 0 0;
-    border-left: 0;
-    border-top: 1px solid #c9cebe;
-  }
-  .connection p {
-    min-height: 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {

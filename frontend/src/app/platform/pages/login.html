@@ -1,23 +1,26 @@
-<section class="access-layout">
+<section class="access-layout" appEditorialMotion="access">
   <aside class="access-image">
     <img
+      data-motion-image
       src="/images/cacao-hero.webp"
-      alt="Mazorcas de cacao en el árbol, imagen ilustrativa generada con IA"
+      alt="Mazorcas de cacao en el árbol"
       width="1536"
       height="1024"
     />
     <div class="image-copy">
-      <p class="access-kicker">Del campo al registro</p>
-      <h2>Cuidar empieza<br />por <em>observar.</em></h2>
+      <p class="access-kicker" data-enter>Del campo al registro</p>
+      <h2 data-enter>Cuidar empieza<br />por <em>observar.</em></h2>
       <p>Una fotografía de hoy.<br />El contexto de la próxima visita.</p>
     </div>
-    <small>Theobroma cacao / Imagen ilustrativa generada con IA</small>
+    <small>Theobroma cacao</small>
   </aside>
   <div class="access-content workspace">
     <div class="access-form">
-      <p class="eyebrow">Tu espacio de campo / Acceso</p>
-      <h1>Volvamos<br /><em>al cacao.</em></h1>
-      <p class="lead">Tus parcelas, tus registros y la próxima revisión. Todo en un mismo lugar.</p>
+      <p class="eyebrow" data-enter>Tu espacio de campo / Acceso</p>
+      <h1 data-enter>Volvamos<br /><em>al cacao.</em></h1>
+      <p class="lead" data-enter>
+        Tus parcelas, tus registros y la próxima revisión. Todo en un mismo lugar.
+      </p>
       <form #form="ngForm" (ngSubmit)="submit()">
         <label
           >Correo electrónico<input

@@ -80,7 +80,6 @@ describe('Rutas de la aplicación', () => {
 
   it('abre la portada en la ruta raíz', async () => {
     const harness = await RouterTestingHarness.create('/');
-    http.expectOne('/api/health').flush({ status: 'ok', service: 'api' });
     harness.detectChanges();
 
     expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toContain('observar.');

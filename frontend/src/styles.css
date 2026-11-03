@@ -1,4 +1,5 @@
 @import './app/platform/workspace.css';
+@import './app/platform/animations/editorial-motion.css';
 
 * {
   box-sizing: border-box;
