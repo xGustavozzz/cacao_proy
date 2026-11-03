@@ -13,9 +13,8 @@
     <h1>{{ c.planta_codigo }} · {{ c.mazorca_codigo }}</h1>
     <p class="lead">{{ c.descripcion || 'Seguimiento de una mazorca identificada en campo.' }}</p>
     <div class="toolbar">
-      <span class="tag">{{ c.estado.replaceAll('_', ' ') }}</span
-      ><span>Versión {{ c.version }}</span
-      ><button class="secondary" (click)="load()" [disabled]="busy()">Actualizar</button>
+      <span class="tag">{{ c.estado.replaceAll('_', ' ') }}</span>
+      <button class="secondary" (click)="load()" [disabled]="busy()">Actualizar</button>
       @if (c.estado !== 'cerrado') {
         <a class="button" routerLink="/observaciones/nueva" [queryParams]="{ caso: c.id }"
           >+ Nueva evidencia</a
@@ -61,8 +60,8 @@
         <h2>Revisiones humanas</h2>
         @if (c.proyeccion_pendiente) {
           <p role="status">
-            Hay una revisión guardada pendiente de publicar en el historial. Actualiza para
-            reconciliar.
+            Hay una revisión guardada pendiente de aparecer en el historial. Actualiza para volver a
+            intentar.
           </p>
         }
         <div class="timeline">
@@ -83,9 +82,12 @@
                 <p>Cierre: {{ r.motivo_cierre }}</p>
               }
               <small
-                >Análisis automático consultado: {{ r.analisis.estado }} ·
-                {{ r.analisis.modelo_version || 'Sin modelo' }}. La valoración humana se conserva
-                por separado.</small
+                >Análisis automático consultado:
+                {{
+                  r.analisis.estado === 'pendiente_modelo'
+                    ? 'modelo pendiente de integrar'
+                    : 'consultar la observación'
+                }}. La valoración humana se conserva por separado.</small
               >
             </article>
           } @empty {

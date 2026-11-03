@@ -2,8 +2,8 @@
   <p class="eyebrow">HISTORIAL</p>
   <h1 id="historial-title">Observaciones registradas</h1>
   <p class="intro">
-    Consulta las fotografías registradas por parcela y rango de fechas. Las parcelas de este
-    avance son simuladas y el resultado se mantiene como orientativo.
+    Consulta las fotografías de tus parcelas por rango de fechas. Cada registro conserva su
+    evidencia y contexto; el análisis automático continúa pendiente de integrar.
   </p>
 
   <a class="accion" routerLink="/observaciones/nueva">Registrar observación</a>
@@ -63,11 +63,13 @@
     }
     @case ('listo') {
       @if (lista().length === 0) {
-        <p class="estado vacio" role="status">No hay observaciones para los filtros seleccionados</p>
+        <p class="estado vacio" role="status">
+          No hay observaciones para los filtros seleccionados
+        </p>
       } @else {
         <p class="resumen" role="status">
-          {{ total() }} {{ total() === 1 ? 'observación' : 'observaciones' }} ·
-          página {{ pagina() }} de {{ totalPaginas }}
+          {{ total() }} {{ total() === 1 ? 'observación' : 'observaciones' }} · página
+          {{ pagina() }} de {{ totalPaginas }}
         </p>
 
         <ul class="lista">
@@ -81,7 +83,9 @@
                 />
                 <div class="datos">
                   <p class="fecha">{{ fechaHora(observacion.fecha) }}</p>
-                  <p class="parcela">{{ observacion.parcela.codigo }} · {{ observacion.parcela.nombre }}</p>
+                  <p class="parcela">
+                    {{ observacion.parcela.codigo }} · {{ observacion.parcela.nombre }}
+                  </p>
                   <p class="resultado">{{ observacion.resultado.mensaje }}</p>
                   <p class="etiqueta">{{ etiquetaEstado(observacion.resultado.estado) }}</p>
                 </div>

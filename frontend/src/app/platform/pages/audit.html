@@ -4,7 +4,7 @@
   <p class="lead">
     Actor, fecha y entidad permiten reconstruir las operaciones registradas por el backend.
   </p>
-  <button class="secondary" [disabled]="busy()" (click)="load()">Actualizar y reconciliar</button>
+  <button class="secondary" [disabled]="busy()" (click)="load()">Actualizar historial</button>
   @if (error()) {
     <p class="error" role="alert">{{ error() }}</p>
   }
@@ -49,7 +49,8 @@
     </button>
   </div>
   <p class="muted">
-    Las mutaciones pendientes se recuperan al reconciliar. La auditoría no es un registro exhaustivo
-    de lecturas ni es inmutable frente al administrador de MongoDB.
+    Los cambios pueden tardar en aparecer tras una interrupción. Actualiza para volver a intentar.
+    La auditoría no es un registro exhaustivo de lecturas ni es inmutable frente al administrador de
+    MongoDB.
   </p>
 </section>
