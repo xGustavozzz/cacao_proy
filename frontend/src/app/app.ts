@@ -1,4 +1,5 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal, OnInit } from '@angular/core';
+import { SessionService } from './platform/session.service';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
@@ -15,7 +16,20 @@ import { filter, map } from 'rxjs';
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
-export class App {
+export class App implements OnInit {
+  protected readonly session = inject(SessionService);
+  protected readonly logoutError = signal('');
+  ngOnInit(): void {
+    void this.session.ensure();
+  }
+  protected async logout(): Promise<void> {
+    try {
+      await this.session.logout();
+      await this.router.navigate(['/']);
+    } catch {
+      this.logoutError.set('No se pudo cerrar la sesión. Intenta nuevamente.');
+    }
+  }
   private readonly router = inject(Router);
   private readonly currentUrl = toSignal(
     this.router.events.pipe(

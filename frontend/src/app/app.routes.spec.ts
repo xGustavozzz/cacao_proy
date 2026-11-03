@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { SessionService } from './platform/session.service';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
@@ -42,7 +43,15 @@ describe('Rutas de la aplicación', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      providers: [provideRouter(routes), provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        provideRouter(routes),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        {
+          provide: SessionService,
+          useValue: { ensure: () => Promise.resolve({ rol: 'productor', id: 'prueba' }) },
+        },
+      ],
     }).compileComponents();
 
     http = TestBed.inject(HttpTestingController);

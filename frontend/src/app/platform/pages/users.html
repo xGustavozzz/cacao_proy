@@ -1,0 +1,123 @@
+<section class="workspace">
+  <p class="eyebrow">Administración</p>
+  <h1>Un equipo, responsabilidades claras.</h1>
+  <p class="lead">
+    Crea cuentas y asigna fincas. Cada rol determina qué puede hacer una persona, y cada asignación
+    dónde puede hacerlo.
+  </p>
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+  @if (notice()) {
+    <p class="success" role="status">{{ notice() }}</p>
+  }
+  <div class="split">
+    <div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Persona</th>
+              <th>Rol</th>
+              <th>Acceso</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (user of users(); track user.id) {
+              <tr>
+                <td>
+                  <strong>{{ user.nombre }}</strong
+                  ><br /><small>{{ user.email }}</small>
+                </td>
+                <td>{{ user.rol }}</td>
+                <td>
+                  {{ user.activo ? 'Activa' : 'Inactiva' }}<br /><small
+                    >{{ user.finca_ids.length }} fincas asignadas</small
+                  >
+                </td>
+                <td><button class="secondary" (click)="edit(user)">Editar</button></td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="4">No hay usuarios.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <div class="pager">
+        <button class="secondary" [disabled]="page === 1 || busy()" (click)="move(-1)">
+          Anterior</button
+        ><span>Página {{ page }} · {{ total() }} cuentas</span
+        ><button class="secondary" [disabled]="page * 20 >= total() || busy()" (click)="move(1)">
+          Siguiente
+        </button>
+      </div>
+    </div>
+    <form class="surface" #editor="ngForm" (ngSubmit)="save()">
+      <h2>{{ editing ? 'Editar cuenta' : 'Nueva cuenta' }}</h2>
+      <label
+        >Nombre<input
+          name="nombre"
+          [(ngModel)]="form.nombre"
+          required
+          minlength="2"
+          maxlength="120"
+          autocomplete="name"
+      /></label>
+      <label
+        >Correo<input
+          type="email"
+          name="email"
+          [(ngModel)]="form.email"
+          required
+          [readonly]="!!editing"
+          autocomplete="off"
+      /></label>
+      @if (!editing) {
+        <label
+          >Contraseña inicial<input
+            type="password"
+            name="password"
+            [(ngModel)]="form.password"
+            required
+            minlength="12"
+            maxlength="128"
+            autocomplete="new-password"
+        /></label>
+      }
+      <label
+        >Rol<select name="rol" [(ngModel)]="form.rol" [disabled]="editing?.rol === 'administrador'">
+          <option value="productor">Productor · registra y consulta</option>
+          <option value="tecnico">Técnico · revisa y da seguimiento</option>
+          <option value="administrador">Administrador · organiza accesos</option>
+        </select></label
+      >
+      <label
+        >Fincas asignadas<select name="fincas" multiple [(ngModel)]="form.finca_ids">
+          @for (f of farms(); track f.id) {
+            <option [value]="f.id">{{ f.codigo }} · {{ f.nombre }}</option>
+          }
+        </select></label
+      ><small
+        >Selección múltiple. El administrador tiene acceso general; una cuenta sin asignación no ve
+        fincas de otros usuarios.</small
+      >
+      @if (editing) {
+        <label class="check"
+          ><input
+            type="checkbox"
+            name="activo"
+            [(ngModel)]="form.activo"
+            [disabled]="editing.rol === 'administrador'"
+          />Cuenta activa</label
+        >
+      }
+      <div class="actions">
+        <button [disabled]="editor.invalid || busy()">Guardar</button
+        ><button type="button" class="secondary" (click)="reset()">Cancelar</button>
+      </div>
+    </form>
+  </div>
+</section>

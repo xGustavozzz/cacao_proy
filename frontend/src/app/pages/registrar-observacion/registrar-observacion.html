@@ -2,11 +2,17 @@
   <p class="eyebrow">NUEVA OBSERVACIÓN</p>
   <h1 id="registro-title">Registrar una observación</h1>
   <p class="intro">
-    Adjunta una fotografía de la mazorca, elige la parcela simulada y añade notas de campo. El
+    Adjunta una fotografía de la mazorca, elige una parcela asignada y añade notas de campo. El
     resultado quedará como orientativo mientras el modelo de detección siga pendiente de integrar.
   </p>
 
   <form [formGroup]="formulario" (ngSubmit)="enviar()" novalidate>
+    @if (caso(); as c) {
+      <p class="ayuda">
+        Nueva evidencia de {{ c.planta_codigo }} · {{ c.mazorca_codigo }}. Confirma que fotografías
+        la misma unidad identificada.
+      </p>
+    }
     <div class="campo">
       <label for="parcela_id">Parcela</label>
       @if (cargandoParcelas()) {
@@ -18,13 +24,18 @@
         <select id="parcela_id" formControlName="parcela_id" [attr.aria-invalid]="parcelaInvalida">
           <option value="">Selecciona una parcela</option>
           @for (parcela of parcelasDisponibles(); track parcela.id) {
-            <option [value]="parcela.id">{{ parcela.codigo }} · {{ parcela.nombre }}</option>
+            <option [value]="parcela.id" [disabled]="parcela.activo === false">
+              {{ parcela.codigo }} · {{ parcela.nombre
+              }}{{ parcela.activo === false ? ' (inactiva)' : '' }}
+            </option>
           }
         </select>
         @if (parcelaInvalida) {
           <p class="aviso-error" role="alert">Selecciona una parcela.</p>
         }
-        <p class="ayuda">Las parcelas de este avance son simuladas.</p>
+        <p class="ayuda">
+          Las parcelas de demostración aparecen identificadas como simuladas en su gestión.
+        </p>
       }
     </div>
 

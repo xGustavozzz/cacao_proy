@@ -43,11 +43,19 @@ export class ObservacionesService {
    * `notas`. El servidor asigna la fecha en UTC y responde 201 solo si el
    * registro se guardó.
    */
-  crear(parcelaId: string, imagen: File, notas: string): Observable<Observacion> {
+  crear(
+    parcelaId: string,
+    imagen: File,
+    notas: string,
+    casoId?: string,
+    captura?: string,
+  ): Observable<Observacion> {
     const datos = new FormData();
     datos.append('imagen', imagen);
     datos.append('parcela_id', parcelaId);
     datos.append('notas', notas ?? '');
+    if (casoId) datos.append('caso_id', casoId);
+    if (captura) datos.append('fecha_captura', captura);
 
     return this.http.post<Observacion>('/api/observaciones', datos);
   }

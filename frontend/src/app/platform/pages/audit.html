@@ -1,0 +1,55 @@
+<section class="workspace">
+  <p class="eyebrow">Trazabilidad</p>
+  <h1>La historia de cada cambio.</h1>
+  <p class="lead">
+    Actor, fecha y entidad permiten reconstruir las operaciones registradas por el backend.
+  </p>
+  <button class="secondary" [disabled]="busy()" (click)="load()">Actualizar y reconciliar</button>
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+  @if (busy()) {
+    <p role="status">Consultando auditoría…</p>
+  }
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Fecha UTC</th>
+          <th>Persona</th>
+          <th>Acción</th>
+          <th>Entidad</th>
+          <th>Campos</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (event of items(); track event.id) {
+          <tr>
+            <td>{{ event.fecha | date: 'yyyy-MM-dd HH:mm' : 'UTC' }}</td>
+            <td>{{ event.actor_nombre }}</td>
+            <td>{{ event.accion }}</td>
+            <td>
+              {{ event.coleccion }}<br /><small>{{ event.entidad_id }}</small>
+            </td>
+            <td>{{ event.campos.join(', ') || 'Alta del registro' }}</td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5">No hay eventos disponibles.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <div class="pager">
+    <button class="secondary" [disabled]="page === 1 || busy()" (click)="move(-1)">Anterior</button
+    ><span>Página {{ page }} · {{ total() }} eventos</span
+    ><button class="secondary" [disabled]="page * 20 >= total() || busy()" (click)="move(1)">
+      Siguiente
+    </button>
+  </div>
+  <p class="muted">
+    Las mutaciones pendientes se recuperan al reconciliar. La auditoría no es un registro exhaustivo
+    de lecturas ni es inmutable frente al administrador de MongoDB.
+  </p>
+</section>

@@ -12,7 +12,7 @@
       <span>Cacao <strong>Observa</strong></span>
     </a>
 
-    <nav class="navegacion" aria-label="Secciones del avance">
+    <nav class="navegacion" aria-label="Navegación principal">
       <a
         routerLink="/"
         routerLinkActive="activo"
@@ -20,21 +20,59 @@
         [routerLinkActiveOptions]="{ exact: true }"
         >Inicio</a
       >
-      <a routerLink="/observaciones" routerLinkActive="activo" ariaCurrentWhenActive="page"
-        >Historial</a
-      >
-      <a routerLink="/observaciones/nueva" routerLinkActive="activo" ariaCurrentWhenActive="page"
-        >Registrar</a
-      >
+      @if (session.user(); as user) {
+        <a routerLink="/panel" routerLinkActive="activo" ariaCurrentWhenActive="page">Panel</a>
+        <a routerLink="/parcelas" routerLinkActive="activo" ariaCurrentWhenActive="page"
+          >Parcelas</a
+        >
+        <a
+          routerLink="/observaciones"
+          routerLinkActive="activo"
+          [routerLinkActiveOptions]="{ exact: true }"
+          ariaCurrentWhenActive="page"
+          >Historial</a
+        >
+        <a routerLink="/seguimiento" routerLinkActive="activo" ariaCurrentWhenActive="page"
+          >Seguimiento</a
+        >
+        <a routerLink="/observaciones/nueva" routerLinkActive="activo" ariaCurrentWhenActive="page"
+          >Registrar</a
+        >
+        @if (user.rol === 'administrador') {
+          <a routerLink="/usuarios" routerLinkActive="activo" ariaCurrentWhenActive="page"
+            >Usuarios</a
+          >
+          <a routerLink="/auditoria" routerLinkActive="activo" ariaCurrentWhenActive="page"
+            >Auditoría</a
+          >
+        }
+        <a routerLink="/cuenta" routerLinkActive="activo">Mi cuenta</a>
+        <button type="button" class="session-exit" (click)="logout()">Salir</button>
+      } @else {
+        <a routerLink="/acerca-de" routerLinkActive="activo" ariaCurrentWhenActive="page"
+          >Acerca de</a
+        >
+        <a routerLink="/guia" routerLinkActive="activo" ariaCurrentWhenActive="page">Guía</a>
+        <a routerLink="/contacto" routerLinkActive="activo" ariaCurrentWhenActive="page"
+          >Contacto</a
+        >
+        <a routerLink="/acceso" routerLinkActive="activo" ariaCurrentWhenActive="page">Ingresar</a>
+      }
     </nav>
   </header>
 
   <main id="contenido" tabindex="-1">
+    @if (logoutError()) {
+      <p role="alert">{{ logoutError() }}</p>
+    }
     <router-outlet />
   </main>
 
   <footer>
     <span>Cacao Observa</span><span>Un registro de hoy. Una historia para mañana.</span
-    ><small>Proyecto académico · UTMACH</small>
+    ><small
+      ><a routerLink="/acerca-de">Acerca de</a> · <a routerLink="/guia">Guía</a> ·
+      <a routerLink="/contacto">Contacto</a></small
+    >
   </footer>
 </div>

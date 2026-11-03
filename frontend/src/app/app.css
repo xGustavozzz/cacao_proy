@@ -3,6 +3,23 @@
   min-height: 100vh;
   color: #203b2d;
 }
+.session-exit {
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: 5px;
+  padding: 8px 12px;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  min-height: 44px;
+}
+footer a {
+  color: inherit;
+  text-underline-offset: 4px;
+}
+.navegacion {
+  flex-wrap: wrap;
+}
 .page {
   max-width: 1240px;
   margin: auto;

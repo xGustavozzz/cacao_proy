@@ -1,0 +1,169 @@
+<section class="workspace">
+  <p class="eyebrow">Territorio</p>
+  <h1>El lugar de cada registro.</h1>
+  <p class="lead">Fincas y parcelas organizan la evidencia y delimitan el acceso del equipo.</p>
+  <div class="toolbar">
+    <button type="button" [class.secondary]="tab !== 'parcelas'" (click)="reset('parcelas')">
+      Parcelas</button
+    ><button type="button" [class.secondary]="tab !== 'fincas'" (click)="reset('fincas')">
+      Fincas</button
+    ><button type="button" class="secondary" (click)="load()" [disabled]="busy()">
+      Actualizar
+    </button>
+  </div>
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+  @if (notice()) {
+    <p class="success" role="status">{{ notice() }}</p>
+  }
+  @if (busy()) {
+    <p role="status">Cargando…</p>
+  }
+  <div class="split">
+    <div>
+      @if (tab === 'parcelas') {
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Parcela</th>
+                <th>Finca</th>
+                <th>Estado</th>
+                <th>Gestión</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (p of plots(); track p.id) {
+                <tr>
+                  <td>
+                    <strong>{{ p.codigo }}</strong
+                    ><br />{{ p.nombre }}
+                  </td>
+                  <td>
+                    {{ farmName(p.finca_id) }}
+                    @if (p.simulada) {
+                      <br /><small>Demostración</small>
+                    }
+                  </td>
+                  <td>{{ p.activo === false ? 'Inactiva' : 'Activa' }}</td>
+                  <td>
+                    @if (session.user()?.rol === 'administrador' && p.finca_id) {
+                      <button class="secondary" (click)="edit(p)">Editar</button>
+                    }
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="4">No tienes parcelas asignadas.</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Finca</th>
+                <th>Ubicación</th>
+                <th>Estado</th>
+                <th>Gestión</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (f of farms(); track f.id) {
+                <tr>
+                  <td>
+                    <strong>{{ f.codigo }}</strong
+                    ><br />{{ f.nombre }}
+                  </td>
+                  <td>{{ f.ubicacion || 'Sin ubicación registrada' }}</td>
+                  <td>{{ f.activo ? 'Activa' : 'Inactiva' }}</td>
+                  <td>
+                    @if (session.user()?.rol === 'administrador') {
+                      <button class="secondary" (click)="edit(f)">Editar</button>
+                    }
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="4">No hay fincas disponibles.</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <p class="muted">
+          {{ farms().length }} de {{ totalFarms() }} fincas. Este catálogo muestra hasta 100 por
+          consulta.
+        </p>
+      }
+    </div>
+    @if (session.user()?.rol === 'administrador') {
+      <form class="surface" #editor="ngForm" (ngSubmit)="save()">
+        <h2>{{ editing ? 'Editar' : 'Crear' }} {{ tab === 'fincas' ? 'finca' : 'parcela' }}</h2>
+        <label
+          >Código<input
+            name="codigo"
+            [(ngModel)]="form.codigo"
+            required
+            minlength="2"
+            maxlength="32"
+            pattern="[A-Za-z0-9_-]+"
+        /></label>
+        <label
+          >Nombre<input
+            name="nombre"
+            [(ngModel)]="form.nombre"
+            required
+            minlength="2"
+            maxlength="120"
+        /></label>
+        @if (tab === 'parcelas') {
+          <label
+            >Finca<select name="finca" [(ngModel)]="form.finca_id" required [disabled]="!!editing">
+              <option value="">Selecciona una finca</option>
+              @for (f of farms(); track f.id) {
+                <option [value]="f.id">{{ f.codigo }} · {{ f.nombre }}</option>
+              }
+            </select></label
+          >
+        }
+        <label
+          >Ubicación<input name="ubicacion" [(ngModel)]="form.ubicacion" maxlength="300"
+        /></label>
+        <label
+          >Descripción<textarea
+            name="descripcion"
+            [(ngModel)]="form.descripcion"
+            maxlength="1000"
+            rows="3"
+          ></textarea>
+        </label>
+        @if (editing) {
+          <label class="check"
+            ><input type="checkbox" name="activo" [(ngModel)]="form.activo" />Activa</label
+          >
+        }
+        <div class="actions">
+          <button [disabled]="editor.invalid || busy()">Guardar</button
+          ><button type="button" class="secondary" (click)="reset()">Limpiar</button>
+        </div>
+        <small
+          >La baja conserva el historial. Trasladar una parcela entre fincas requiere una migración
+          explícita.</small
+        >
+      </form>
+    } @else {
+      <aside class="surface dark">
+        <h2>Un territorio compartido.</h2>
+        <p>
+          Tu administrador asigna las fincas. Las observaciones y fotografías de otros equipos
+          permanecen fuera de tu acceso.
+        </p>
+      </aside>
+    }
+  </div>
+</section>

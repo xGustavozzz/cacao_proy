@@ -6,7 +6,11 @@ import { Router, provideRouter } from '@angular/router';
 
 import { Observacion } from '../../models/observacion';
 import { AvisosService } from '../../services/avisos.service';
-import { MAXIMO_BYTES, MAXIMO_CARACTERES_NOTAS, RegistrarObservacion } from './registrar-observacion';
+import {
+  MAXIMO_BYTES,
+  MAXIMO_CARACTERES_NOTAS,
+  RegistrarObservacion,
+} from './registrar-observacion';
 
 /** Página mínima para que la navegación del detalle tenga una ruta válida. */
 @Component({ selector: 'app-pagina-ficticia', template: '', standalone: true })

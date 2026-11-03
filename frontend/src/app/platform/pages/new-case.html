@@ -1,0 +1,63 @@
+<section class="workspace">
+  <p class="eyebrow">Nuevo seguimiento</p>
+  <h1>Identifica para volver.</h1>
+  <p class="lead">
+    Este caso reúne evidencia de la misma planta y mazorca. Los códigos deben existir físicamente y
+    mantenerse durante el seguimiento.
+  </p>
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+  @if (observation(); as obs) {
+    <div class="split">
+      <div>
+        <img
+          [src]="obs.imagen_url"
+          alt="Evidencia inicial del seguimiento"
+          style="width: 100%; max-height: 520px; object-fit: contain"
+        />
+        <p>{{ obs.parcela.codigo }} · {{ obs.parcela.nombre }}</p>
+        <a [routerLink]="['/observaciones', obs.id]">Consultar observación inicial</a>
+      </div>
+      <form class="surface" #editor="ngForm" (ngSubmit)="save()">
+        <h2>La unidad observada</h2>
+        <label
+          >Código de planta<input
+            name="planta"
+            [(ngModel)]="planta"
+            required
+            maxlength="64"
+            pattern="[A-Za-z0-9_-]+"
+            placeholder="AR-01" /></label
+        ><label
+          >Código de mazorca<input
+            name="mazorca"
+            [(ngModel)]="mazorca"
+            required
+            maxlength="64"
+            pattern="[A-Za-z0-9_-]+"
+            placeholder="2026-M01" /></label
+        ><label
+          >Contexto<textarea
+            name="descripcion"
+            [(ngModel)]="descripcion"
+            maxlength="1000"
+            rows="4"
+          ></textarea></label
+        ><label
+          >Técnico responsable<select name="responsable" [(ngModel)]="responsable">
+            <option value="">Pendiente de asignación</option>
+            @for (person of team(); track person.id) {
+              <option [value]="person.id">{{ person.nombre }}</option>
+            }
+          </select></label
+        ><small
+          >Una parcela compartida no identifica por sí sola la misma mazorca. No reutilices códigos
+          para frutos diferentes.</small
+        >
+        <div class="actions"><button [disabled]="editor.invalid || busy()">Abrir caso</button></div>
+      </form>
+    </div>
+  }
+  <p><a routerLink="/observaciones">Volver al historial</a></p>
+</section>

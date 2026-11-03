@@ -5,6 +5,10 @@
  * representan un escenario de estudio, no datos de un predio real.
  */
 export interface Parcela {
+  finca_id?: string | null;
+  activo?: boolean;
+  version?: number;
+  descripcion?: string;
   id: string;
   codigo: string;
   nombre: string;
