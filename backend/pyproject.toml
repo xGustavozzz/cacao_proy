@@ -1,6 +1,7 @@
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+markers = ["real_auth: prueba autenticación real sin sustitución de usuario"]
 
 [tool.ruff]
 target-version = "py313"

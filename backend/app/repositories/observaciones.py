@@ -6,6 +6,8 @@ from typing import Any, Optional
 from bson import ObjectId
 from pymongo.database import Database
 
+from app.platform.store import insert
+
 
 def obtener_parcela_por_id(db: Database, parcela_id: ObjectId) -> Optional[dict[str, Any]]:
     """Busca una parcela por su ObjectId."""
@@ -20,6 +22,8 @@ def crear_observacion(
     nombre_imagen: str,
     imagen_meta: dict[str, Any],
     resultado_meta: dict[str, Any],
+    autor: dict | None = None,
+    fecha_captura: datetime | None = None,
 ) -> dict[str, Any]:
     """Inserta una nueva observación y retorna la representación pública."""
     nuevo_id = ObjectId()
@@ -34,9 +38,14 @@ def crear_observacion(
         "imagen_url": imagen_url,
         "imagen": imagen_meta,
         "resultado": resultado_meta,
+        "autor": {"id": str(autor["_id"]), "nombre": autor["nombre"]} if autor else None,
+        "fecha_captura": fecha_captura,
     }
 
-    db.observaciones.insert_one(documento)
+    if autor:
+        insert(db, "observaciones", documento, autor, "observacion.registrada")
+    else:
+        db.observaciones.insert_one(documento)
 
     return {
         "id": str(nuevo_id),
@@ -50,6 +59,8 @@ def crear_observacion(
         "imagen_url": imagen_url,
         "imagen": imagen_meta,
         "resultado": resultado_meta,
+        "autor": documento["autor"],
+        "fecha_captura": fecha_captura,
     }
 
 
@@ -77,6 +88,8 @@ def obtener_observacion_por_id(
         "imagen_url": doc["imagen_url"],
         "imagen": doc["imagen"],
         "resultado": doc["resultado"],
+        "autor": doc.get("autor"),
+        "fecha_captura": doc.get("fecha_captura"),
     }
 
 
@@ -87,11 +100,14 @@ def listar_observaciones(
     fecha_fin: Optional[datetime] = None,
     skip: int = 0,
     limit: int = 20,
+    autorizado: dict | None = None,
 ) -> tuple[list[dict[str, Any]], int]:
     """Consulta observaciones con filtros, paginación y orden descendente estable."""
     filtro: dict[str, Any] = {}
     if parcela_oid:
         filtro["parcela_id"] = parcela_oid
+    if autorizado:
+        filtro = {"$and": [filtro, autorizado]}
 
     if fecha_inicio and fecha_fin:
         filtro["fecha"] = {"$gte": fecha_inicio, "$lt": fecha_fin}
@@ -130,6 +146,8 @@ def listar_observaciones(
                 "imagen_url": d["imagen_url"],
                 "imagen": d["imagen"],
                 "resultado": d["resultado"],
+                "autor": d.get("autor"),
+                "fecha_captura": d.get("fecha_captura"),
             }
         )
 

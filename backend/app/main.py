@@ -3,11 +3,14 @@
 from typing import Literal
 
 from fastapi import Depends, FastAPI, HTTPException, status
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from pymongo import MongoClient
-from pymongo.errors import PyMongoError
+from pymongo.errors import DuplicateKeyError, PyMongoError
 
 from app.config import Settings, get_settings
+from app.platform.router import router as platform_router
 from app.routers.imagenes import router as imagenes_router
 from app.routers.observaciones import router as observaciones_router
 from app.routers.parcelas import router as parcelas_router
@@ -21,6 +24,32 @@ app = FastAPI(
 app.include_router(parcelas_router, prefix="/api")
 app.include_router(observaciones_router, prefix="/api")
 app.include_router(imagenes_router, prefix="/api")
+app.include_router(platform_router, prefix="/api")
+
+
+@app.exception_handler(PyMongoError)
+async def database_error(request, exc):
+    return JSONResponse(status_code=503, content={"detail": "La base de datos no está disponible."})
+
+
+@app.exception_handler(DuplicateKeyError)
+async def duplicate_error(request, exc):
+    return JSONResponse(
+        status_code=409, content={"detail": "El código o correo ya está registrado."}
+    )
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error(request, exc):
+    # Omitir input/context para no devolver contraseñas en errores de validación.
+    return JSONResponse(
+        status_code=422,
+        content={
+            "detail": [
+                {key: error[key] for key in ("loc", "msg", "type")} for error in exc.errors()
+            ]
+        },
+    )
 
 
 class HealthResponse(BaseModel):

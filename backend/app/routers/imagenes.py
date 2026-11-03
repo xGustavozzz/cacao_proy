@@ -7,6 +7,7 @@ from pymongo.errors import PyMongoError
 
 from app.config import Settings, get_settings
 from app.database import get_db
+from app.platform.security import current_user, observation_scope
 from app.repositories.observaciones import verificar_imagen_en_observaciones
 
 router = APIRouter()
@@ -17,6 +18,7 @@ def obtener_imagen(
     nombre: str,
     settings: Settings = Depends(get_settings),
     db: Database = Depends(get_db),
+    user=Depends(current_user),
 ) -> FileResponse:
     """Sirve una fotografía almacenada localmente validando que no haya path traversal."""
     if not nombre or "/" in nombre or "\\" in nombre or ".." in nombre:
@@ -41,6 +43,12 @@ def obtener_imagen(
         ) from None
     if not registrada:
         raise HTTPException(status_code=404, detail="Imagen no encontrada.")
+    if user["rol"] != "administrador" and not db.observaciones.find_one(
+        {"nombre_imagen": nombre, **observation_scope(db, user)}
+    ):
+        raise HTTPException(404, "Imagen no encontrada.")
 
     media_type = "image/png" if nombre.lower().endswith(".png") else "image/jpeg"
-    return FileResponse(path=ruta_archivo, media_type=media_type)
+    return FileResponse(
+        path=ruta_archivo, media_type=media_type, headers={"Cache-Control": "no-store"}
+    )

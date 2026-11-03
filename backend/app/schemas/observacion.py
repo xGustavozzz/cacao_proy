@@ -41,6 +41,8 @@ class ObservacionResponse(BaseModel):
     imagen_url: str
     imagen: ImagenMetadata
     resultado: ResultadoDiagnostico
+    autor: dict[str, str] | None = None
+    fecha_captura: datetime | None = None
 
     model_config = ConfigDict(from_attributes=True)
 

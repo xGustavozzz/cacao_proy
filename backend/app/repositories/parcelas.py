@@ -5,9 +5,9 @@ from typing import Any
 from pymongo.database import Database
 
 
-def listar_parcelas(db: Database) -> list[dict[str, Any]]:
+def listar_parcelas(db: Database, filtro=None) -> list[dict[str, Any]]:
     """Obtiene todas las parcelas simuladas ordenadas por código."""
-    documentos = db.parcelas.find().sort("codigo", 1)
+    documentos = db.parcelas.find(filtro or {}).sort("codigo", 1)
     resultado = []
     for doc in documentos:
         resultado.append(
@@ -17,6 +17,9 @@ def listar_parcelas(db: Database) -> list[dict[str, Any]]:
                 "nombre": doc["nombre"],
                 "ubicacion": doc.get("ubicacion", "Escenario simulado"),
                 "simulada": doc.get("simulada", True),
+                "finca_id": str(doc["finca_id"]) if doc.get("finca_id") else None,
+                "activo": doc.get("activo", True),
+                "version": doc.get("version", 1),
             }
         )
     return resultado
