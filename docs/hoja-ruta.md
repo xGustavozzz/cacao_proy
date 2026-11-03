@@ -19,6 +19,11 @@ Los avances fechados describen su propia revisión. Si una función se implement
 
 ## Etapa A — Base de gestión y trazabilidad
 
+Implementación web del 2 de noviembre de 2026 propuesta en ramas dependientes:
+[plataforma por roles](plataforma-web.md), [acceso/gestión](acceso-y-gestion.md) y
+[seguimiento](seguimiento-web.md). No está fusionada en la base `main` descrita
+en el estado histórico anterior; la evaluación con usuarios reales sigue pendiente.
+
 Trabajo propuesto:
 
 1. Validar el flujo con productor y técnico: datos necesarios, responsabilidades, revisión, identidad física y cierre de seguimiento.

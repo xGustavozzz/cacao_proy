@@ -1,0 +1,35 @@
+<section class="workspace">
+  <div class="narrow">
+    <p class="eyebrow">Tu espacio de campo</p>
+    <h1>Volvamos al cacao.</h1>
+    <p class="lead">Ingresa para consultar tus parcelas y continuar cada seguimiento.</p>
+    <form class="surface" #form="ngForm" (ngSubmit)="submit()">
+      <label
+        >Correo electrónico<input
+          type="email"
+          name="email"
+          [(ngModel)]="email"
+          required
+          maxlength="254"
+          autocomplete="username"
+      /></label>
+      <label
+        >Contraseña<input
+          type="password"
+          name="password"
+          [(ngModel)]="password"
+          required
+          maxlength="128"
+          autocomplete="current-password"
+      /></label>
+      @if (error()) {
+        <p class="error" role="alert">{{ error() }}</p>
+      }
+      <button [disabled]="form.invalid || busy()">{{ busy() ? 'Ingresando…' : 'Ingresar' }}</button>
+    </form>
+    <p class="muted">
+      Tu administrador crea la cuenta y asigna las fincas a las que puedes acceder.
+    </p>
+    <a routerLink="/contacto">Consultar al equipo</a>
+  </div>
+</section>

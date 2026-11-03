@@ -9,6 +9,9 @@ import { ResultadoVision } from './resultado-vision';
  * ruta relativa (`/api/imagenes/<nombre>`), nunca una ruta absoluta.
  */
 export interface Observacion {
+  caso_id?: string | null;
+  autor?: { id: string; nombre: string } | null;
+  fecha_captura?: string | null;
   id: string;
   parcela: ParcelaResumen;
   fecha: string;

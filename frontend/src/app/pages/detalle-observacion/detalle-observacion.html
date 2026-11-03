@@ -32,6 +32,23 @@
           />
 
           <div class="contenido">
+            <p>Autor: {{ datos.autor?.nombre || 'No registrado en el histórico' }}</p>
+            @if (datos.caso_id) {
+              <p>
+                <a class="accion" [routerLink]="['/seguimiento', datos.caso_id]"
+                  >Consultar seguimiento de esta unidad →</a
+                >
+              </p>
+            } @else {
+              <p>
+                <a
+                  class="accion"
+                  routerLink="/seguimiento/nuevo"
+                  [queryParams]="{ observacion: datos.id }"
+                  >Abrir un seguimiento de esta unidad →</a
+                >
+              </p>
+            }
             <h2>{{ datos.parcela.codigo }} · {{ datos.parcela.nombre }}</h2>
 
             <dl>
@@ -46,24 +63,23 @@
 
               <dt>Imagen</dt>
               <dd>
-                {{ datos.imagen.formato }} · {{ datos.imagen.ancho }} ×
-                {{ datos.imagen.alto }} px
+                {{ datos.imagen.formato }} · {{ datos.imagen.ancho }} × {{ datos.imagen.alto }} px
               </dd>
             </dl>
 
             <section class="resultado" aria-labelledby="resultado-title">
               <h3 id="resultado-title">Resultado</h3>
               @if (datos.resultado.estado === 'pendiente_modelo') {
-                <p class="mensaje">
-                  Imagen registrada. Modelo de detección pendiente de integrar.
-                </p>
+                <p class="mensaje">Imagen registrada. Modelo de detección pendiente de integrar.</p>
                 <p class="detalle-tecnico">
                   Estado: pendiente de modelo. Sin categoría ni puntuación calculadas.
                 </p>
               } @else {
                 <p class="mensaje">{{ datos.resultado.mensaje }}</p>
                 @if (datos.resultado.categoria) {
-                  <p class="detalle-tecnico">Categoría informada por la API: {{ datos.resultado.categoria }}</p>
+                  <p class="detalle-tecnico">
+                    Categoría informada por la API: {{ datos.resultado.categoria }}
+                  </p>
                 }
                 @if (datos.resultado.puntuacion !== null) {
                   <p class="detalle-tecnico">

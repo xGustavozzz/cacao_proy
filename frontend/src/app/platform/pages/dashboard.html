@@ -1,0 +1,103 @@
+<section class="workspace">
+  <p class="eyebrow">Monitoreo · {{ session.user()?.rol }}</p>
+  <h1>El campo, en perspectiva.</h1>
+  <p class="lead">
+    Hola, {{ session.user()?.nombre }}. Consulta la actividad de tus parcelas y lo que necesita una
+    nueva revisión.
+  </p>
+  <form class="toolbar" (ngSubmit)="load()">
+    <label>Desde (UTC)<input type="date" name="desde" [(ngModel)]="desde" /></label
+    ><label>Hasta (UTC)<input type="date" name="hasta" [(ngModel)]="hasta" /></label
+    ><button [disabled]="busy()">Consultar período</button
+    ><a class="button secondary" routerLink="/observaciones/nueva">+ Observación</a>
+  </form>
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+  @if (busy()) {
+    <p role="status">Consultando actividad…</p>
+  }
+  @if (data(); as d) {
+    <p class="muted">
+      {{ d.periodo.desde }} — {{ d.periodo.hasta }} · {{ d.periodo.zona }} · solo registros
+      autorizados
+    </p>
+    <div class="metrics">
+      <article>
+        <small>Observaciones del período</small
+        ><strong class="metric">{{ d.observaciones }}</strong>
+      </article>
+      <article>
+        <small>Análisis pendientes del período</small
+        ><strong class="metric">{{ d.analisis_pendientes }}</strong>
+      </article>
+      <article>
+        <small>Casos creados en el período</small
+        ><strong class="metric">{{ d.casos_en_periodo }}</strong>
+      </article>
+    </div>
+    <div class="split">
+      <article class="surface">
+        <h2>Ritmo de registro</h2>
+        <p class="muted">Observaciones por día con actividad, en UTC.</p>
+        @if (d.por_dia.length) {
+          <div class="chart" aria-label="Actividad por día">
+            @for (day of d.por_dia; track day.fecha) {
+              <span
+                class="bar"
+                [style.height.%]="(100 * day.total) / max()"
+                [title]="day.fecha + ': ' + day.total"
+              ></span>
+            }
+          </div>
+          <details>
+            <summary>Consultar valores diarios</summary>
+            @for (day of d.por_dia; track day.fecha) {
+              <p>{{ day.fecha }} · {{ day.total }} observaciones</p>
+            }
+          </details>
+        } @else {
+          <p class="empty">
+            Todavía no hay observaciones en este período. Comienza con un registro de campo.
+          </p>
+        }
+      </article>
+      <aside class="surface dark">
+        <p>Estado actual · todo el historial</p>
+        <h2>Seguimientos por atender</h2>
+        <strong class="metric">{{ d.casos_abiertos_actuales }}</strong>
+        <p>casos abiertos</p>
+        <strong class="metric">{{ d.revisiones_vencidas_actuales }}</strong>
+        <p>revisiones programadas vencidas</p>
+        <a routerLink="/seguimiento">Consultar seguimiento →</a>
+      </aside>
+    </div>
+    <article class="surface" style="margin-top: 28px">
+      <h2>Dónde se registró actividad</h2>
+      <p class="muted">Hasta 20 parcelas con más observaciones en el período.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Parcela</th>
+              <th>Observaciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of d.por_parcela; track row.parcela_id) {
+              <tr>
+                <td>{{ plotName(row.parcela_id) }}</td>
+                <td>{{ row.total }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="2">No hay actividad registrada en este período.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </article>
+    <p class="muted">{{ d.nota }}</p>
+  }
+</section>

@@ -1,0 +1,214 @@
+<section class="workspace">
+  <p class="eyebrow"><a routerLink="/seguimiento">Seguimiento</a> / Unidad identificada</p>
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+  @if (notice()) {
+    <p class="success" role="status">{{ notice() }}</p>
+  }
+  @if (busy()) {
+    <p role="status">Actualizando caso…</p>
+  }
+  @if (data(); as c) {
+    <h1>{{ c.planta_codigo }} · {{ c.mazorca_codigo }}</h1>
+    <p class="lead">{{ c.descripcion || 'Seguimiento de una mazorca identificada en campo.' }}</p>
+    <div class="toolbar">
+      <span class="tag">{{ c.estado.replaceAll('_', ' ') }}</span>
+      <button class="secondary" (click)="load()" [disabled]="busy()">Actualizar</button>
+      @if (c.estado !== 'cerrado') {
+        <a class="button" routerLink="/observaciones/nueva" [queryParams]="{ caso: c.id }"
+          >+ Nueva evidencia</a
+        >
+      }
+    </div>
+    @if (c.proxima_revision) {
+      <p>Próxima revisión: {{ c.proxima_revision | date: 'yyyy-MM-dd HH:mm' : 'UTC' }} UTC</p>
+    }
+    @if (c.motivo_cierre) {
+      <p>Motivo de cierre: {{ c.motivo_cierre }}</p>
+      <p class="muted">El cierre documenta el seguimiento; no significa curación.</p>
+    }
+    <div class="split">
+      <div>
+        <h2>Evidencia de campo</h2>
+        <div class="evidence">
+          @for (e of evidence(); track e.id) {
+            <a [routerLink]="['/observaciones', e.id]"
+              ><img [src]="e.imagen_url" alt="Fotografía de la unidad observada" loading="lazy" />{{
+                e.fecha | date: 'yyyy-MM-dd HH:mm' : 'UTC'
+              }}
+              UTC</a
+            >
+          }
+        </div>
+        <div class="pager">
+          <button
+            class="secondary"
+            [disabled]="evidencePage === 1 || busy()"
+            (click)="moveEvidence(-1)"
+          >
+            Anterior</button
+          ><span>{{ evidenceTotal() }} observaciones · pág. {{ evidencePage }}</span
+          ><button
+            class="secondary"
+            [disabled]="evidencePage * 20 >= evidenceTotal() || busy()"
+            (click)="moveEvidence(1)"
+          >
+            Siguiente
+          </button>
+        </div>
+        <h2>Revisiones humanas</h2>
+        @if (c.proyeccion_pendiente) {
+          <p role="status">
+            Hay una revisión guardada pendiente de aparecer en el historial. Actualiza para volver a
+            intentar.
+          </p>
+        }
+        <div class="timeline">
+          @for (r of c.revisiones; track r.id) {
+            <article>
+              <small
+                >{{ r.fecha | date: 'yyyy-MM-dd HH:mm' : 'UTC' }} UTC · {{ r.autor.nombre }}</small
+              >
+              <h3>{{ r.valoracion.replaceAll('_', ' ') }}</h3>
+              <blockquote>{{ r.notas }}</blockquote>
+              <p>
+                {{ r.estado.replaceAll('_', ' ') }}
+                @if (r.proxima_revision) {
+                  · próxima revisión {{ r.proxima_revision | date: 'yyyy-MM-dd HH:mm' : 'UTC' }} UTC
+                }
+              </p>
+              @if (r.motivo_cierre) {
+                <p>Cierre: {{ r.motivo_cierre }}</p>
+              }
+              <small
+                >Análisis automático consultado:
+                {{
+                  r.analisis.estado === 'pendiente_modelo'
+                    ? 'modelo pendiente de integrar'
+                    : 'consultar la observación'
+                }}. La valoración humana se conserva por separado.</small
+              >
+            </article>
+          } @empty {
+            <p class="muted">Todavía no hay una revisión técnica registrada.</p>
+          }
+        </div>
+        <div class="pager">
+          <button
+            class="secondary"
+            [disabled]="reviewPage === 1 || busy()"
+            (click)="moveReviews(-1)"
+          >
+            Anterior</button
+          ><span>{{ c.revisiones_total || 0 }} revisiones · pág. {{ reviewPage }}</span
+          ><button
+            class="secondary"
+            [disabled]="reviewPage * 20 >= (c.revisiones_total || 0) || busy()"
+            (click)="moveReviews(1)"
+          >
+            Siguiente
+          </button>
+        </div>
+      </div>
+      <aside>
+        @if (session.user()?.rol === 'administrador') {
+          <form class="surface" #assignment="ngForm" (ngSubmit)="assign()">
+            <h2>Responsable de campo</h2>
+            <label
+              >Técnico<select name="responsable" [(ngModel)]="responsable" required>
+                <option value="">Selecciona un técnico</option>
+                @for (person of team(); track person.id) {
+                  <option [value]="person.id">{{ person.nombre }}</option>
+                }
+              </select></label
+            ><button [disabled]="assignment.invalid || busy()">Asignar</button>
+            <p class="muted">
+              El administrador organiza el acceso; la valoración corresponde al técnico.
+            </p>
+          </form>
+        }
+        @if (canReview()) {
+          @if (c.estado === 'cerrado') {
+            <form class="surface" #reopenForm="ngForm" (ngSubmit)="reopen()">
+              <h2>Reabrir seguimiento</h2>
+              <label
+                >Motivo<textarea
+                  name="reapertura"
+                  [(ngModel)]="reapertura"
+                  required
+                  minlength="10"
+                  maxlength="1000"
+                ></textarea></label
+              ><button [disabled]="reopenForm.invalid || busy()">Reabrir caso</button>
+            </form>
+          } @else {
+            <form class="surface" #reviewForm="ngForm" (ngSubmit)="save()">
+              <h2>Tu valoración técnica</h2>
+              <label
+                >Evidencia revisada<select name="observacion" [(ngModel)]="observacion" required>
+                  @for (e of evidence(); track e.id) {
+                    <option [value]="e.id">
+                      {{ e.fecha | date: 'yyyy-MM-dd HH:mm' : 'UTC' }} UTC
+                    </option>
+                  }
+                </select></label
+              ><label
+                >Valoración<select name="valoracion" [(ngModel)]="valoracion" required>
+                  <option value="">Selecciona una valoración</option>
+                  <option value="sin_sintomas_visibles">Sin síntomas visibles</option>
+                  <option value="sintomas_compatibles">Síntomas compatibles</option>
+                  <option value="requiere_inspeccion">Requiere inspección</option>
+                </select></label
+              ><label
+                >Notas y siguiente paso<textarea
+                  name="notas"
+                  [(ngModel)]="notas"
+                  required
+                  minlength="10"
+                  maxlength="2000"
+                  rows="4"
+                ></textarea></label
+              ><label
+                >Estado del seguimiento<select name="estado" [(ngModel)]="estado">
+                  <option value="en_revision">En revisión</option>
+                  <option value="en_seguimiento">En seguimiento</option>
+                  <option value="cerrado">Cerrar con motivo</option>
+                </select></label
+              >
+              @if (estado === 'en_seguimiento') {
+                <label
+                  >Próxima revisión (tu hora local)<input
+                    type="datetime-local"
+                    name="proxima"
+                    [(ngModel)]="proxima"
+                    required
+                /></label>
+              }
+              @if (estado === 'cerrado') {
+                <label
+                  >Motivo de cierre<textarea
+                    name="motivo"
+                    [(ngModel)]="motivo"
+                    required
+                    minlength="10"
+                    maxlength="1000"
+                  ></textarea>
+                </label>
+              }
+              <button [disabled]="reviewForm.invalid || busy()">Guardar revisión</button>
+            </form>
+          }
+        } @else if (session.user()?.rol !== 'administrador') {
+          <div class="surface dark">
+            <h2>Una revisión compartida.</h2>
+            <p>
+              El técnico responsable registra la valoración y programa el siguiente paso. Puedes
+              aportar fotografías y consultar su historial.
+            </p>
+          </div>
+        }
+      </aside>
+    </div>
+  }
+</section>

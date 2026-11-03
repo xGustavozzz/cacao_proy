@@ -2,7 +2,9 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { Router, RouterLink, ActivatedRoute } from '@angular/router';
+import { PlatformApi } from '../../platform/api.service';
+import { FollowupCase } from '../../platform/models';
 import { timeout } from 'rxjs';
 
 import { Parcela } from '../../models/parcela';
@@ -37,6 +39,11 @@ export class RegistrarObservacion implements OnInit {
   private readonly parcelas = inject(ParcelasService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly api = inject(PlatformApi);
+  private readonly requestedCase = inject(ActivatedRoute, {
+    optional: true,
+  })?.snapshot.queryParamMap.get('caso');
+  protected readonly caso = signal<FollowupCase | null>(null);
 
   protected readonly maximoBytes = MAXIMO_BYTES;
   protected readonly maximoCaracteres = MAXIMO_CARACTERES_NOTAS;
@@ -68,6 +75,23 @@ export class RegistrarObservacion implements OnInit {
 
   ngOnInit(): void {
     this.cargarParcelas();
+    if (this.requestedCase) {
+      this.api
+        .get<FollowupCase>('casos/' + encodeURIComponent(this.requestedCase))
+        .pipe(timeout(10000), takeUntilDestroyed(this.destroyRef))
+        .subscribe({
+          next: (caso) => {
+            if (caso.estado === 'cerrado') {
+              this.errorEnvio.set('El caso está cerrado. Reábrelo antes de aportar evidencia.');
+              return;
+            }
+            this.caso.set(caso);
+            this.formulario.controls.parcela_id.setValue(caso.parcela_id);
+            this.formulario.controls.parcela_id.disable();
+          },
+          error: () => this.errorEnvio.set('No se pudo cargar el caso autorizado.'),
+        });
+    }
   }
 
   protected get enviando(): boolean {
@@ -154,6 +178,10 @@ export class RegistrarObservacion implements OnInit {
   /** Envía el formulario si las validaciones locales se cumplen. */
   protected enviar(): void {
     if (this.enviando) return;
+    if (this.requestedCase && !this.caso()) {
+      this.errorEnvio.set('Carga un caso abierto antes de aportar evidencia.');
+      return;
+    }
 
     this.errorEnvio.set('');
     this.formulario.markAllAsTouched();
@@ -162,7 +190,9 @@ export class RegistrarObservacion implements OnInit {
     const archivoValido = archivo !== null && archivo.size <= MAXIMO_BYTES;
     if (!archivoValido) {
       this.errorArchivo.set(
-        archivo ? 'La fotografía supera el límite de 5 MiB.' : 'Selecciona una fotografía en formato JPEG o PNG.',
+        archivo
+          ? 'La fotografía supera el límite de 5 MiB.'
+          : 'Selecciona una fotografía en formato JPEG o PNG.',
       );
     }
 
@@ -178,28 +208,28 @@ export class RegistrarObservacion implements OnInit {
     const parcelaId = this.formulario.controls.parcela_id.value;
     const notas = this.formulario.controls.notas.value ?? '';
 
-    this.observaciones
-      .crear(parcelaId, archivo, notas)
-      .pipe(timeout(20000), takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (observacion) => {
-          this.estado.set('edicion');
-          // La confirmación se conserva en memoria para el detalle y no se
-          // repite al recargar la página.
-          this.avisos.marcarCreada(observacion.id);
-          void this.router.navigate(['/observaciones', observacion.id]);
-        },
-        error: (error: HttpErrorResponse) => {
-          this.estado.set('edicion');
-          // Se conserva lo que se pueda del formulario y se informa el fallo.
-          this.errorEnvio.set(
-            mensajeDeError(
-              error,
-              'No se pudo registrar la observación. Verifica la conexión e inténtalo de nuevo.',
-            ),
-          );
-        },
-      });
+    const solicitud = this.caso()
+      ? this.observaciones.crear(parcelaId, archivo, notas, this.caso()!.id)
+      : this.observaciones.crear(parcelaId, archivo, notas);
+    solicitud.pipe(timeout(20000), takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (observacion) => {
+        this.estado.set('edicion');
+        // La confirmación se conserva en memoria para el detalle y no se
+        // repite al recargar la página.
+        this.avisos.marcarCreada(observacion.id);
+        void this.router.navigate(['/observaciones', observacion.id]);
+      },
+      error: (error: HttpErrorResponse) => {
+        this.estado.set('edicion');
+        // Se conserva lo que se pueda del formulario y se informa el fallo.
+        this.errorEnvio.set(
+          mensajeDeError(
+            error,
+            'No se pudo registrar la observación. Verifica la conexión e inténtalo de nuevo.',
+          ),
+        );
+      },
+    });
   }
 
   private limpiarEntrada(entrada: HTMLInputElement): void {

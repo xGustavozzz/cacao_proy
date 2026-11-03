@@ -1,36 +1,80 @@
-<section class="inicio" aria-labelledby="inicio-title">
-  <p class="eyebrow">OBSERVACIONES DE CAMPO</p>
-  <h1 id="inicio-title">Un registro para cuidar el cacao.</h1>
-  <p class="intro">
-    Un espacio para organizar observaciones de mazorcas y dar seguimiento a posibles síntomas de
-    moniliasis.
-  </p>
+<app-cacao-hero />
 
-  <section class="connection" aria-labelledby="connection-title">
-    <div>
-      <h2 id="connection-title">Estado de conexión</h2>
-      <p role="status" aria-live="polite">
-        @switch (apiStatus()) {
-          @case ('loading') {
-            Comprobando la conexión…
-          }
-          @case ('available') {
-            Conexión disponible.
-          }
-          @case ('unavailable') {
-            No se pudo conectar. Vuelve a intentarlo en unos momentos.
-          }
-        }
+<section id="recorrido" class="field-note" appScrollScene="reveal" aria-labelledby="field-title">
+  <div class="section-index" data-reveal>
+    <span>01 — EL PROPÓSITO</span><span class="botanical" aria-hidden="true">✳</span>
+  </div>
+  <div class="field-copy" data-reveal>
+    <h2 id="field-title">Lo que observas hoy,<br /><em>importa mañana.</em></h2>
+    <div class="field-columns">
+      <p>
+        El cuidado del cacao también está en los pequeños detalles: una textura distinta, un cambio
+        de color, una nota que merece conservarse.
+      </p>
+      <p>
+        Cacao Observa reúne esas imágenes y su contexto en un mismo lugar. Una bitácora para
+        registrar posibles síntomas de moniliasis y volver a cada observación cuando lo necesites.
       </p>
     </div>
+  </div>
+</section>
+
+<app-cacao-story />
+
+<section class="next-step" appScrollScene="reveal" aria-labelledby="next-title">
+  <div class="next-image" data-reveal>
+    <img
+      src="/images/cacao-detail.webp"
+      width="1024"
+      height="1536"
+      alt="Detalle ilustrativo de una mazorca de cacao iluminada entre el follaje"
+      loading="lazy"
+    /><span>El campo cambia.<br />Tu registro permanece.</span>
+  </div>
+  <div class="next-copy" data-reveal>
+    <p class="eyebrow">EL SIGUIENTE PASO ESTÁ EN TUS MANOS</p>
+    <h2 id="next-title">Toda historia empieza<br />con una <em>mirada.</em></h2>
+    <p>
+      Elige una fotografía, cuenta lo que observaste y empieza a construir la memoria de tu parcela.
+    </p>
+    <a class="start" routerLink="/observaciones/nueva"
+      >Crear mi primera observación <span aria-hidden="true">↗</span></a
+    ><a class="history" routerLink="/observaciones">Ver observaciones registradas →</a>
+  </div>
+</section>
+
+<section class="project-note" aria-labelledby="project-title">
+  <div>
+    <p class="eyebrow">UN PROYECTO EN CRECIMIENTO</p>
+    <h2 id="project-title">Registrar es el primer paso.</h2>
+    <p>
+      Organiza fincas y parcelas, conserva fotografías y da continuidad a las revisiones de campo.
+      El modelo de detección sigue pendiente de integrar: todavía no se emiten diagnósticos de
+      moniliasis.
+    </p>
+    <small
+      >Imágenes de portada ilustrativas generadas con IA; no son registros de campo ni ejemplos de
+      diagnóstico.</small
+    >
+  </div>
+  <aside class="connection" aria-labelledby="connection-title">
+    <h3 id="connection-title">Conexión con la aplicación</h3>
+    <p role="status" aria-live="polite">
+      @switch (apiStatus()) {
+        @case ('loading') {
+          Comprobando la conexión…
+        }
+        @case ('available') {
+          Conexión disponible.
+        }
+        @case ('unavailable') {
+          No se pudo conectar. Puedes volver a intentarlo.
+        }
+      }
+    </p>
     <button type="button" (click)="checkApi()" [disabled]="apiStatus() === 'loading'">
       {{ apiStatus() === 'loading' ? 'Comprobando…' : 'Comprobar conexión' }}
-    </button>
-  </section>
-
-  <p class="scope">
-    Proyecto académico en desarrollo con parcelas simuladas. El resultado de cada observación es
-    orientativo y el modelo de detección sigue pendiente de integrar. Este indicador solo confirma
-    que la API responde; no comprueba MongoDB.
-  </p>
+      <span aria-hidden="true">↻</span></button
+    ><small>Este indicador solo confirma que la API responde; no comprueba MongoDB.</small>
+  </aside>
 </section>

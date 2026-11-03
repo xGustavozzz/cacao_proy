@@ -1,9 +1,29 @@
+@import './app/platform/workspace.css';
+
 * {
   box-sizing: border-box;
 }
 
 body {
   margin: 0;
-  background: #f7f7ee;
+  background: #f4f0e6;
   font-family: Arial, Helvetica, sans-serif;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+::selection {
+  background: #c6996e;
+  color: #102e23;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
 }

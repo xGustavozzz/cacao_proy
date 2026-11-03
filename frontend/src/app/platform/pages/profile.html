@@ -1,0 +1,39 @@
+<section class="workspace">
+  <div class="narrow">
+    <p class="eyebrow">Mi cuenta</p>
+    <h1>{{ session.user()?.nombre }}</h1>
+    <p class="lead">{{ session.user()?.email }} · {{ session.user()?.rol }}</p>
+    <form class="surface" #editor="ngForm" (ngSubmit)="save()">
+      <h2>Cambiar contraseña</h2>
+      <label
+        >Actual<input
+          type="password"
+          name="actual"
+          [(ngModel)]="actual"
+          required
+          autocomplete="current-password" /></label
+      ><label
+        >Nueva<input
+          type="password"
+          name="nueva"
+          [(ngModel)]="nueva"
+          required
+          minlength="12"
+          maxlength="128"
+          autocomplete="new-password" /></label
+      ><label
+        >Repite la nueva<input
+          type="password"
+          name="repeat"
+          [(ngModel)]="repeat"
+          required
+          autocomplete="new-password"
+      /></label>
+      @if (error()) {
+        <p class="error" role="alert">{{ error() }}</p>
+      }
+      <button [disabled]="editor.invalid || busy()">Guardar contraseña</button>
+      <p class="muted">Al cambiarla se cerrarán todas tus sesiones y volverás al acceso.</p>
+    </form>
+  </div>
+</section>

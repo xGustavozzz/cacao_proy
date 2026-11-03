@@ -1,0 +1,79 @@
+<section class="workspace">
+  <p class="eyebrow">Continuidad en campo</p>
+  <h1>Cada caso tiene un siguiente paso.</h1>
+  <p class="lead">
+    Consulta la evidencia y las revisiones de una planta y mazorca identificadas. Para abrir un
+    caso, parte del detalle de una observación.
+  </p>
+  <form class="toolbar" (ngSubmit)="load(true)">
+    <label
+      >Estado<select name="estado" [(ngModel)]="estado">
+        <option value="">Todos</option>
+        <option value="abierto">Abierto</option>
+        <option value="en_revision">En revisión</option>
+        <option value="en_seguimiento">En seguimiento</option>
+        <option value="cerrado">Cerrado</option>
+      </select></label
+    ><label
+      >Parcela<select name="parcela" [(ngModel)]="parcela">
+        <option value="">Todas mis parcelas</option>
+        @for (p of plots(); track p.id) {
+          <option [value]="p.id">{{ p.codigo }} · {{ p.nombre }}</option>
+        }
+      </select></label
+    ><button [disabled]="busy()">Aplicar filtros</button
+    ><a class="button secondary" routerLink="/observaciones">Buscar una observación</a>
+  </form>
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+  @if (busy()) {
+    <p role="status">Consultando seguimientos…</p>
+  }
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Unidad observada</th>
+          <th>Parcela</th>
+          <th>Estado</th>
+          <th>Próxima revisión</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (c of items(); track c.id) {
+          <tr>
+            <td>
+              <strong>{{ c.planta_codigo }} · {{ c.mazorca_codigo }}</strong
+              ><br /><small>Abierto {{ c.creado_en | date: 'yyyy-MM-dd' : 'UTC' }}</small>
+            </td>
+            <td>{{ plotName(c.parcela_id) }}</td>
+            <td>
+              <span class="tag">{{ c.estado.replaceAll('_', ' ') }}</span>
+            </td>
+            <td>
+              {{
+                c.proxima_revision
+                  ? (c.proxima_revision | date: 'yyyy-MM-dd HH:mm' : 'UTC')
+                  : 'Sin fecha'
+              }}<small> UTC</small>
+            </td>
+            <td><a [routerLink]="['/seguimiento', c.id]">Ver caso →</a></td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5">No hay casos con estos filtros.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <div class="pager">
+    <button class="secondary" [disabled]="page === 1 || busy()" (click)="move(-1)">Anterior</button
+    ><span>Página {{ page }} · {{ total() }} casos</span
+    ><button class="secondary" [disabled]="page * 20 >= total() || busy()" (click)="move(1)">
+      Siguiente
+    </button>
+  </div>
+</section>
