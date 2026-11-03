@@ -22,8 +22,9 @@ del progreso de scroll reversible. Usa IntersectionObserver para entradas y
 requestAnimationFrame fuera de Angular para agrupar scroll/resize. Limpia los
 listeners, observadores y frames al cambiar de ruta. No incorpora dependencias.
 
-- Portadas: encuadre, escala y desplazamiento suave de la fotografía, junto con
-  un movimiento más corto del texto y entradas escalonadas.
+- Portadas: la primera fotografía conserva su centro y únicamente cambia de
+  escala; el texto se desplaza con más recorrido y mantiene sus entradas
+  escalonadas. No se recorta lateralmente ni se traslada la primera fotografía.
 - Acerca de: una ventana fotográfica se descubre con una cubierta que se retira;
   su imagen cambia de posición al desplazarse. Propósito, roles y equipo entran
   por grupos.
@@ -31,7 +32,8 @@ listeners, observadores y frames al cambiar de ruta. No incorpora dependencias.
   avance de los pasos. Al subir se revierten las máscaras. Todo el texto permanece
   disponible. En pantallas bajas se reduce la figura y, si no cabe, deja de fijarse.
 - Contacto: entradas escalonadas y revelado de los dos canales.
-- Acceso: fotografía y títulos animados; formulario e inputs permanecen estables.
+- Acceso: zoom centrado de la fotografía y desplazamiento de su texto superpuesto;
+  formulario e inputs permanecen estables.
 
 En móvil se eliminan parallax y escena fija y se acortan las entradas. Con
 `prefers-reduced-motion` se muestra todo inmediatamente y se desactiva el
