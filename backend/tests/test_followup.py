@@ -68,6 +68,7 @@ def test_review_roles_followup_close_and_reopen(platform_db):
 def test_case_scope_and_unique_physical_unit(platform_db):
     with TestClient(app) as client:
         case, observation = open_case(client, platform_db)
+        assert client.get("/api/observaciones/" + observation["id"]).json()["caso_id"] == case["id"]
         repeated = client.post(
             "/api/casos",
             json={

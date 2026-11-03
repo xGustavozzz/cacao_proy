@@ -43,6 +43,7 @@ class ObservacionResponse(BaseModel):
     resultado: ResultadoDiagnostico
     autor: dict[str, str] | None = None
     fecha_captura: datetime | None = None
+    caso_id: str | None = None
 
     model_config = ConfigDict(from_attributes=True)
 

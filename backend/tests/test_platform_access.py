@@ -166,6 +166,20 @@ def test_version_conflict_and_no_secrets_in_responses(platform_db):
         assert client.patch(path, json=payload).status_code == 409
         assert "password_hash" not in client.get("/api/usuarios").text
         assert "csrf_token" not in client.get("/api/auditoria").text
+        parcel = client.post(
+            "/api/parcelas",
+            json={
+                "codigo": "DESC",
+                "nombre": "Parcela con notas",
+                "finca_id": farm["id"],
+                "descripcion": "Conservar esta descripción al editar.",
+            },
+        ).json()
+        listed = client.get("/api/parcelas").json()["items"]
+        assert (
+            next(p for p in listed if p["id"] == parcel["id"])["descripcion"]
+            == parcel["descripcion"]
+        )
 
 
 def test_outbox_recovered_after_audit_projection_failure(platform_db):
