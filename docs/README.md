@@ -17,6 +17,7 @@ Los tres primeros documentos se actualizan al 31 de octubre de 2026. Sus propues
 - [Frontend inicial](frontend-avance-inicial.md): registro, historial, detalle y pruebas.
 - [Preparación de imágenes](vision-avance-inicial.md): validación y contrato `pendiente_modelo`.
 - [Revisión del modelo y dataset](revision-modelo-dataset.md): candidatos, fuentes y trabajo de validación pendiente; contiene una actualización fechada sobre la recomendación inicial.
+- [Preparación del clasificador](preparacion-clasificador.md): auditoría inicial del 2 de noviembre, fuga entre particiones confirmada y entorno CPU. [Comandos reproducibles](../vision/README.md).
 
 La landing cinematográfica está propuesta en el [PR #9](https://github.com/xGustavozzz/cacao_proy/pull/9), separado de esta documentación. Sus recursos y notas pertenecen a esa entrega; verificar su integración antes de presentarla como parte de `main`.
 

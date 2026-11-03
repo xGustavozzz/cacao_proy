@@ -1,5 +1,15 @@
 # Revisión del modelo y del dataset de visión
 
+## Actualización del 2 de noviembre de 2026
+
+La [preparación reproducible](preparacion-clasificador.md) revisó las anotaciones
+y una muestra. Encontró 39 objetos `m4` sin interpretación aprobada, fotos con clases
+mezcladas y una copia exacta entre train/test de los listados publicados. Debemos
+construir particiones por grupos antes de entrenar. El entorno CPU y los pesos
+ImageNet de EfficientNet-B0/MobileNetV3 Small funcionan; no hay pesos entrenados
+para cacao. El ZIP completo continúa pendiente. Esta evidencia actualiza las
+incertidumbres históricas conservadas debajo.
+
 ## Actualización del 31 de octubre de 2026
 
 La dirección vigente propone auditar primero CocoaMoniliaDataSet y comparar **EfficientNet-B0 y MobileNetV3** bajo particiones y evaluación compartidas. La variante de MobileNetV3, el entorno y el modelo definitivo se decidirán con evidencia; la recomendación histórica de MobileNetV3 Small que aparece debajo no es una elección final. DINOv2 queda como experimento adicional sujeto a recursos.

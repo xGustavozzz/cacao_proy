@@ -1,0 +1,363 @@
+{
+  "date_local": "2026-11-02",
+  "status": "preparation_only_not_training_ready",
+  "source": {
+    "url": "https://zenodo.org/records/17716661",
+    "doi": "10.5281/zenodo.17716661",
+    "license": {
+      "id": "cc-by-4.0"
+    },
+    "creators": [
+      {
+        "name": "Alvarado Molina, Joan Francisco",
+        "affiliation": "Universidad EAFIT",
+        "orcid": "0009-0008-5611-3553"
+      },
+      {
+        "name": "Restrepo-Arias, Juan F.",
+        "affiliation": "Universidad EAFIT",
+        "orcid": "0000-0002-9689-1017"
+      },
+      {
+        "name": "Velásquez, David",
+        "affiliation": "Vicomtech",
+        "orcid": "0000-0002-9949-8915"
+      },
+      {
+        "name": "Branch Bedoya, John Willian",
+        "affiliation": "Universidad Nacional de Colombia Sede Medellín",
+        "orcid": "0000-0002-0378-028X"
+      },
+      {
+        "name": "Maiza, Mikel",
+        "affiliation": "École Supérieure des Technologies Industrielles Avancées",
+        "orcid": "0000-0002-6321-8053"
+      }
+    ],
+    "archive_md5_verified_locally": false,
+    "archive_expected_size": 6187303002,
+    "archive_expected_md5": "d3531c4a62f3aaff9c146c7a8ae39a6b",
+    "partial_download_bytes": 32763904
+  },
+  "audit": {
+    "image_references_coco": 1953,
+    "distinct_image_paths_coco": 1950,
+    "original_image_entries_zip": 1950,
+    "local_images_decoded": 6,
+    "annotations_total": 2162,
+    "annotations_per_source_label": {
+      "h0": 754,
+      "m1": 442,
+      "m3": 511,
+      "m2": 416,
+      "m4": 39
+    },
+    "mixed_label_image_references": 95,
+    "repeated_file_references": [
+      {
+        "source": "instances_h0.json",
+        "path": "CocoaMoniliaDataSet/cocoapods_images/h0/IMG_20240229_004017_751 - copia.jpg",
+        "image_ids": [
+          284,
+          647
+        ]
+      },
+      {
+        "source": "instances_h0.json",
+        "path": "CocoaMoniliaDataSet/cocoapods_images/h0/IMG_20240229_005546_106 - copia.jpg",
+        "image_ids": [
+          285,
+          648
+        ]
+      },
+      {
+        "source": "instances_h0.json",
+        "path": "CocoaMoniliaDataSet/cocoapods_images/h0/IMG_20240802_131414 - copia.jpg",
+        "image_ids": [
+          350,
+          649
+        ]
+      }
+    ],
+    "published_splits": {
+      "status": "leakage_confirmed",
+      "partitions": {
+        "train": {
+          "rows": 1560,
+          "distinct_paths": 1560
+        },
+        "val": {
+          "rows": 195,
+          "distinct_paths": 195
+        },
+        "test": {
+          "rows": 195,
+          "distinct_paths": 195
+        }
+      },
+      "crc_size_cross_partition_candidates": [
+        [
+          {
+            "split": "train",
+            "path": "CocoaMoniliaDataSet/cocoapods_images/m1/IMG_20240928_101231803_HDR.jpg"
+          },
+          {
+            "split": "val",
+            "path": "CocoaMoniliaDataSet/cocoapods_images/m1/m0 (95).jpg"
+          }
+        ],
+        [
+          {
+            "split": "train",
+            "path": "CocoaMoniliaDataSet/cocoapods_images/h0/IMG_20241010_110516206_HDR.jpg"
+          },
+          {
+            "split": "val",
+            "path": "CocoaMoniliaDataSet/cocoapods_images/m1/IMG_20241010_110516206_HDR.jpg"
+          }
+        ],
+        [
+          {
+            "split": "train",
+            "path": "CocoaMoniliaDataSet/cocoapods_images/m1/IMG_20241010_105724982.jpg"
+          },
+          {
+            "split": "test",
+            "path": "CocoaMoniliaDataSet/cocoapods_images/m2/IMG_20241010_105724982.jpg"
+          }
+        ],
+        [
+          {
+            "split": "train",
+            "path": "CocoaMoniliaDataSet/cocoapods_images/m3/IMG_20241010_102343184_HDR.jpg"
+          },
+          {
+            "split": "val",
+            "path": "CocoaMoniliaDataSet/cocoapods_images/m2/IMG_20241010_102343184_HDR.jpg"
+          }
+        ],
+        [
+          {
+            "split": "train",
+            "path": "CocoaMoniliaDataSet/cocoapods_images/m3/IMG_20240226_144734405_HDR.jpg"
+          },
+          {
+            "split": "val",
+            "path": "CocoaMoniliaDataSet/cocoapods_images/h0/IMG_20240226_144734405_HDR.jpg"
+          }
+        ],
+        [
+          {
+            "split": "train",
+            "path": "CocoaMoniliaDataSet/cocoapods_images/m1/IMG_20241010_102713031.jpg"
+          },
+          {
+            "split": "val",
+            "path": "CocoaMoniliaDataSet/cocoapods_images/m2/IMG_20241010_102713031.jpg"
+          }
+        ],
+        [
+          {
+            "split": "train",
+            "path": "CocoaMoniliaDataSet/cocoapods_images/m3/IMG_20240226_144739715_HDR.jpg"
+          },
+          {
+            "split": "val",
+            "path": "CocoaMoniliaDataSet/cocoapods_images/h0/IMG_20240226_144739715_HDR.jpg"
+          }
+        ],
+        [
+          {
+            "split": "train",
+            "path": "CocoaMoniliaDataSet/cocoapods_images/m1/IMG_20240928_111106365_HDR.jpg"
+          },
+          {
+            "split": "test",
+            "path": "CocoaMoniliaDataSet/cocoapods_images/h0/IMG_20240928_111106365_HDR.jpg"
+          }
+        ],
+        [
+          {
+            "split": "train",
+            "path": "CocoaMoniliaDataSet/cocoapods_images/m2/IMG_20241010_130146042_HDR.jpg"
+          },
+          {
+            "split": "val",
+            "path": "CocoaMoniliaDataSet/cocoapods_images/m1/IMG_20241010_130146042_HDR.jpg"
+          }
+        ],
+        [
+          {
+            "split": "train",
+            "path": "CocoaMoniliaDataSet/cocoapods_images/m1/IMG_20241010_102719070.jpg"
+          },
+          {
+            "split": "test",
+            "path": "CocoaMoniliaDataSet/cocoapods_images/m2/IMG_20241010_102719070.jpg"
+          }
+        ],
+        [
+          {
+            "split": "train",
+            "path": "CocoaMoniliaDataSet/cocoapods_images/h0/IMG_20240928_111333190_HDR.jpg"
+          },
+          {
+            "split": "val",
+            "path": "CocoaMoniliaDataSet/cocoapods_images/m3/IMG_20240928_111333190_HDR.jpg"
+          }
+        ],
+        [
+          {
+            "split": "val",
+            "path": "CocoaMoniliaDataSet/cocoapods_images/h0/IMG_20240928_111110468_HDR.jpg"
+          },
+          {
+            "split": "test",
+            "path": "CocoaMoniliaDataSet/cocoapods_images/m1/IMG_20240928_111110468_HDR.jpg"
+          }
+        ]
+      ],
+      "sha256_confirmed_cross_partition_duplicates": [
+        {
+          "sha256": "2303c1c4b59ba4aaa782298e1dd1787b311642bbdec983fd676f0f35b39448fa",
+          "entries": [
+            {
+              "split": "train",
+              "path": "CocoaMoniliaDataSet/cocoapods_images/m1/IMG_20241010_102719070.jpg"
+            },
+            {
+              "split": "test",
+              "path": "CocoaMoniliaDataSet/cocoapods_images/m2/IMG_20241010_102719070.jpg"
+            }
+          ]
+        }
+      ],
+      "note": "CRC/tamaño señala candidatos; SHA256 se calcula solo en archivos descargados."
+    },
+    "biological_identity_keys_found": [],
+    "next_gates": [
+      "Completar descarga, MD5 y auditoria de todas las imagenes.",
+      "Documentar decision de m4 y referencias repetidas sin relabeling arbitrario.",
+      "Revisar anotaciones visualmente y definir grupos de captura/unidad.",
+      "Congelar train/val/test por grupo antes de recortar o aumentar."
+    ]
+  },
+  "sample_files": [
+    {
+      "path": "CocoaMoniliaDataSet/COCO_annotations/instances_h0.json",
+      "size": 9333146,
+      "sha256": "1853432ddb679d7abb64f1fb88c4de7f8bd16bc7ab9e85eebb056b460e676f78"
+    },
+    {
+      "path": "CocoaMoniliaDataSet/COCO_annotations/instances_m1.json",
+      "size": 1636610,
+      "sha256": "74b610b8c15a59179c78f8eb82be63adb0b1f23f770e33d7f0b4519894f4afee"
+    },
+    {
+      "path": "CocoaMoniliaDataSet/COCO_annotations/instances_m2.json",
+      "size": 1805944,
+      "sha256": "313fb1aea1ada3b68b41d8b1d6aeab9e9d3a6fb28b07d6b7e802af0c1adc85a4"
+    },
+    {
+      "path": "CocoaMoniliaDataSet/COCO_annotations/instances_m3.json",
+      "size": 2065288,
+      "sha256": "cd55e08b3c40a92ca2ea34887acd5f44a62eabe3b0b43853d4b22fe753466273"
+    },
+    {
+      "path": "CocoaMoniliaDataSet/cocoapods_images/h0/1728667861304.jpg",
+      "size": 3098688,
+      "sha256": "90c6e2040b844ed4655a41892c4edbb54c8720eaecea93fc7a4162bd954a19fa"
+    },
+    {
+      "path": "CocoaMoniliaDataSet/cocoapods_images/m1/1728667861354.jpg",
+      "size": 3500249,
+      "sha256": "78c30ab7ad37df4bc696e95acaec36461fbfcbd26094cdfc54cd9e3a47afc97f"
+    },
+    {
+      "path": "CocoaMoniliaDataSet/cocoapods_images/m2/20241011_110458.jpg",
+      "size": 1469656,
+      "sha256": "354068c73b7148ba6d58b83aaeff43bbee670fd46219373e4b7619666e50463b"
+    },
+    {
+      "path": "CocoaMoniliaDataSet/cocoapods_images/m3/IMG_20240226_143016382_HDR.jpg",
+      "size": 2483582,
+      "sha256": "720990903aaa3f83415e04cb1d7cab7ef056936922e5e595bedcdafd8af8f287"
+    },
+    {
+      "path": "CocoaMoniliaDataSet/cocoapods_images/m1/IMG_20241010_102719070.jpg",
+      "size": 2568537,
+      "sha256": "2303c1c4b59ba4aaa782298e1dd1787b311642bbdec983fd676f0f35b39448fa"
+    },
+    {
+      "path": "CocoaMoniliaDataSet/cocoapods_images/m2/IMG_20241010_102719070.jpg",
+      "size": 2568537,
+      "sha256": "2303c1c4b59ba4aaa782298e1dd1787b311642bbdec983fd676f0f35b39448fa"
+    }
+  ],
+  "environment": {
+    "checked_at": "2026-11-03T02:28:28.988117+00:00",
+    "python": "3.13.1",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "torch": "2.15.0+cpu",
+    "torchvision": "0.29.2+cpu",
+    "device": "cpu",
+    "threads": 4,
+    "input": "Imagen RGB sintetica gris. No son fotografias de cacao.",
+    "pretrained": true,
+    "agricultural_model_trained": false,
+    "agricultural_metrics": null,
+    "models": [
+      {
+        "name": "efficientnet_b0",
+        "base_weights": "EfficientNet_B0_Weights.IMAGENET1K_V1",
+        "head": "4 salidas inicializadas al azar; clases futuras h0/m1/m2/m3",
+        "preprocessing": "ImageClassification(\n    crop_size=[224]\n    resize_size=[256]\n    mean=[0.485, 0.456, 0.406]\n    std=[0.229, 0.224, 0.225]\n    interpolation=InterpolationMode.BICUBIC\n)",
+        "input_shape": [
+          1,
+          3,
+          224,
+          224
+        ],
+        "output_shape": [
+          1,
+          4
+        ],
+        "parameters": 4012672,
+        "synthetic_inference_median_ms": 35.44,
+        "synthetic_optimizer_step": "passed_not_agricultural_training"
+      },
+      {
+        "name": "mobilenet_v3_small",
+        "base_weights": "MobileNet_V3_Small_Weights.IMAGENET1K_V1",
+        "head": "4 salidas inicializadas al azar; clases futuras h0/m1/m2/m3",
+        "preprocessing": "ImageClassification(\n    crop_size=[224]\n    resize_size=[256]\n    mean=[0.485, 0.456, 0.406]\n    std=[0.229, 0.224, 0.225]\n    interpolation=InterpolationMode.BILINEAR\n)",
+        "input_shape": [
+          1,
+          3,
+          224,
+          224
+        ],
+        "output_shape": [
+          1,
+          4
+        ],
+        "parameters": 1521956,
+        "synthetic_inference_median_ms": 16.59,
+        "synthetic_optimizer_step": "passed_not_agricultural_training"
+      }
+    ]
+  },
+  "imagenet_weight_files": [
+    {
+      "file": "efficientnet_b0_rwightman-7f5810bc.pth",
+      "size": 21444401,
+      "sha256": "7f5810bc96def8f7552d5b7e68d53c4786f81167d28291b21c0d90e1fca14934"
+    },
+    {
+      "file": "mobilenet_v3_small-047dcff4.pth",
+      "size": 10306551,
+      "sha256": "047dcff4addef86ea5bc2eff13c9614dc11f47ab1160d0a71a25e7db994f4e1f"
+    }
+  ],
+  "application_model_state": "pendiente_modelo"
+}

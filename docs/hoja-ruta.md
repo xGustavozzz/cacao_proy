@@ -31,6 +31,11 @@ Se considera terminada cuando se pueda demostrar que cada usuario solo consulta 
 
 ## Etapa B — Modelo visual evaluado
 
+Avance de preparación, 2 de noviembre de 2026, en `codex/preparacion-clasificador`:
+[anotaciones/muestra auditadas, fuga entre particiones confirmada y entorno CPU
+verificado](preparacion-clasificador.md). La descarga total, curación, entrenamiento
+e integración siguen pendientes; esta etapa continúa abierta.
+
 Puede avanzar en paralelo con la definición de gestión; su integración depende del contrato acordado con backend y frontend.
 
 1. Auditar procedencia, licencia, anotaciones y duplicados de CocoaMoniliaDataSet y registrar un manifiesto de datos.
