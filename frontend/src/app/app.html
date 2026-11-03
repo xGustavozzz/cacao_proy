@@ -1,9 +1,14 @@
-<a class="skip-link" href="#contenido">Saltar al contenido</a>
+<a class="skip-link" [routerLink]="[]" fragment="contenido">Saltar al contenido</a>
 
-<div class="page">
+<div class="page" [class.landing]="isLanding()">
   <header class="barra">
     <a class="brand" routerLink="/" aria-label="Cacao Observa, volver al inicio">
-      <span class="brand-mark" aria-hidden="true">C</span>
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 42" fill="none">
+          <path d="M16 6C1 11 1 31 16 38 31 31 31 11 16 6Z" />
+          <path d="M16 6v32M16 6c-9 10-9 22 0 32M16 6c9 10 9 22 0 32M16 6c0-3 2-4 5-4" />
+        </svg>
+      </span>
       <span>Cacao <strong>Observa</strong></span>
     </a>
 
@@ -28,5 +33,8 @@
     <router-outlet />
   </main>
 
-  <footer>Programación Móvil · Primer parcial</footer>
+  <footer>
+    <span>Cacao Observa</span><span>Un registro de hoy. Una historia para mañana.</span
+    ><small>Proyecto académico · UTMACH</small>
+  </footer>
 </div>

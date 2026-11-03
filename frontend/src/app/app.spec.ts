@@ -37,7 +37,7 @@ describe('App', () => {
     const enlace: HTMLAnchorElement = fixture.nativeElement.querySelector('.skip-link');
     const main: HTMLElement = fixture.nativeElement.querySelector('main');
 
-    expect(enlace.getAttribute('href')).toBe('#contenido');
+    expect(enlace.getAttribute('href')).toBe('/#contenido');
     expect(main.id).toBe('contenido');
     expect(main.getAttribute('tabindex')).toBe('-1');
   });
@@ -50,5 +50,13 @@ describe('App', () => {
       '.navegacion a[aria-current="page"]',
     );
     expect(activo.textContent?.trim()).toBe('Historial');
+  });
+
+  it('mantiene el salto de contenido dentro de la ruta actual', async () => {
+    await TestBed.inject(Router).navigateByUrl('/observaciones');
+    fixture.detectChanges();
+    const enlace: HTMLAnchorElement = fixture.nativeElement.querySelector('.skip-link');
+    expect(enlace.getAttribute('href')).toBe('/observaciones#contenido');
+    expect(fixture.nativeElement.querySelector('.page.landing')).toBeNull();
   });
 });

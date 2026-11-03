@@ -24,7 +24,9 @@ describe('Inicio', () => {
   });
 
   function estado(): string {
-    return (fixture.nativeElement.querySelector('[role="status"]') as HTMLElement).textContent ?? '';
+    return (
+      (fixture.nativeElement.querySelector('[role="status"]') as HTMLElement).textContent ?? ''
+    );
   }
 
   it('muestra la conexión disponible cuando responde la API', async () => {
