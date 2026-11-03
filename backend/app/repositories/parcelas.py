@@ -15,6 +15,7 @@ def listar_parcelas(db: Database, filtro=None) -> list[dict[str, Any]]:
                 "id": str(doc["_id"]),
                 "codigo": doc["codigo"],
                 "nombre": doc["nombre"],
+                "descripcion": doc.get("descripcion", ""),
                 "ubicacion": doc.get("ubicacion", "Escenario simulado"),
                 "simulada": doc.get("simulada", True),
                 "finca_id": str(doc["finca_id"]) if doc.get("finca_id") else None,

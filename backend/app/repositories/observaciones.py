@@ -75,6 +75,12 @@ def obtener_observacion_por_id(
     if not doc:
         return None
 
+    case_id = doc.get("caso_id")
+    if not case_id:
+        initial_case = db.casos.find_one({"observacion_inicial_id": doc["_id"]}, {"_id": 1})
+        if isinstance(initial_case, dict):
+            case_id = initial_case["_id"]
+
     parcela = db.parcelas.find_one({"_id": doc["parcela_id"]})
     parcela_resumen = {
         "id": str(doc["parcela_id"]),
@@ -90,6 +96,7 @@ def obtener_observacion_por_id(
         "imagen_url": doc["imagen_url"],
         "imagen": doc["imagen"],
         "resultado": doc["resultado"],
+        "caso_id": str(case_id) if case_id else None,
         "autor": doc.get("autor"),
         "fecha_captura": doc.get("fecha_captura"),
     }
