@@ -12,6 +12,7 @@ Los tres primeros documentos se actualizan al 31 de octubre de 2026. Sus propues
 ## Guías del funcionamiento actual
 
 - [Plataforma web](plataforma-web.md): ramas dependientes, primer administrador, pantallas por rol y límites actuales.
+- [Continuidad visual](continuidad-visual.md): identidad compartida de las páginas, acceso y correcciones de navegación y tablas en móvil.
 - [Acceso y gestión](acceso-y-gestion.md): sesiones, roles, fincas, parcelas, compatibilidad y auditoría en la rama de acceso.
 - [Seguimiento web](seguimiento-web.md): casos, revisión humana y dashboard en la rama dependiente.
 - [README del proyecto](../README.md): instalación y ejecución.
@@ -21,7 +22,7 @@ Los tres primeros documentos se actualizan al 31 de octubre de 2026. Sus propues
 - [Preparación de imágenes](vision-avance-inicial.md): validación y contrato `pendiente_modelo`.
 - [Revisión del modelo y dataset](revision-modelo-dataset.md): candidatos, fuentes y trabajo de validación pendiente; contiene una actualización fechada sobre la recomendación inicial.
 
-La landing cinematográfica está propuesta en el [PR #9](https://github.com/xGustavozzz/cacao_proy/pull/9), separado de esta documentación. Sus recursos y notas pertenecen a esa entrega; verificar su integración antes de presentarla como parte de `main`.
+Actualización del 3 de noviembre de 2026: la landing del [PR #9](https://github.com/xGustavozzz/cacao_proy/pull/9) y la plataforma de los PR [#11](https://github.com/xGustavozzz/cacao_proy/pull/11), [#13](https://github.com/xGustavozzz/cacao_proy/pull/13) y [#15](https://github.com/xGustavozzz/cacao_proy/pull/15) están integradas en `main`. Las guías conservan la explicación de sus ramas y dependencias para documentar cómo se entregaron.
 
 ## Historial que se conserva
 

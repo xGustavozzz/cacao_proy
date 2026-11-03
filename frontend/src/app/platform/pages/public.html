@@ -1,103 +1,187 @@
-<article class="workspace editorial">
-  <p class="eyebrow">Cacao Observa · del registro al seguimiento</p>
-  @switch (section) {
-    @case ('acerca') {
-      <h1>Una historia por cada observación.</h1>
-      <p class="lead">
-        Cacao Observa reúne evidencia de campo, contexto y revisión humana para dar continuidad al
-        monitoreo de posibles síntomas de moniliasis.
+<article class="public-story">
+  <app-public-hero [section]="section" />
+  <div id="recorrido" class="story-body" appEditorialMotion="content">
+    @switch (section) {
+      @case ('acerca') {
+        <section class="editorial-row">
+          <p class="overline" data-enter>Lo que nos mueve</p>
+          <div data-enter>
+            <h2>Más que guardar fotos.<br /><em>Conectar lo observado.</em></h2>
+            <p>
+              Cacao Observa reúne evidencia de campo para dar continuidad al monitoreo de posibles
+              síntomas de moniliasis. La parcela aporta el lugar; la planta y la mazorca
+              identificadas permiten volver a la misma unidad.
+            </p>
+            <p>
+              La fotografía, su fecha, las notas y la revisión técnica construyen un historial que
+              se puede consultar y continuar.
+            </p>
+          </div>
+        </section>
+        <figure class="field-window" data-enter="image">
+          <img
+            src="/images/cacao-hero.webp"
+            alt="Mazorcas de cacao entre el follaje"
+            width="1536"
+            height="1024"
+            loading="lazy"
+            data-drift
+          />
+          <figcaption>
+            El contexto también se cultiva.<small>Del campo al registro / Cacao Observa</small>
+          </figcaption>
+        </figure>
+        <section class="people-section">
+          <div class="section-heading" data-enter>
+            <p class="overline" data-enter>La persona, al centro</p>
+            <h2>Tres miradas.<br />Un mismo campo.</h2>
+          </div>
+          <div class="roles">
+            <article data-enter>
+              <span>01 / Productor</span>
+              <h3>Observa y registra.</h3>
+              <p>
+                Aporta fotografías y contexto de sus parcelas. Vuelve al seguimiento para conservar
+                nueva evidencia.
+              </p>
+            </article>
+            <article data-enter>
+              <span>02 / Técnico</span>
+              <h3>Revisa y acompaña.</h3>
+              <p>
+                Valora la evidencia, documenta su criterio y programa la siguiente revisión cuando
+                es necesaria.
+              </p>
+            </article>
+            <article data-enter>
+              <span>03 / Administrador</span>
+              <h3>Organiza y conecta.</h3>
+              <p>
+                Gestiona cuentas, fincas y asignaciones para que cada persona acceda al trabajo que
+                le corresponde.
+              </p>
+            </article>
+          </div>
+        </section>
+        <section class="editorial-row team-row">
+          <p class="overline" data-enter>Detrás del proyecto</p>
+          <div data-enter>
+            <h2>Un equipo.<br /><em>Un recorrido compartido.</em></h2>
+            <p>
+              Gustavo · visión por computadora.<br />Vladimir · backend y datos.<br />José ·
+              experiencia web.
+            </p>
+            <p>
+              Primero completamos la experiencia web. La aplicación móvil con Ionic y Capacitor será
+              la siguiente etapa.
+            </p>
+            <a class="text-link" routerLink="/guia"
+              >Así se usa Cacao Observa <span aria-hidden="true">↗</span></a
+            >
+          </div>
+        </section>
+      }
+      @case ('guia') {
+        <div class="guide-layout">
+          <aside class="guide-note">
+            <p class="overline" data-enter>Antes de comenzar</p>
+            <h2>La misma mazorca.<br /><em>Visita tras visita.</em></h2>
+            <p>
+              Necesitas una cuenta y una parcela asignada. Acuerda códigos físicos de planta y
+              mazorca: la parcela por sí sola no identifica un fruto.
+            </p>
+            <figure class="guide-visual" data-enter="image">
+              <img
+                src="/images/cacao-hero.webp"
+                alt="Mazorcas de cacao entre hojas"
+                width="1536"
+                height="1024"
+                loading="lazy"
+              />
+              <img
+                src="/images/cacao-detail.webp"
+                alt=""
+                width="1024"
+                height="1536"
+                loading="lazy"
+              />
+              <img src="/images/cacao-hero.webp" alt="" width="1536" height="1024" loading="lazy" />
+              <img
+                src="/images/cacao-detail.webp"
+                alt=""
+                width="1024"
+                height="1536"
+                loading="lazy"
+              />
+              <figcaption>Observar / Identificar / Revisar / Continuar</figcaption>
+            </figure>
+            <a class="solid-link" routerLink="/panel"
+              >Ir a mi espacio <span aria-hidden="true">↗</span></a
+            >
+          </aside>
+          <div class="steps" data-guide-track>
+            @for (step of steps; track step.title; let i = $index) {
+              <section class="step" data-enter>
+                <span class="step-number">0{{ i + 1 }}</span>
+                <div>
+                  <h2>{{ step.title }}</h2>
+                  <p>{{ step.text }}</p>
+                </div>
+              </section>
+            }
+          </div>
+        </div>
+      }
+      @case ('contacto') {
+        <section class="editorial-row">
+          <p class="overline" data-enter>Hablemos del proyecto</p>
+          <div data-enter>
+            <h2>Una conversación<br /><em>que deja huella.</em></h2>
+            <p>
+              Concentramos las consultas en el repositorio del equipo para conservar el contexto y
+              poder dar seguimiento a cada propuesta.
+            </p>
+          </div>
+        </section>
+        <div class="contact-options">
+          <section class="contact-primary" data-enter>
+            <span class="overline">01 / Consultas y propuestas</span>
+            <h2>Cuéntanos qué<br />podemos mejorar.</h2>
+            <p>
+              Describe qué intentabas hacer, qué ocurrió y qué esperabas. Si añades una captura,
+              evita incluir contraseñas o datos privados.
+            </p>
+            <a
+              class="solid-link light-link"
+              href="https://github.com/xGustavozzz/cacao_proy/issues"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Abrir el canal en GitHub <span aria-hidden="true">↗</span></a
+            ><small>Se abre en otra pestaña. GitHub requiere una cuenta para publicar.</small>
+          </section>
+          <section class="contact-access" data-enter>
+            <span class="overline">02 / Acceso al campo</span>
+            <h2>Tu cuenta,<br />tu espacio.</h2>
+            <p>
+              El administrador del proyecto crea las cuentas y asigna sus fincas. Comunícate con él
+              para solicitar acceso; el canal de consultas no registra usuarios automáticamente.
+            </p>
+            <a class="text-link" routerLink="/acceso"
+              >Ya tengo una cuenta <span aria-hidden="true">↗</span></a
+            ><a class="text-link" routerLink="/guia"
+              >Consultar la guía de uso <span aria-hidden="true">↗</span></a
+            >
+          </section>
+        </div>
+      }
+    }
+    <aside class="scope-note" data-enter>
+      <span aria-hidden="true">✳</span>
+      <p>
+        La revisión humana guía el seguimiento. La clasificación visual está en preparación:
+        actualmente las imágenes se validan, sin emitir diagnósticos automáticos. Una foto no
+        confirma ni descarta una infección interna o latente.
       </p>
-      <section>
-        <h2>Más que una fotografía</h2>
-        <p>
-          Una parcela indica dónde se observó algo. La identificación de la planta y de la mazorca
-          permite volver a la misma unidad. Cada foto conserva su fecha, notas y autor para que el
-          técnico pueda revisar su evolución.
-        </p>
-      </section>
-      <section>
-        <h2>La persona, al centro</h2>
-        <p>
-          El productor registra, el técnico revisa y el administrador organiza los accesos. Una
-          valoración humana se conserva separada del análisis automático.
-        </p>
-        <p>
-          La clasificación visual continúa en preparación: actualmente las imágenes se validan, sin
-          emitir diagnósticos automáticos.
-        </p>
-      </section>
-      <section>
-        <h2>El equipo</h2>
-        <p>Gustavo · visión por computadora. Vladimir · backend y datos. José · experiencia web.</p>
-        <p>
-          Primero completamos la experiencia web. La aplicación móvil conectada con Ionic y
-          Capacitor será la etapa siguiente.
-        </p>
-      </section>
-    }
-    @case ('guia') {
-      <h1>Del campo a la próxima revisión.</h1>
-      <p class="lead">Un recorrido sencillo para conservar la evidencia y saber qué sigue.</p>
-      <section>
-        <h2>01 · Ubica y registra</h2>
-        <p>
-          Ingresa con tu cuenta, elige una parcela asignada y fotografía una mazorca bien enfocada.
-          Añade notas sobre lo que observas. El sistema registra cuándo se guardó la evidencia.
-        </p>
-      </section>
-      <section>
-        <h2>02 · Identifica la unidad</h2>
-        <p>
-          Desde el detalle de una observación abre un caso con los códigos físicos de planta y
-          mazorca. Usa siempre los mismos códigos para esa unidad; elegir la misma parcela no
-          demuestra que sea el mismo fruto.
-        </p>
-      </section>
-      <section>
-        <h2>03 · Revisa con un técnico</h2>
-        <p>
-          El técnico registra su valoración, notas y siguiente paso. Si se necesita seguimiento,
-          programa una fecha futura. La fotografía y un eventual modelo orientan la revisión; no
-          confirman una infección interna o latente.
-        </p>
-      </section>
-      <section>
-        <h2>04 · Conserva la continuidad</h2>
-        <p>
-          Aporta nuevas fotos desde el caso y consulta las revisiones anteriores. El cierre requiere
-          motivo documentado y no equivale a que una mazorca se haya curado.
-        </p>
-      </section>
-      <a class="button" routerLink="/panel">Ir a mi espacio</a>
-    }
-    @case ('contacto') {
-      <h1>Conversemos sobre el campo.</h1>
-      <p class="lead">
-        Consultas, propuestas y problemas de funcionamiento tienen un lugar en el repositorio del
-        equipo.
-      </p>
-      <section>
-        <h2>Canal del proyecto</h2>
-        <p>
-          Abre una consulta describiendo qué intentabas hacer y qué ocurrió. El equipo podrá dar
-          seguimiento a la conversación.
-        </p>
-        <a
-          class="button"
-          href="https://github.com/xGustavozzz/cacao_proy/issues"
-          target="_blank"
-          rel="noopener noreferrer"
-          >Consultar en GitHub ↗</a
-        >
-      </section>
-      <section>
-        <h2>Acceso a una finca</h2>
-        <p>
-          Las cuentas y asignaciones las gestiona el administrador del proyecto. El canal de
-          contacto no crea una cuenta automáticamente.
-        </p>
-      </section>
-      <a routerLink="/guia">Consultar la guía de uso →</a>
-    }
-  }
+    </aside>
+  </div>
 </article>

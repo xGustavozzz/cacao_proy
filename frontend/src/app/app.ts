@@ -39,4 +39,9 @@ export class App implements OnInit {
     { initialValue: this.router.url },
   );
   protected readonly isLanding = computed(() => this.currentUrl().split(/[?#]/)[0] === '/');
+  protected readonly isPublic = computed(() =>
+    ['/', '/acerca-de', '/guia', '/contacto', '/acceso'].includes(
+      this.currentUrl().split(/[?#]/)[0],
+    ),
+  );
 }
