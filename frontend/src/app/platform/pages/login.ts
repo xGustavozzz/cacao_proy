@@ -9,6 +9,7 @@ import { mensajeDeError } from '../../utils/errores-api';
   selector: 'app-login',
   imports: [FormsModule, RouterLink],
   templateUrl: './login.html',
+  styleUrl: './login.css',
 })
 export class LoginPage {
   private readonly session = inject(SessionService);
@@ -18,6 +19,7 @@ export class LoginPage {
   password = '';
   readonly busy = signal(false);
   readonly error = signal('');
+  readonly passwordVisible = signal(false);
   async submit(): Promise<void> {
     if (this.busy()) return;
     this.busy.set(true);

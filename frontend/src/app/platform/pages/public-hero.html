@@ -1,0 +1,60 @@
+<header class="story-hero">
+  <div class="hero-copy">
+    <p class="overline">
+      Cacao Observa /
+      {{
+        section() === 'acerca'
+          ? 'Nuestra mirada'
+          : section() === 'guia'
+            ? 'Guía de campo'
+            : 'Contacto'
+      }}
+    </p>
+    @switch (section()) {
+      @case ('acerca') {
+        <h1>Cada fruto,<br />una <em>historia.</em></h1>
+        <p class="intro">
+          Observar es el comienzo. Conservar lo que vemos nos permite volver, revisar y cuidar con
+          más contexto.
+        </p>
+      }
+      @case ('guia') {
+        <h1>Del campo<br />al <em>seguimiento.</em></h1>
+        <p class="intro">
+          Una fotografía abre el recorrido. La ubicación, la revisión humana y la próxima visita le
+          dan continuidad.
+        </p>
+      }
+      @case ('contacto') {
+        <h1>Las buenas ideas<br /><em>se cultivan.</em></h1>
+        <p class="intro">
+          Una duda, una propuesta o algo que podemos mejorar. Abramos una conversación y sigamos
+          construyendo.
+        </p>
+      }
+    }
+    <a class="text-link" [routerLink]="[]" fragment="recorrido"
+      >{{
+        section() === 'acerca'
+          ? 'Conoce el proyecto'
+          : section() === 'guia'
+            ? 'Explora los cuatro pasos'
+            : 'Encuentra tu canal'
+      }}
+      <span aria-hidden="true">↓</span></a
+    >
+  </div>
+  <figure class="hero-photo">
+    <img
+      [src]="section() === 'contacto' ? '/images/cacao-hero.webp' : '/images/cacao-detail.webp'"
+      alt="Detalle ilustrativo de mazorcas de cacao en el árbol"
+      width="1536"
+      height="1024"
+      fetchpriority="high"
+    />
+    <figcaption>Theobroma cacao <span>/ Imagen ilustrativa generada con IA</span></figcaption>
+  </figure>
+  <span class="hero-index" aria-hidden="true">{{
+    section() === 'acerca' ? '01' : section() === 'guia' ? '02' : '03'
+  }}</span>
+</header>

@@ -1,6 +1,6 @@
 <a class="skip-link" [routerLink]="[]" fragment="contenido">Saltar al contenido</a>
 
-<div class="page" [class.landing]="isLanding()">
+<div class="page" [class.landing]="isLanding()" [class.public-page]="isPublic()">
   <header class="barra">
     <a class="brand" routerLink="/" aria-label="Cacao Observa, volver al inicio">
       <span class="brand-mark" aria-hidden="true">

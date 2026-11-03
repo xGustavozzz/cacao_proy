@@ -1,35 +1,67 @@
-<section class="workspace">
-  <div class="narrow">
-    <p class="eyebrow">Tu espacio de campo</p>
-    <h1>Volvamos al cacao.</h1>
-    <p class="lead">Ingresa para consultar tus parcelas y continuar cada seguimiento.</p>
-    <form class="surface" #form="ngForm" (ngSubmit)="submit()">
-      <label
-        >Correo electrónico<input
-          type="email"
-          name="email"
-          [(ngModel)]="email"
-          required
-          maxlength="254"
-          autocomplete="username"
-      /></label>
-      <label
-        >Contraseña<input
-          type="password"
-          name="password"
-          [(ngModel)]="password"
-          required
-          maxlength="128"
-          autocomplete="current-password"
-      /></label>
-      @if (error()) {
-        <p class="error" role="alert">{{ error() }}</p>
-      }
-      <button [disabled]="form.invalid || busy()">{{ busy() ? 'Ingresando…' : 'Ingresar' }}</button>
-    </form>
-    <p class="muted">
-      Tu administrador crea la cuenta y asigna las fincas a las que puedes acceder.
-    </p>
-    <a routerLink="/contacto">Consultar al equipo</a>
+<section class="access-layout">
+  <aside class="access-image">
+    <img
+      src="/images/cacao-hero.webp"
+      alt="Mazorcas de cacao en el árbol, imagen ilustrativa generada con IA"
+      width="1536"
+      height="1024"
+    />
+    <div class="image-copy">
+      <p class="access-kicker">Del campo al registro</p>
+      <h2>Cuidar empieza<br />por <em>observar.</em></h2>
+      <p>Una fotografía de hoy.<br />El contexto de la próxima visita.</p>
+    </div>
+    <small>Theobroma cacao / Imagen ilustrativa generada con IA</small>
+  </aside>
+  <div class="access-content workspace">
+    <div class="access-form">
+      <p class="eyebrow">Tu espacio de campo / Acceso</p>
+      <h1>Volvamos<br /><em>al cacao.</em></h1>
+      <p class="lead">Tus parcelas, tus registros y la próxima revisión. Todo en un mismo lugar.</p>
+      <form #form="ngForm" (ngSubmit)="submit()">
+        <label
+          >Correo electrónico<input
+            type="email"
+            name="email"
+            [(ngModel)]="email"
+            required
+            maxlength="254"
+            autocomplete="username"
+            placeholder="tu@correo.com"
+        /></label>
+        <label for="access-password">Contraseña</label>
+        <div class="password-field">
+          <input
+            id="access-password"
+            [type]="passwordVisible() ? 'text' : 'password'"
+            name="password"
+            [(ngModel)]="password"
+            required
+            maxlength="128"
+            autocomplete="current-password"
+            placeholder="Tu contraseña"
+          /><button
+            type="button"
+            class="reveal-password"
+            [attr.aria-label]="passwordVisible() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+            [attr.aria-pressed]="passwordVisible()"
+            (click)="passwordVisible.set(!passwordVisible())"
+          >
+            {{ passwordVisible() ? 'Ocultar' : 'Ver' }}
+          </button>
+        </div>
+        @if (error()) {
+          <p class="error" role="alert">{{ error() }}</p>
+        }
+        <button class="submit-access" [disabled]="form.invalid || busy()">
+          {{ busy() ? 'Ingresando…' : 'Ingresar' }} <span aria-hidden="true">↗</span>
+        </button>
+      </form>
+      <div class="access-help">
+        <span>¿Aún no tienes acceso?</span>
+        <p>El administrador crea tu cuenta y asigna las fincas que puedes consultar.</p>
+        <a routerLink="/contacto">Consultar al equipo <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
   </div>
 </section>

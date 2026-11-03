@@ -82,6 +82,9 @@
   gap: 36px;
   align-items: start;
 }
+.workspace .split > * {
+  min-width: 0;
+}
 .workspace .surface {
   padding: 28px;
   background: var(--paper);
@@ -255,11 +258,11 @@
   max-width: 480px;
   margin: 0 auto;
 }
-.workspace .editorial {
+.workspace.editorial {
   max-width: 760px;
   line-height: 1.85;
 }
-.workspace .editorial section {
+.workspace.editorial section {
   padding: 28px 0;
   border-top: 1px solid var(--line);
 }
@@ -276,7 +279,7 @@
     padding-top: 30px;
   }
   .workspace .split {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .workspace .surface {
     padding: 20px;
@@ -298,5 +301,135 @@
   }
   .workspace .toolbar label {
     width: 100%;
+  }
+}
+
+/* Continuidad con la portada: superficies editoriales, ritmo y controles claros. */
+.workspace {
+  padding-top: 56px;
+  --line: #d3d8c9;
+  --paper: #fffcf5;
+}
+.workspace > h1 {
+  font-size: clamp(2.5rem, 5vw, 4.5rem);
+  margin-top: 18px;
+}
+.workspace > .lead {
+  margin-bottom: 34px;
+  max-width: 680px;
+}
+.workspace .surface {
+  border-radius: 2px;
+  padding: 32px;
+  box-shadow: 0 8px 30px #173e3005;
+}
+.workspace button,
+.workspace .button {
+  border-radius: 1px;
+  background: #173e30;
+  font-size: 13px;
+  padding: 13px 20px;
+}
+.workspace button:not(:disabled):hover,
+.workspace .button:hover {
+  filter: brightness(1.12);
+}
+.workspace input,
+.workspace select,
+.workspace textarea {
+  border-radius: 1px;
+  background: #fffdf8;
+  padding: 13px;
+}
+.workspace .toolbar {
+  padding: 20px 24px;
+  background: #eaeadd;
+  border: 1px solid #d3d8c9;
+  align-items: end;
+  gap: 16px;
+}
+.workspace .toolbar label {
+  margin: 0;
+  flex: 1;
+  min-width: 150px;
+}
+.workspace .metrics {
+  border-block: 1px solid var(--line);
+  padding: 28px 0;
+  margin: 34px 0;
+}
+.workspace .metrics article:last-child {
+  border-right: 0;
+}
+.workspace .metrics .metric {
+  font-weight: 400;
+  font-size: clamp(2.8rem, 5vw, 4.5rem);
+  color: #173e30;
+}
+.workspace .metrics small {
+  font-size: 11px;
+  letter-spacing: 0.025em;
+}
+.workspace .table-wrap {
+  margin-top: 20px;
+}
+.workspace th {
+  background: #eeeee2;
+  padding-block: 14px;
+}
+.workspace td {
+  line-height: 1.65;
+}
+.workspace tbody tr:hover {
+  background: #f0f1e7;
+}
+.workspace .dark {
+  background: linear-gradient(145deg, #112e24, #224b37);
+  padding: 34px;
+}
+.workspace .dark h2 {
+  font-size: 2rem;
+}
+.workspace .dark .metric {
+  color: #d2af82;
+  font-weight: 400;
+}
+.workspace .dark a {
+  display: inline-block;
+  margin-top: 20px;
+  font-size: 12px;
+}
+.workspace .timeline {
+  border-color: #a67a4d;
+}
+.workspace .timeline blockquote {
+  border-left: 2px solid #a67a4d;
+}
+@media (max-width: 760px) {
+  .workspace {
+    padding-top: 36px;
+  }
+  .workspace .surface {
+    padding: 22px;
+  }
+  .workspace .toolbar {
+    padding: 18px;
+  }
+  .workspace .toolbar label {
+    min-width: 0;
+    flex-basis: 100%;
+  }
+  .workspace .metrics {
+    gap: 12px;
+    padding: 22px 0;
+  }
+  .workspace .metrics .metric {
+    font-size: 2.5rem;
+  }
+  .workspace .metrics small {
+    font-size: 10px;
+  }
+  .workspace .dark {
+    padding: 26px;
   }
 }
