@@ -12,6 +12,7 @@ class ParcelaItem(BaseModel):
     finca_id: str | None = None
     activo: bool = True
     version: int = 1
+    descripcion: str = ""
 
     model_config = ConfigDict(from_attributes=True)
 

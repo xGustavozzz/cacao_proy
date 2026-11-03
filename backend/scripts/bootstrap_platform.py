@@ -11,6 +11,9 @@ from app.platform.store import insert, reconcile
 
 
 def configure(db):
+    from app.platform.followup import configure as configure_followup
+
+    configure_followup(db)
     db.usuarios.create_index("email", unique=True, name="usuarios_email_unico")
     db.fincas.create_index("codigo", unique=True, name="fincas_codigo_unico")
     db.parcelas.create_index("finca_id", name="parcelas_finca")

@@ -11,6 +11,8 @@ Los tres primeros documentos se actualizan al 31 de octubre de 2026. Sus propues
 
 ## Guías del funcionamiento actual
 
+- [Acceso y gestión](acceso-y-gestion.md): sesiones, roles, fincas, parcelas, compatibilidad y auditoría en la rama de acceso.
+- [Seguimiento web](seguimiento-web.md): casos, revisión humana y dashboard en la rama dependiente.
 - [README del proyecto](../README.md): instalación y ejecución.
 - [Arquitectura](arquitectura.md): organización de Angular, API y MongoDB.
 - [API](backend-api-guide.md): rutas, persistencia y contratos implementados.
