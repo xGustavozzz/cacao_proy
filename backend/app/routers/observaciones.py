@@ -44,6 +44,7 @@ async def registrar_observacion(
     settings: Settings = Depends(get_settings),
     user=Depends(current_user),
     fecha_captura: datetime | None = Form(default=None),
+    caso_id: str | None = Form(default=None),
 ) -> ObservacionResponse:
     """Registra una observación con imagen y guarda la fotografía localmente."""
     # 1. Validar el formato del identificador de parcela
@@ -71,6 +72,12 @@ async def registrar_observacion(
         )
 
     parcel(db, parcela_id, user, writing=True)
+    if caso_id:
+        from app.platform.followup import get_case
+
+        case = get_case(db, caso_id, user)
+        if case["parcela_id"] != parcela_oid or case["estado"] == "cerrado":
+            raise HTTPException(409, "La evidencia requiere un caso abierto de la misma parcela.")
     if fecha_captura and (
         fecha_captura.tzinfo is None
         or fecha_captura > datetime.now(timezone.utc) + timedelta(minutes=5)
@@ -116,6 +123,7 @@ async def registrar_observacion(
             resultado_meta=analisis["resultado"],
             autor=user,
             fecha_captura=fecha_captura,
+            caso_id=ObjectId(caso_id) if caso_id else None,
         )
     except PyMongoError:
         eliminar_imagen(ruta_archivo)

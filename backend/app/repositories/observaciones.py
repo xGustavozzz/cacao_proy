@@ -24,6 +24,7 @@ def crear_observacion(
     resultado_meta: dict[str, Any],
     autor: dict | None = None,
     fecha_captura: datetime | None = None,
+    caso_id: ObjectId | None = None,
 ) -> dict[str, Any]:
     """Inserta una nueva observación y retorna la representación pública."""
     nuevo_id = ObjectId()
@@ -40,6 +41,7 @@ def crear_observacion(
         "resultado": resultado_meta,
         "autor": {"id": str(autor["_id"]), "nombre": autor["nombre"]} if autor else None,
         "fecha_captura": fecha_captura,
+        "caso_id": caso_id,
     }
 
     if autor:

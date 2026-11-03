@@ -77,9 +77,13 @@ def publish(db, collection, identifier, events):
 
 
 def reconcile(db, limit=100):
+    from app.platform.followup import project_reviews
+
     for name in COLLECTIONS:
         for document in getattr(db, name).find({"_audit_outbox.0": {"$exists": True}}).limit(limit):
             publish(db, name, document["_id"], document["_audit_outbox"])
+    for document in db.casos.find({"_review_outbox.0": {"$exists": True}}).limit(limit):
+        project_reviews(db, document)
 
 
 def insert(db, collection, document, actor, action):
@@ -93,7 +97,7 @@ def insert(db, collection, document, actor, action):
     return document
 
 
-def update(db, collection, previous, changes, actor, action, version):
+def update(db, collection, previous, changes, actor, action, version, pushes=None):
     if previous.get("version", 1) != version:
         raise HTTPException(409, "El registro cambió. Recarga antes de guardar.")
     if len(previous.get("_audit_outbox", [])) >= 32:
@@ -103,7 +107,7 @@ def update(db, collection, previous, changes, actor, action, version):
     expected = {"_id": previous["_id"]}
     expected["version"] = previous["version"] if "version" in previous else {"$exists": False}
     result = getattr(db, collection).update_one(
-        expected, {"$set": changes, "$push": {"_audit_outbox": item}}
+        expected, {"$set": changes, "$push": {"_audit_outbox": item, **(pushes or {})}}
     )
     if result.matched_count != 1:
         raise HTTPException(409, "Otro usuario modificó el registro. Recarga la página.")
