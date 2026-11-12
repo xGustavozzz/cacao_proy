@@ -21,6 +21,7 @@ Los tres primeros documentos se actualizan al 31 de octubre de 2026. Sus propues
 - [Frontend inicial](frontend-avance-inicial.md): registro, historial, detalle y pruebas.
 - [Preparación de imágenes](vision-avance-inicial.md): validación y contrato `pendiente_modelo`.
 - [Revisión del modelo y dataset](revision-modelo-dataset.md): candidatos, fuentes y trabajo de validación pendiente; contiene una actualización fechada sobre la recomendación inicial.
+- [Preparación del clasificador](preparacion-clasificador.md): auditoría inicial del 2 de noviembre, fuga entre particiones confirmada y entorno CPU. [Comandos reproducibles](../vision/README.md).
 
 Actualización del 3 de noviembre de 2026: la landing del [PR #9](https://github.com/xGustavozzz/cacao_proy/pull/9) y la plataforma de los PR [#11](https://github.com/xGustavozzz/cacao_proy/pull/11), [#13](https://github.com/xGustavozzz/cacao_proy/pull/13) y [#15](https://github.com/xGustavozzz/cacao_proy/pull/15) están integradas en `main`. Las guías conservan la explicación de sus ramas y dependencias para documentar cómo se entregaron.
 

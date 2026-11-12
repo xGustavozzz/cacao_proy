@@ -1,5 +1,16 @@
 # Registro de avances
 
+## 2 de noviembre de 2026 — Preparación del clasificador (Gustavo)
+
+Se preparó un entorno CPU separado, herramientas reproducibles de descarga y
+auditoría, anotaciones COCO y seis fotos reales del dataset. Se confirmó un duplicado
+entre entrenamiento y prueba publicados, 39 objetos `m4` sin significado aprobado
+y fotografías con clases mezcladas. Ver [evidencia y límites](preparacion-clasificador.md).
+Pasaron 11 pruebas de las herramientas, estilo/formato y comprobación de dependencias;
+ambos candidatos ejecutaron una prueba sintética con pesos ImageNet. Se añadió un
+trabajo ligero de CI pendiente de ejecución remota. No se completó la descarga
+del ZIP, entrenó un modelo agrícola, inició servicios ni cambió el contrato de la app.
+
 ## 31 de octubre de 2026 — Contexto compartido del producto
 
 Se documenta, a solicitud de Gustavo, la evolución hacia un sistema de registro, revisión humana y seguimiento de posibles síntomas de moniliasis por parcela y unidad identificada. La [visión y alcance](vision-y-alcance.md), la [hoja de ruta](hoja-ruta.md) y el [modelo de dominio propuesto](modelo-dominio-propuesto.md) separan funciones actuales de la web completa, el primer Android conectado y las ampliaciones posteriores.
