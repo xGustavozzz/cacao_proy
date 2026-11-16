@@ -1,5 +1,19 @@
 # Revisión del modelo y del dataset de visión
 
+## Actualización del 16 de noviembre de 2026
+
+La copia local completa de CocoaMoniliaDataSet v2 ya se descargó, superó la
+verificación de tamaño y MD5 oficial y se extrajo fuera de Git. El inventario
+extraído contiene 1.950 rutas de imágenes y las cuatro anotaciones COCO. Una
+revisión visual preliminar de seis imágenes comprobó que los recuadros y polígonos
+de muestra se alinean al orientar por EXIF antes de trabajar los píxeles.
+
+Esto **no** habilita aún entrenamiento ni evaluación. Falta ejecutar la auditoría
+total, revisar sus duplicados y errores, definir qué hacer con los 39 objetos
+`m4`, formar grupos y congelar splits propios. La fuga exacta entre los listados
+publicados mantiene inválido su uso como test del proyecto. No hay checkpoint,
+métricas agrícolas ni integración de un predictor en FastAPI.
+
 ## Actualización del 2 de noviembre de 2026
 
 La [preparación reproducible](preparacion-clasificador.md) revisó las anotaciones
@@ -7,14 +21,14 @@ y una muestra. Encontró 39 objetos `m4` sin interpretación aprobada, fotos con
 mezcladas y una copia exacta entre train/test de los listados publicados. Debemos
 construir particiones por grupos antes de entrenar. El entorno CPU y los pesos
 ImageNet de EfficientNet-B0/MobileNetV3 Small funcionan; no hay pesos entrenados
-para cacao. El ZIP completo continúa pendiente. Esta evidencia actualiza las
+para cacao. En esa fecha el ZIP completo continuaba pendiente. Esta evidencia actualiza las
 incertidumbres históricas conservadas debajo.
 
 ## Actualización del 31 de octubre de 2026
 
 La dirección vigente propone auditar primero CocoaMoniliaDataSet y comparar **EfficientNet-B0 y MobileNetV3** bajo particiones y evaluación compartidas. La variante de MobileNetV3, el entorno y el modelo definitivo se decidirán con evidencia; la recomendación histórica de MobileNetV3 Small que aparece debajo no es una elección final. DINOv2 queda como experimento adicional sujeto a recursos.
 
-No se han descargado datos ni pesos, entrenado o medido latencias durante esta actualización documental. Mantener la tarea de una mazorca bien encuadrada; verificar anotaciones por objeto, grupos y duplicados antes de crear recortes. “Sin síntomas visibles” no certifica ausencia de infección y “otro daño” no equivale a abstención o resultado inconcluso.
+No se habían descargado datos ni pesos, entrenado o medido latencias durante esa actualización documental. Mantener la tarea de una mazorca bien encuadrada; verificar anotaciones por objeto, grupos y duplicados antes de crear recortes. “Sin síntomas visibles” no certifica ausencia de infección y “otro daño” no equivale a abstención o resultado inconcluso.
 
 La propuesta técnica se integra en un producto con revisión humana y seguimiento, según [visión y alcance](vision-y-alcance.md), [hoja de ruta](hoja-ruta.md) y [modelo de dominio](modelo-dominio-propuesto.md). Los contratos actuales no se modifican por este documento.
 

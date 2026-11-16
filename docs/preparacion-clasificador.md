@@ -1,5 +1,26 @@
 # Preparación de visión: estado comprobado
 
+## Actualización del 16 de noviembre de 2026
+
+Gustavo descargó el archivo oficial completo, que permanece excluido de Git en
+`data/vision/cocoamonilia/source/CocoaMoniliaDataSet.zip`. El comando de
+verificación confirmó **6.187.303.002 bytes** y el MD5 oficial
+`d3531c4a62f3aaff9c146c7a8ae39a6b`. Después se extrajeron las imágenes
+originales y anotaciones COCO: hay **1.950 rutas de fotografías** (`h0`: 646,
+`m1`: 436, `m2`: 401 y `m3`: 467) y cuatro archivos de anotaciones.
+
+Se realizó una comprobación visual preliminar sobre seis imágenes usando los
+recuadros y polígonos COCO. En esa muestra, las coordenadas se alinean al aplicar
+la orientación EXIF antes de dibujar o recortar la imagen. El utilitario
+`vision/scripts/inspect_annotations.py` permite repetir esa revisión; no sustituye
+la auditoría completa ni prueba que todas las anotaciones sean correctas.
+
+**El clasificador sigue sin entrenarse.** La siguiente ejecución técnica es la
+auditoría completa. Antes de crear ejemplos de entrenamiento hay que revisar su
+informe, excluir o aclarar `m4`, congelar grupos/splits propios y confirmar el
+preprocesamiento EXIF a una escala más amplia. Los listados publicados no se usan
+como test independiente por la fuga ya confirmada.
+
 **2 de noviembre de 2026**. Etapa B. Gustavo, con asistencia de Codex.
 Rama `codex/preparacion-clasificador`.
 [Especificación](../specs/007-preparacion-clasificador/spec.md) y
@@ -13,7 +34,8 @@ agrícola ni se activaron predicciones en la aplicación**. FastAPI conserva
 
 La API del [registro oficial](https://zenodo.org/records/17716661) declara CC BY 4.0.
 El ZIP v2 tiene 6.187.303.002 bytes y MD5 `d3531c4a62f3aaff9c146c7a8ae39a6b`.
-La descarga completa se pausó por su lentitud: **su MD5 no está verificado localmente**.
+La actualización del 16 de noviembre registra que se descargó y verificó
+localmente; el texto siguiente conserva el estado inicial de esta preparación.
 
 Se obtuvo el directorio central del ZIP, las cuatro anotaciones COCO, los tres
 listados de partición y seis fotografías originales. La muestra se validó por
@@ -74,8 +96,9 @@ y hashes sin imágenes. Los informes detallados están en `data/vision/`, fuera 
 
 ## Pendientes antes de entrenar
 
-Faltan la descarga completa y todos los píxeles auditados; resolver `m4` y referencias
-repetidas; agrupar copias y capturas; comprobar COCO frente a EXIF; congelar
+Falta auditar todos los píxeles extraídos; resolver `m4` y referencias
+repetidas; agrupar copias y capturas; comprobar COCO frente a EXIF a escala
+completa; congelar
 particiones independientes y generar recortes adecuados. No se hallaron claves
 explícitas de identidad biológica en los registros de imagen COCO examinados.
 

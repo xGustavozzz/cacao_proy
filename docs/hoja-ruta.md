@@ -1,19 +1,22 @@
 # Hoja de ruta compartida
 
-Actualización: **31 de octubre de 2026**. Dirección: [visión y alcance](vision-y-alcance.md). Esta hoja organiza dependencias y entregas; no fija fechas ni declara trabajo terminado sin evidencia. La petición actual autoriza actualizar documentación, no implementar todos los módulos de esta hoja de ruta.
+Actualización de estado: **16 de noviembre de 2026**. Dirección: [visión y alcance](vision-y-alcance.md). Esta hoja organiza dependencias y entregas; no fija fechas ni declara trabajo terminado sin evidencia. La petición actual autoriza actualizar documentación, no implementar todos los módulos de esta hoja de ruta.
 
 ## Estado comprobado al actualizar esta documentación
 
-Base revisada: `main` en `265d288`, después de integrar el PR #8. Se consultaron las rutas, los esquemas, el inicializador y `backend/app/vision/predictor.py`; no se arrancaron servicios ni se repitieron las pruebas funcionales en esta actualización documental.
+Base actual: `main` contiene los PR #8, #9, #11, #13, #15, #17 y #19. Esta
+actualización registra el avance de datos de visión en la rama
+`codex/entrenamiento-moniliasis`; no cambia API, Angular, MongoDB ni afirma que
+un clasificador esté disponible.
 
 - Hay Angular, FastAPI, MongoDB local, CI y preparación real de imágenes JPEG/PNG.
 - Se pueden registrar y consultar observaciones, abrir detalle y recuperar la fotografía. El historial tiene filtros por parcela y fecha y paginación.
 - La base inicial tiene `parcelas` y `observaciones`; la inicialización utiliza tres parcelas demostrativas marcadas como simuladas.
 - La fotografía original se guarda en disco y MongoDB conserva datos y referencias. Git no comparte las fotos ni las bases locales.
 - La visión prepara la imagen y devuelve `pendiente_modelo`, con categoría, puntuación y versión nulas. No existe clasificación agrícola integrada.
-- No están implementados autenticación, roles, gestión de fincas reales, casos, revisiones humanas, dashboard, auditoría ni aplicación móvil.
-- La nueva landing está desarrollada en `81f9ad7` y propuesta en el [PR #9](https://github.com/xGustavozzz/cacao_proy/pull/9). Ese commit no forma parte de la base `main` revisada aquí; consultar el PR para su estado posterior.
-- Se identificó CocoaMoniliaDataSet como candidato; no se descargó ni auditó durante esta actualización, no hay entrenamiento ni métricas del proyecto. Ver [revisión de modelo y datos](revision-modelo-dataset.md).
+- Autenticación, roles, gestión de fincas/parcelas, casos, revisiones humanas, dashboard y auditoría ya tienen una primera implementación web. Siguen pendientes validación con usuarios, endurecimiento para despliegue y el flujo visual real.
+- La landing y las páginas públicas están integradas en `main`, con transiciones adaptadas a móvil.
+- CocoaMoniliaDataSet se descargó y verificó localmente; las imágenes y anotaciones se extrajeron, pero aún falta la auditoría completa. No hay entrenamiento ni métricas del proyecto. Ver [preparación del clasificador](preparacion-clasificador.md).
 
 Los avances fechados describen su propia revisión. Si una función se implementa después, actualizar este estado con el commit o PR y la evidencia correspondiente.
 
@@ -36,10 +39,11 @@ Se considera terminada cuando se pueda demostrar que cada usuario solo consulta 
 
 ## Etapa B — Modelo visual evaluado
 
-Avance de preparación, 2 de noviembre de 2026, en `codex/preparacion-clasificador`:
-[anotaciones/muestra auditadas, fuga entre particiones confirmada y entorno CPU
-verificado](preparacion-clasificador.md). La descarga total, curación, entrenamiento
-e integración siguen pendientes; esta etapa continúa abierta.
+Avance de preparación en `codex/entrenamiento-moniliasis`:
+[ZIP verificado, originales/COCO extraídos, fuga entre particiones confirmada y
+entorno CPU verificado](preparacion-clasificador.md). La auditoría total,
+curación, entrenamiento e integración siguen pendientes; esta etapa continúa
+abierta.
 
 Puede avanzar en paralelo con la definición de gestión; su integración depende del contrato acordado con backend y frontend.
 

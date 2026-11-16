@@ -1,8 +1,9 @@
 # Preparar el clasificador de Cacao Observa
 
-Estado al **2 de noviembre de 2026**: entorno CPU comprobado, anotaciones y seis
-fotografías descargadas. **No hay un modelo entrenado para cacao**. El ZIP completo
-continúa pendiente; la muestra no sirve para medir precisión.
+Estado al **16 de noviembre de 2026**: entorno CPU comprobado, ZIP oficial
+verificado y originales/COCO extraídos localmente. **No hay un modelo entrenado
+para cacao**. La auditoría completa, la curación y las particiones propias siguen
+pendientes; los datos locales no sirven todavía para medir precisión.
 
 Leer los [hallazgos](../docs/preparacion-clasificador.md), la
 [especificación](../specs/007-preparacion-clasificador/spec.md) y el
@@ -17,6 +18,9 @@ Leer los [hallazgos](../docs/preparacion-clasificador.md), la
   entre particiones publicadas. No crea grupos ni particiones automáticamente.
 - `scripts/check_environment.py`: inferencia y retropropagación sintéticas con los
   candidatos; no guarda checkpoints agrícolas.
+- `scripts/inspect_annotations.py`: genera láminas para comparar recuadros y
+  polígonos COCO con píxeles originales y orientados por EXIF. Se usó solo como
+  revisión visual preliminar de seis imágenes.
 - `configs/preparacion.json`: procedencia, etiquetas de origen y candidatos.
 - `reports/preparacion-2026-11-02.json`: evidencia resumida sin fotografías.
 - `tests/`: protecciones de integridad, rutas, etiquetas y límites del informe.
@@ -65,7 +69,36 @@ mapeo aprobado, **1** si no logra terminar y **0** en otro caso. Actualmente det
 39 objetos `m4`. Código 0 no autoriza entrenar: `training_ready` continúa `false`
 hasta documentar curación, grupos, particiones y revisión visual.
 
-## Completar los datos
+## Estado local de los datos y auditoría siguiente
+
+En este equipo se completó y verificó el ZIP v2 mediante:
+
+```powershell
+.\vision\.venv\Scripts\python.exe vision/scripts/dataset.py verify
+.\vision\.venv\Scripts\python.exe vision/scripts/dataset.py extract
+```
+
+La salida verificada conserva el tamaño `6187303002` y MD5
+`d3531c4a62f3aaff9c146c7a8ae39a6b`. No se versionan el ZIP, las fotografías,
+recortes, informes visuales ni pesos. El próximo paso, antes de cualquier
+entrenamiento, es:
+
+```powershell
+.\vision\.venv\Scripts\python.exe vision/scripts/audit_dataset.py --mode full
+```
+
+Para repetir la inspección visual preliminar de las imágenes de muestra:
+
+```powershell
+.\vision\.venv\Scripts\python.exe vision/scripts/inspect_annotations.py
+```
+
+Solo después de revisar el informe completo se podrán definir grupos, excluir o
+aclarar `m4` y generar recortes. No usar los `train.txt`, `val.txt` y `test.txt`
+publicados como evaluación independiente: ya se comprobó una copia exacta entre
+sus rutas de entrenamiento y prueba.
+
+## Descargar o recuperar los datos en otro equipo
 
 ```powershell
 .\vision\.venv\Scripts\python.exe vision/scripts/dataset.py download
@@ -85,7 +118,7 @@ señala pares para revisar; no demuestra identidad de planta o mazorca.
 
 ## Próximo trabajo, en orden
 
-1. Completar descarga, MD5 y auditoría de todos los píxeles, conservando originales.
+1. Ejecutar y revisar la auditoría de todos los píxeles extraídos, conservando originales.
 2. Aclarar `m4` o documentar exclusiones de esos objetos; no inventar su significado.
 3. Resolver referencias repetidas y agrupar copias entre carpetas y capturas similares.
    Buscar IDs de planta, mazorca y sesión; documentar los límites si no existen.

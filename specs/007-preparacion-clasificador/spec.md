@@ -3,6 +3,15 @@
 Fecha: 2 de noviembre de 2026. Responsable: Gustavo, con asistencia de Codex.
 Etapa B de la [hoja de ruta](../../docs/hoja-ruta.md).
 
+## Actualización de ejecución — 16 de noviembre de 2026
+
+El ZIP oficial v2 se descargó, verificó por tamaño y MD5, y se extrajeron
+originales/COCO localmente fuera de Git. Se comprobó visualmente una muestra de
+seis imágenes: sus anotaciones coinciden con los píxeles tras aplicar EXIF. La
+auditoría completa aún no se ha ejecutado; `m4`, los grupos propios, los recortes
+y las particiones permanecen sin resolver. Por ello `training_ready` continúa
+en `false` y no se inició ningún entrenamiento ni cambió el contrato de la app.
+
 ## Objetivo
 
 Preparar los datos y un entorno independiente para comenzar un experimento de
