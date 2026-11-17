@@ -1,5 +1,27 @@
 # Registro de avances
 
+## 16 de noviembre de 2026 — Auditoría completa y manifiesto de splits (Gustavo)
+
+Se completó la descarga del ZIP oficial (verificada: 6.187.303.002 bytes, MD5
+`d3531c4a62f3aaff9c146c7a8ae39a6b`) con `vision/scripts/download_parallel.py`,
+se extrajeron 1.950 fotografías y las cuatro anotaciones COCO, y se ejecutó la
+auditoría completa (`audit_dataset.py --mode full`). Se encontraron 85
+imágenes con dimensión decodificada distinta a la declarada en COCO, 39
+objetos `m4`, 39 grupos de duplicados exactos (36 contradictorios entre
+clases) y 63 pares casi-duplicados por dHash; se confirmaron además 12
+duplicados exactos cruzando los splits publicados.
+
+Por decisión del equipo, se excluyen del baseline los objetos `m4` y las 72
+imágenes de los 36 grupos contradictorios: el archivo es idéntico en ambos
+casos, por lo que no hay forma objetiva de elegir la etiqueta correcta.
+Se agregó `vision/scripts/build_manifest.py`, que aplica esa exclusión, agrupa
+duplicados exactos del mismo rótulo y candidatos casi-duplicados para que
+ningún grupo cruce de partición, y congela un split propio 70/15/15 por grupo.
+Resultado: 2.028 de 2.162 anotaciones quedan utilizables. Ver
+[estado de entrenamiento](entrenamiento-moniliasis.md) y el resumen en
+`vision/reports/manifest-2026-11-16.json`. No se generaron recortes de píxeles
+ni se entrenó ningún modelo.
+
 ## 2 de noviembre de 2026 — Preparación del clasificador (Gustavo)
 
 Se preparó un entorno CPU separado, herramientas reproducibles de descarga y

@@ -1,0 +1,56 @@
+{
+  "mode": "full",
+  "seed": 20261102,
+  "split_ratios": {
+    "train": 0.7,
+    "val": 0.15,
+    "test": 0.15
+  },
+  "annotations_total": 2162,
+  "annotations_kept": 2028,
+  "annotations_excluded": 134,
+  "excluded_by_reason": {
+    "duplicado_contradictorio_entre_clases": 92,
+    "duplicado_exacto_redundante": 3,
+    "m4_sin_mapeo_aprobado": 39
+  },
+  "images_contradictory_excluded": 72,
+  "images_redundant_dropped": 3,
+  "groups_total": 1850,
+  "groups_size_distribution": {
+    "1": 1828,
+    "2": 21,
+    "3": 1
+  },
+  "annotations_per_split_per_class": {
+    "val": {
+      "h0": 105,
+      "m1": 68,
+      "m2": 66,
+      "m3": 65
+    },
+    "train": {
+      "h0": 524,
+      "m1": 289,
+      "m3": 342,
+      "m2": 265
+    },
+    "test": {
+      "h0": 101,
+      "m1": 72,
+      "m2": 57,
+      "m3": 74
+    }
+  },
+  "annotations_per_split_total": {
+    "val": 304,
+    "train": 1420,
+    "test": 304
+  },
+  "limits": [
+    "No garantiza balance exacto de clases entre splits, solo balance global por cantidad.",
+    "Los casi-duplicados agrupados son candidatos por dHash, no identidad demostrada.",
+    "No crea recortes de pixeles; solo asigna grupo y split por anotacion.",
+    "Excluir m4 y duplicados contradictorios no corrige el dataset de origen, solo evita entrenar con ellos."
+  ]
+}

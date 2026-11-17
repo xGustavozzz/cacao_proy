@@ -1,15 +1,15 @@
 # Estado de entrenamiento de moniliasis
 
-Actualizado el **16 de noviembre de 2026**. Responsable: Gustavo (visión y
-datos). Esta guía distingue el trabajo comprobado de lo que todavía no se puede
-presentar como resultado del modelo.
+Actualizado el **16 de noviembre de 2026** (segunda revisión del día).
+Responsable: Gustavo (visión y datos). Esta guía distingue el trabajo
+comprobado de lo que todavía no se puede presentar como resultado del modelo.
 
 ## Hecho y comprobado
 
 - Se eligió como fuente inicial CocoaMoniliaDataSet v2, publicado en
   [Zenodo](https://zenodo.org/records/17716661) bajo licencia CC BY 4.0.
-- El ZIP oficial se descargó localmente, verificó `6187303002` bytes y el MD5
-  `d3531c4a62f3aaff9c146c7a8ae39a6b`.
+- El ZIP oficial se descargó localmente (con `scripts/download_parallel.py`),
+  verificó `6187303002` bytes y el MD5 `d3531c4a62f3aaff9c146c7a8ae39a6b`.
 - Se extrajeron 1.950 rutas de fotografías originales y cuatro anotaciones COCO.
   Los archivos grandes permanecen en `data/vision/`, fuera de Git.
 - El entorno independiente `vision/.venv` ejecuta PyTorch CPU y los candidatos
@@ -19,27 +19,37 @@ presentar como resultado del modelo.
   COCO se alinean tras aplicar la orientación EXIF.
 - Se confirmó una foto idéntica entre los listados públicos de train y test;
   por ello esos listados no serán la evaluación independiente del proyecto.
+- **Auditoría completa ejecutada sobre las 1.950 imágenes**
+  (`audit_dataset.py --mode full`): 85 imágenes con dimensión decodificada
+  distinta a la declarada en COCO, 39 objetos `m4`, 39 grupos de duplicados
+  exactos (36 contradictorios entre clases: mismo archivo con dos etiquetas
+  distintas) y 63 pares casi-duplicados por dHash. Fuga confirmada también en
+  los splits publicados: 12 duplicados exactos cruzando train/val/test.
+- **Decisión de equipo (16 de noviembre):** excluir del baseline los objetos
+  `m4` y las 72 imágenes de los 36 grupos contradictorios, por no existir forma
+  objetiva de elegir cuál etiqueta es correcta cuando el archivo es idéntico.
+- **Manifiesto de grupos y splits generado** (`build_manifest.py`): agrupa
+  duplicados exactos del mismo rótulo y candidatos casi-duplicados para que
+  ningún grupo cruce de partición, y congela un split propio 70/15/15 por
+  grupo. Resultado: 2.028 de 2.162 anotaciones quedan utilizables. Reporte
+  completo en `data/vision/.../reports/full/` (fuera de Git); resumen sin rutas
+  en `vision/reports/manifest-2026-11-16.json`.
 
 ## Pendiente antes de entrenar
 
-1. Ejecutar `audit_dataset.py --mode full` y revisar errores, duplicados,
-   dimensiones y referencias sin archivo.
-2. Mantener los 39 objetos `m4` fuera del baseline hasta conocer su significado
-   o documentar una exclusión técnica.
-3. Revisar más recuadros/polígonos y fijar que el recorte aplique EXIF antes de
-   usar las coordenadas COCO.
-4. Agrupar copias exactas y capturas relacionadas; luego congelar particiones
-   propias de entrenamiento, validación y prueba. Ningún derivado de una foto
-   puede cruzar de grupo.
-5. Generar un manifiesto versionado de recortes con imagen fuente, objeto COCO,
-   etiqueta, grupo, partición y transformación.
-6. Entrenar el primer baseline de cuatro clases (`h0`, `m1`, `m2`, `m3`) con el
+1. Revisar recuadros/polígonos COCO frente a EXIF **a escala completa** (solo
+   se comprobaron seis fotos) y fijar que el recorte aplique esa corrección
+   antes de usar las coordenadas COCO.
+2. Generar los recortes por mazorca a partir del manifiesto: imagen fuente,
+   objeto COCO, etiqueta, grupo, split y transformación aplicada (orientación,
+   encuadre). Revisar objetos parciales/ocultos.
+3. Entrenar el primer baseline de cuatro clases (`h0`, `m1`, `m2`, `m3`) con el
    mismo manifiesto para EfficientNet-B0 y MobileNetV3 Small. El backbone se
    congelará al inicio; la selección se hará con validación, nunca con test.
-7. Evaluar una única vez el test reservado: matriz de confusión, precisión,
+4. Evaluar una única vez el test reservado: matriz de confusión, precisión,
    recall y F1 por clase, soporte, errores, latencia y límites. Sin estas
    métricas no se declara que el modelo detecta moniliasis.
-8. Solo si el resultado es aceptable, guardar checkpoint, hash, clases,
+5. Solo si el resultado es aceptable, guardar checkpoint, hash, clases,
    transformaciones, versión y ficha de límites; después acordar su contrato con
    backend y frontend.
 
@@ -48,11 +58,11 @@ presentar como resultado del modelo.
 Desde la raíz del repositorio:
 
 ```powershell
-.\vision\.venv\Scripts\python.exe vision/scripts/audit_dataset.py --mode full
+.\vision\.venv\Scripts\python.exe vision/scripts/build_manifest.py --mode full
 ```
 
-Este comando no entrena ni modifica FastAPI, Angular o MongoDB. Produce el
-informe necesario para decidir si se puede construir el manifiesto de datos.
+Reproduce el manifiesto de grupos/splits ya generado (determinista por semilla
+fija). No entrena ni modifica FastAPI, Angular o MongoDB.
 
 ## Límites actuales
 

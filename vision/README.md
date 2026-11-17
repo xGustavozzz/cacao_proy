@@ -1,9 +1,11 @@
 # Preparar el clasificador de Cacao Observa
 
 Estado al **16 de noviembre de 2026**: entorno CPU comprobado, ZIP oficial
-verificado y originales/COCO extraídos localmente. **No hay un modelo entrenado
-para cacao**. La auditoría completa, la curación y las particiones propias siguen
-pendientes; los datos locales no sirven todavía para medir precisión.
+verificado, originales/COCO extraídos y auditoría completa ejecutada sobre las
+1.950 fotografías. Se generó un manifiesto propio de grupos y splits que excluye
+`m4` y los duplicados contradictorios entre clases. **No hay un modelo entrenado
+para cacao**. Faltan los recortes por mazorca con orientación EXIF aplicada antes
+de que estos datos sirvan para entrenar o medir precisión.
 
 Leer los [hallazgos](../docs/preparacion-clasificador.md), la
 [especificación](../specs/007-preparacion-clasificador/spec.md) y el
@@ -21,8 +23,18 @@ Leer los [hallazgos](../docs/preparacion-clasificador.md), la
 - `scripts/inspect_annotations.py`: genera láminas para comparar recuadros y
   polígonos COCO con píxeles originales y orientados por EXIF. Se usó solo como
   revisión visual preliminar de seis imágenes.
+- `scripts/download_parallel.py`: descarga el ZIP oficial por bloques reanudables
+  en paralelo y verifica su MD5 completo antes de aceptarlo. Es lo que se usó
+  para completar la descarga de 5.8 GB; `dataset.py download` sigue siendo la
+  vía secuencial de referencia.
+- `scripts/build_manifest.py`: a partir del reporte de auditoría completo,
+  excluye `m4` y los duplicados contradictorios entre clases, agrupa duplicados
+  exactos/casi-duplicados para que ninguna copia cruce de partición y congela un
+  split propio `train/val/test`. No recorta píxeles ni entrena.
 - `configs/preparacion.json`: procedencia, etiquetas de origen y candidatos.
-- `reports/preparacion-2026-11-02.json`: evidencia resumida sin fotografías.
+- `reports/preparacion-2026-11-02.json`: evidencia resumida de la muestra inicial.
+- `reports/manifest-2026-11-16.json`: resumen (sin rutas de archivo) del
+  manifiesto de grupos/splits generado sobre el dataset completo.
 - `tests/`: protecciones de integridad, rutas, etiquetas y límites del informe.
 
 Entorno en `vision/.venv/`; descargas, pesos y resultados detallados en
@@ -98,6 +110,36 @@ aclarar `m4` y generar recortes. No usar los `train.txt`, `val.txt` y `test.txt`
 publicados como evaluación independiente: ya se comprobó una copia exacta entre
 sus rutas de entrenamiento y prueba.
 
+## Agrupar duplicados y congelar splits propios
+
+La auditoría completa sobre las 1.950 fotografías encontró 39 objetos `m4`, 39
+grupos de duplicados exactos (36 contradictorios entre clases: el mismo archivo
+etiquetado con dos clases distintas) y 63 pares casi-duplicados por dHash. Se
+decidió, por acuerdo explícito del equipo, **excluir del baseline los objetos
+`m4` y las 72 imágenes de los 36 grupos contradictorios**: no hay forma objetiva
+de elegir cuál etiqueta es correcta cuando el archivo es idéntico, y adivinar
+introduciría ruido real en un problema de diagnóstico.
+
+```powershell
+.\vision\.venv\Scripts\python.exe vision/scripts/build_manifest.py --mode full
+```
+
+Genera, en `data/vision/cocoamonilia/reports/full/` (fuera de Git):
+
+- `manifest.jsonl`: una fila por anotación con `group_id`, `split` y, si quedó
+  fuera, el motivo (`m4_sin_mapeo_aprobado`, `duplicado_contradictorio_entre_clases`
+  o `duplicado_exacto_redundante`).
+- `groups.json`: rutas que comparten grupo (duplicado exacto del mismo rótulo o
+  candidato casi-duplicado); ningún grupo cruza de partición.
+- `manifest-summary.json`: conteos por split/clase; copia sin rutas versionada
+  en `vision/reports/manifest-2026-11-16.json`.
+
+Resultado actual: 2.028 de 2.162 anotaciones quedan utilizables, repartidas
+70/15/15 por grupo (no por anotación individual) en train/val/test. Los
+casi-duplicados se agrupan como candidatos preventivos; no se demuestra que
+sean la misma mazorca. Esto todavía no genera recortes de píxeles ni habilita
+entrenar.
+
 ## Descargar o recuperar los datos en otro equipo
 
 ```powershell
@@ -118,15 +160,23 @@ señala pares para revisar; no demuestra identidad de planta o mazorca.
 
 ## Próximo trabajo, en orden
 
-1. Ejecutar y revisar la auditoría de todos los píxeles extraídos, conservando originales.
-2. Aclarar `m4` o documentar exclusiones de esos objetos; no inventar su significado.
-3. Resolver referencias repetidas y agrupar copias entre carpetas y capturas similares.
-   Buscar IDs de planta, mazorca y sesión; documentar los límites si no existen.
-4. Revisar recuadros COCO frente a EXIF: las seis fotos tienen orientación 6 y son
-   cuadradas. Ancho/alto iguales no prueban que las coordenadas estén bien orientadas.
-5. Congelar `train/val/test` por grupos. No adoptar como prueba independiente los
-   listados publicados, después de la fuga confirmada.
-6. Crear recortes por mazorca con origen, bbox, etiqueta y grupo. Revisar objetos
+1. ~~Ejecutar y revisar la auditoría de todos los píxeles extraídos.~~ Hecho el
+   16 de noviembre: 85 `dimensions_disagree`, 39 `m4`, 39 grupos de duplicados
+   exactos y 63 casi-duplicados por dHash.
+2. ~~Aclarar `m4` o documentar exclusiones de esos objetos.~~ Excluido del
+   baseline; no se investigó su significado agronómico.
+3. ~~Resolver referencias repetidas y agrupar copias.~~ Hecho con
+   `build_manifest.py`: contradictorios excluidos, duplicados exactos
+   deduplicados, casi-duplicados agrupados. No se identificaron IDs de planta,
+   mazorca o sesión en los metadatos COCO.
+4. Revisar recuadros COCO frente a EXIF **a escala completa**: solo se
+   comprobaron seis fotos (orientación 6, cuadradas). Ancho/alto iguales no
+   prueban que las 1.950 imágenes estén bien orientadas.
+5. ~~Congelar `train/val/test` por grupos.~~ Hecho con `build_manifest.py`
+   (70/15/15 por grupo). Sigue sin usarse el split publicado, por la fuga
+   confirmada.
+6. Crear recortes por mazorca con origen, bbox, etiqueta, grupo y split
+   (aplicando primero la corrección EXIF del punto 4). Revisar objetos
    parciales/ocultos y acordar un encuadre equivalente en la app.
 7. Comparar EfficientNet-B0 y MobileNetV3 Small con iguales particiones y presupuesto
    documentado; comenzar con el backbone congelado. Elegir usando validación.
