@@ -1,0 +1,32 @@
+{
+  "mode": "full",
+  "margin": 0.0,
+  "crops_generated": 2028,
+  "crops_failed": 0,
+  "errors": [],
+  "crops_per_split_per_class": {
+    "val": {
+      "h0": 105,
+      "m1": 68,
+      "m2": 66,
+      "m3": 65
+    },
+    "train": {
+      "h0": 524,
+      "m1": 289,
+      "m3": 342,
+      "m2": 265
+    },
+    "test": {
+      "h0": 101,
+      "m1": 72,
+      "m2": 57,
+      "m3": 74
+    }
+  },
+  "attribution": "Derivado de CocoaMoniliaDataSet v2 (CC BY 4.0): recorte por objeto COCO tras corregir orientacion EXIF. No reescala ni aumenta la imagen.",
+  "limits": [
+    "El encuadre exacto (margen 0) no esta acordado con backend/frontend como",
+    "encuadre equivalente de la app; puede cambiar antes de entrenar."
+  ]
+}

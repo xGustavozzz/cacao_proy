@@ -35,21 +35,22 @@ comprobado de lo que todavía no se puede presentar como resultado del modelo.
   completo en `data/vision/.../reports/full/` (fuera de Git); resumen sin rutas
   en `vision/reports/manifest-2026-11-16.json`.
 
+- **Recortes generados** (17 de noviembre, `build_crops.py`): 85 fotos no
+  cuadradas confirmaron, sin excepción, que COCO registra el bbox en el
+  espacio ya orientado por EXIF; se aplicó esa regla a las 1.950 fotos. Resultado:
+  **2.028 recortes, 0 fallos**, repartidos 1.420/304/304 en train/val/test, uno
+  por objeto mantenido en el manifiesto. Sin margen alrededor del bbox (el
+  encuadre exacto no está acordado con backend/frontend).
+
 ## Pendiente antes de entrenar
 
-1. Revisar recuadros/polígonos COCO frente a EXIF **a escala completa** (solo
-   se comprobaron seis fotos) y fijar que el recorte aplique esa corrección
-   antes de usar las coordenadas COCO.
-2. Generar los recortes por mazorca a partir del manifiesto: imagen fuente,
-   objeto COCO, etiqueta, grupo, split y transformación aplicada (orientación,
-   encuadre). Revisar objetos parciales/ocultos.
-3. Entrenar el primer baseline de cuatro clases (`h0`, `m1`, `m2`, `m3`) con el
-   mismo manifiesto para EfficientNet-B0 y MobileNetV3 Small. El backbone se
+1. Entrenar el primer baseline de cuatro clases (`h0`, `m1`, `m2`, `m3`) con los
+   mismos recortes para EfficientNet-B0 y MobileNetV3 Small. El backbone se
    congelará al inicio; la selección se hará con validación, nunca con test.
-4. Evaluar una única vez el test reservado: matriz de confusión, precisión,
+2. Evaluar una única vez el test reservado: matriz de confusión, precisión,
    recall y F1 por clase, soporte, errores, latencia y límites. Sin estas
    métricas no se declara que el modelo detecta moniliasis.
-5. Solo si el resultado es aceptable, guardar checkpoint, hash, clases,
+3. Solo si el resultado es aceptable, guardar checkpoint, hash, clases,
    transformaciones, versión y ficha de límites; después acordar su contrato con
    backend y frontend.
 
@@ -58,11 +59,11 @@ comprobado de lo que todavía no se puede presentar como resultado del modelo.
 Desde la raíz del repositorio:
 
 ```powershell
-.\vision\.venv\Scripts\python.exe vision/scripts/build_manifest.py --mode full
+.\vision\.venv\Scripts\python.exe vision/scripts/build_crops.py --mode full
 ```
 
-Reproduce el manifiesto de grupos/splits ya generado (determinista por semilla
-fija). No entrena ni modifica FastAPI, Angular o MongoDB.
+Reproduce los recortes ya generados a partir del manifiesto. No entrena ni
+modifica FastAPI, Angular o MongoDB.
 
 ## Límites actuales
 

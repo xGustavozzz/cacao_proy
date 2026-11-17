@@ -1,5 +1,15 @@
 # Registro de avances
 
+## 17 de noviembre de 2026 — Recortes por mazorca (Gustavo)
+
+Se confirmó, con los 85 casos no ambiguos de la auditoría, que CocoaMoniliaDataSet
+registra siempre el bbox COCO en el espacio ya orientado por EXIF (0 excepciones).
+Se agregó `vision/scripts/build_crops.py`, que aplica esa corrección y recorta
+cada objeto mantenido en el manifiesto del 16 de noviembre. Resultado: 2.028
+recortes generados, 0 fallos, repartidos 1.420/304/304 en train/val/test. Ver
+[estado de entrenamiento](entrenamiento-moniliasis.md) y el resumen en
+`vision/reports/crops-2026-11-17.json`. No se entrenó ningún modelo todavía.
+
 ## 16 de noviembre de 2026 — Auditoría completa y manifiesto de splits (Gustavo)
 
 Se completó la descarga del ZIP oficial (verificada: 6.187.303.002 bytes, MD5

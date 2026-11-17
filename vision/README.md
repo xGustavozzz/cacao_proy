@@ -32,9 +32,15 @@ Leer los [hallazgos](../docs/preparacion-clasificador.md), la
   exactos/casi-duplicados para que ninguna copia cruce de partición y congela un
   split propio `train/val/test`. No recorta píxeles ni entrena.
 - `configs/preparacion.json`: procedencia, etiquetas de origen y candidatos.
+- `scripts/build_crops.py`: a partir del manifiesto, recorta cada objeto COCO
+  mantenido sobre la imagen ya orientada por EXIF (confirmado al 100% en los
+  casos no ambiguos: COCO registra el bbox en el espacio orientado, no en el
+  del sensor). No reescala ni aumenta la imagen.
 - `reports/preparacion-2026-11-02.json`: evidencia resumida de la muestra inicial.
 - `reports/manifest-2026-11-16.json`: resumen (sin rutas de archivo) del
   manifiesto de grupos/splits generado sobre el dataset completo.
+- `reports/crops-2026-11-17.json`: resumen de los recortes generados por
+  split/clase.
 - `tests/`: protecciones de integridad, rutas, etiquetas y límites del informe.
 
 Entorno en `vision/.venv/`; descargas, pesos y resultados detallados en
@@ -137,8 +143,22 @@ Genera, en `data/vision/cocoamonilia/reports/full/` (fuera de Git):
 Resultado actual: 2.028 de 2.162 anotaciones quedan utilizables, repartidas
 70/15/15 por grupo (no por anotación individual) en train/val/test. Los
 casi-duplicados se agrupan como candidatos preventivos; no se demuestra que
-sean la misma mazorca. Esto todavía no genera recortes de píxeles ni habilita
-entrenar.
+sean la misma mazorca.
+
+## Generar los recortes por mazorca
+
+```powershell
+.\vision\.venv\Scripts\python.exe vision/scripts/build_crops.py --mode full
+```
+
+Para cada anotación mantenida en el manifiesto: abre la foto, aplica
+`ImageOps.exif_transpose`, recorta con el bbox COCO tal cual (sin margen,
+`--margin` por defecto `0.0`) y guarda en
+`data/vision/cocoamonilia/crops/full/<split>/<clase>/<annotation_id>.jpg`
+(fuera de Git). Ejecutado el 17 de noviembre: **2.028 recortes generados, 0
+fallos**, repartidos 1.420/304/304 en train/val/test. El encuadre exacto
+(margen 0) todavía no está acordado con backend/frontend como el que usará la
+app; puede cambiar antes de entrenar el baseline.
 
 ## Descargar o recuperar los datos en otro equipo
 
