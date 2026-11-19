@@ -183,6 +183,22 @@ Esto todavía no es un checkpoint evaluado para integrar en la app: falta
 decidir, con el resultado real en mano, si es aceptable antes de guardarlo con
 hash, clases, transformaciones y ficha de límites.
 
+Ejecutado el 18 de noviembre: ganó **EfficientNet-B0** por validación;
+**accuracy 75.3%, F1 macro 0.751** en test, ~24 ms/imagen en CPU. El hallazgo
+más relevante no es la cifra: 22 de 72 fotos de `m1` en test se predijeron
+como `h0` (falso negativo). Revisar casos concretos con:
+
+```powershell
+.\vision\.venv\Scripts\python.exe vision/scripts/inspect_errors.py
+```
+
+Reentrena el ganador de forma determinista y lista, para el par de clases que
+se le indique (por defecto `m1` predicho como `h0`), la foto fuente, el bbox
+y la confianza de cada caso — útil para pedirle a alguien con criterio
+agronómico que revise fotos concretas, no solo una cifra agregada. Resumen
+sin rutas absolutas en
+`vision/reports/m1-confundido-con-h0-2026-11-18.json`.
+
 ## Descargar o recuperar los datos en otro equipo
 
 ```powershell

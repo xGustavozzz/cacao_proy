@@ -41,31 +41,51 @@ comprobado de lo que todavía no se puede presentar como resultado del modelo.
   **2.028 recortes, 0 fallos**, repartidos 1.420/304/304 en train/val/test, uno
   por objeto mantenido en el manifiesto. Sin margen alrededor del bbox (el
   encuadre exacto no está acordado con backend/frontend).
+- **Primer baseline entrenado** (18 de noviembre, `train_baseline.py`, 5
+  épocas, backbone congelado): EfficientNet-B0 ganó por validación
+  (`val_macro_f1` 0.781 vs 0.772 de MobileNetV3 Small). Evaluación única sobre
+  test: **accuracy 75.3%, F1 macro 0.751**; F1 por clase entre 0.68 (`m1`) y
+  0.83 (`m3`). Inferencia ~24 ms/imagen en CPU. Reporte completo en
+  `data/vision/.../reports/full/baseline-training.json` (fuera de Git);
+  resumen en `vision/reports/baseline-2026-11-18.json`.
+- **Límite real encontrado, no solo numérico:** de las 72 fotos de `m1` en
+  test, 22 (30.6%) el modelo las predijo `h0` (falso negativo, el peor caso
+  posible en un sistema de alerta temprana). Al revisar visualmente las fotos
+  con más confianza equivocada (`inspect_errors.py`), varias no muestran una
+  lesión evidente ni para el ojo humano sin entrenamiento agronómico — es
+  consistente con que `m1` es, por definición, el síntoma más temprano y
+  sutil. No se concluye que sea un error del pipeline; se concluye que la
+  frontera `h0`/`m1` es intrínsecamente difícil y necesita revisión de alguien
+  con criterio agronómico real antes de confiar en el modelo ahí. Casos
+  listados (sin rutas absolutas) en
+  `vision/reports/m1-confundido-con-h0-2026-11-18.json`.
 
-## Pendiente antes de entrenar
+## Pendiente antes de integrar
 
-1. Entrenar el primer baseline de cuatro clases (`h0`, `m1`, `m2`, `m3`) con los
-   mismos recortes para EfficientNet-B0 y MobileNetV3 Small. El backbone se
-   congelará al inicio; la selección se hará con validación, nunca con test.
-2. Evaluar una única vez el test reservado: matriz de confusión, precisión,
-   recall y F1 por clase, soporte, errores, latencia y límites. Sin estas
-   métricas no se declara que el modelo detecta moniliasis.
-3. Solo si el resultado es aceptable, guardar checkpoint, hash, clases,
+1. Conseguir revisión de un técnico/agrónomo sobre los 22 casos `m1`→`h0`:
+   confirmar si el síntoma es real pero sutil, o si la etiqueta del dataset es
+   cuestionable ahí.
+2. Decidir si este resultado (75.3% accuracy, 30.6% de falsos negativos en
+   `m1`) es *aceptable* para un primer uso con revisión humana obligatoria, o
+   si hace falta iterar (más épocas, descongelar capas del backbone, más
+   datos) antes de guardar un checkpoint.
+3. Solo si el resultado se declara aceptable, guardar checkpoint, hash, clases,
    transformaciones, versión y ficha de límites; después acordar su contrato con
    backend y frontend.
 
-## Comando inmediato
+## Comandos para reproducir
 
-Desde la raíz del repositorio (listo para ejecutar; aún sin resultado
-registrado):
+Desde la raíz del repositorio:
 
 ```powershell
 .\vision\.venv\Scripts\python.exe vision/scripts/train_baseline.py --mode full
+.\vision\.venv\Scripts\python.exe vision/scripts/inspect_errors.py
 ```
 
-Entrena solo el cabezal de cada candidato sobre los recortes, imprime el
-progreso por época, elige por `val_macro_f1` y evalúa test una única vez para
-el ganador. No modifica FastAPI, Angular o MongoDB.
+El primero reproduce el entrenamiento (determinista, mismo seed). El segundo
+reentrena solo el ganador y lista, para cualquier par de clases
+(`--true-label`/`--predicted-label`), los casos concretos con su foto fuente,
+bbox y confianza. Ninguno modifica FastAPI, Angular o MongoDB.
 
 ## Límites actuales
 

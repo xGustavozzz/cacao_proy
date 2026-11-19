@@ -1,5 +1,23 @@
 # Registro de avances
 
+## 18 de noviembre de 2026 — Primer baseline entrenado y revisado (Gustavo)
+
+Se agregó `vision/scripts/train_baseline.py`: entrena solo el cabezal
+(backbone EfficientNet-B0 o MobileNetV3 Small congelado) sobre los recortes,
+compara ambos candidatos con validación y evalúa el ganador una única vez
+sobre test. Resultado: EfficientNet-B0 ganó por validación; en test,
+**accuracy 75.3%, F1 macro 0.751**, inferencia ~24 ms/imagen en CPU.
+
+Se agregó `vision/scripts/inspect_errors.py` para listar casos concretos de
+error. Se revisaron visualmente los 22 casos (de 72) donde `m1` se predijo
+como `h0` — el peor tipo de falso negativo para un sistema de alerta
+temprana. Varias de esas fotos no muestran una lesión evidente a simple
+vista, consistente con que `m1` es el síntoma más temprano y sutil. Se
+concluye que la frontera `h0`/`m1` necesita revisión de un técnico/agrónomo
+antes de decidir si este resultado es aceptable para un primer uso con
+revisión humana obligatoria. No se guardó checkpoint ni se integró nada en
+backend/frontend. Ver [estado de entrenamiento](entrenamiento-moniliasis.md).
+
 ## 17 de noviembre de 2026 — Recortes por mazorca (Gustavo)
 
 Se confirmó, con los 85 casos no ambiguos de la auditoría, que CocoaMoniliaDataSet
