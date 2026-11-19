@@ -79,6 +79,14 @@ La base escucha solo en la interfaz local, en el puerto 27017. Esta configuraci�
 docker compose stop mongodb
 ```
 
+Si Windows impide publicar el puerto 27017 porque está reservado u ocupado, se puede elegir otro puerto local disponible, por ejemplo 28017:
+
+1. Crear o editar `.env` en la raíz del proyecto y definir `MONGODB_PORT=28017`. `.env.example` muestra la configuración de Compose.
+2. Crear o editar `backend/.env` y definir `MONGODB_URI=mongodb://127.0.0.1:28017`, conservando `MONGODB_DATABASE=cacao`.
+3. Ejecutar `docker compose up -d mongodb` y reiniciar el backend si estaba en ejecución.
+
+En MongoDB Compass, usar también `mongodb://127.0.0.1:28017`. Dentro del contenedor, MongoDB sigue escuchando en 27017 y conserva el mismo volumen. Los dos archivos `.env` son locales y están excluidos de Git; no sobrescribir otras variables que ya contengan.
+
 La API puede arrancar sin MongoDB; la comprobación específica de la base devuelve 503 mientras no esté disponible. Para crear índices y las tres parcelas simuladas, ejecutar desde backend:
 
 ```powershell
