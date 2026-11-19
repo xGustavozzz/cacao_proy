@@ -9,6 +9,7 @@ from collections import defaultdict
 from datetime import UTC, datetime
 
 import torch
+import torchvision.transforms as T
 from dataset import CONFIG, REPO, ROOT, write_json
 from PIL import Image
 from torch.utils.data import DataLoader, Dataset
@@ -140,7 +141,16 @@ def evaluate(model, loader, classes, measure_latency=False):
 
 
 def train_candidate(
-    build, weights, rows_by_split, classes, epochs, lr, batch_size, seed, unfreeze_last_block=False
+    build,
+    weights,
+    rows_by_split,
+    classes,
+    epochs,
+    lr,
+    batch_size,
+    seed,
+    unfreeze_last_block=False,
+    augment=False,
 ):
     torch.manual_seed(seed)
     model = build(weights=weights)
@@ -152,8 +162,20 @@ def train_candidate(
             parameter.requires_grad_(True)
     model.eval()
     transform = weights.transforms()
+    train_transform = (
+        T.Compose(
+            [
+                T.RandomHorizontalFlip(),
+                T.RandomRotation(10),
+                T.ColorJitter(brightness=0.2, contrast=0.2, saturation=0.2),
+                transform,
+            ]
+        )
+        if augment
+        else transform
+    )
     train_loader = DataLoader(
-        CropDataset(rows_by_split["train"], transform),
+        CropDataset(rows_by_split["train"], train_transform),
         batch_size=batch_size,
         shuffle=True,
         generator=torch.Generator().manual_seed(seed),
@@ -206,6 +228,12 @@ def main():
         help="Descongela el ultimo bloque del backbone ademas del cabezal (experimental).",
     )
     parser.add_argument(
+        "--augment",
+        action="store_true",
+        help="Aumenta datos de entrenamiento (flip horizontal, rotacion leve, color jitter)."
+        " No se aplica a val/test.",
+    )
+    parser.add_argument(
         "--skip-test",
         action="store_true",
         help="No evaluar test. Usar mientras se experimenta con epocas/descongelado,"
@@ -223,6 +251,7 @@ def main():
         "batch_size": args.batch_size,
         "seed": CONFIG["seed"],
         "unfreeze_last_block": args.unfreeze_last_block,
+        "augment": args.augment,
         "split_sizes": {split: len(rows) for split, rows in rows_by_split.items()},
         "optimizer": "Adam sobre los parametros con requires_grad=True"
         + (
@@ -238,6 +267,7 @@ def main():
         scope = (
             "cabezal + ultimo bloque" if args.unfreeze_last_block else "cabezal, backbone congelado"
         )
+        scope += " + augment" if args.augment else ""
         print(f"Entrenando {name} ({scope})...", flush=True)
         model, history, best_val_f1, transform, trainable_count = train_candidate(
             build,
@@ -249,6 +279,7 @@ def main():
             args.batch_size,
             CONFIG["seed"],
             args.unfreeze_last_block,
+            args.augment,
         )
         per_candidate[name] = {
             "history": history,

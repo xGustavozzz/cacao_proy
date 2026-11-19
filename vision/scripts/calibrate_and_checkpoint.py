@@ -86,6 +86,7 @@ def main():
     parser.add_argument("--lr", type=float, default=1e-3)
     parser.add_argument("--batch-size", type=int, default=16)
     parser.add_argument("--unfreeze-last-block", action="store_true")
+    parser.add_argument("--augment", action="store_true")
     parser.add_argument("--watch-true", default="m1")
     parser.add_argument("--watch-predicted-as", default="h0")
     args = parser.parse_args()
@@ -111,6 +112,7 @@ def main():
         args.batch_size,
         CONFIG["seed"],
         args.unfreeze_last_block,
+        args.augment,
     )
 
     samples = per_sample_predictions(model, rows_by_split["test"], transform, args.batch_size)
@@ -119,7 +121,10 @@ def main():
         samples, classes, thresholds, args.watch_true, args.watch_predicted_as
     )
 
-    config_name = f"{args.model}{'-unfrozen-last-block' if args.unfreeze_last_block else '-frozen'}"
+    config_name = (
+        f"{args.model}{'-unfrozen-last-block' if args.unfreeze_last_block else '-frozen'}"
+        f"{'-augment' if args.augment else ''}"
+    )
     weights_path, metadata = save_checkpoint(
         model,
         transform,
@@ -128,6 +133,7 @@ def main():
         {
             "architecture": args.model,
             "unfreeze_last_block": args.unfreeze_last_block,
+            "augment": args.augment,
             "epochs": args.epochs,
             "lr": args.lr,
             "batch_size": args.batch_size,
