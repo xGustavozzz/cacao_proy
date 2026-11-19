@@ -15,6 +15,24 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  vision-data:
+    name: Vision - herramientas de datos (sin entrenamiento)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Instalar herramientas de auditoria
+        run: python -m pip install -r vision/requirements-data.txt ruff==0.17.1
+      - name: Revisar estilo y formato
+        run: |
+          python -m ruff check vision
+          python -m ruff format --check vision
+      - name: Comprobar integridad, etiquetas y limites de la auditoria
+        run: python -m unittest discover -s vision/tests -v
+
   backend:
     name: Backend - estilo y pruebas
     # MongoDB 8.0 no arranca con el kernel del runner ubuntu-latest actual.

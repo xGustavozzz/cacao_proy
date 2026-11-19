@@ -1,0 +1,99 @@
+{
+  "checked_at": "2026-11-19T17:07:21.100974+00:00",
+  "config_name": "efficientnet_b0-unfrozen-last-block-augment",
+  "watch_true": "m1",
+  "watch_predicted_as": "h0",
+  "test_size": 304,
+  "threshold_tradeoff": [
+    {
+      "threshold": 0.5,
+      "coverage": 0.9802631578947368,
+      "accuracy_if_accepted": 0.8389261744966443,
+      "m1_total": 72,
+      "m1_sent_to_review": 1,
+      "m1_accepted_and_predicted_h0": 19
+    },
+    {
+      "threshold": 0.55,
+      "coverage": 0.9243421052631579,
+      "accuracy_if_accepted": 0.8505338078291815,
+      "m1_total": 72,
+      "m1_sent_to_review": 5,
+      "m1_accepted_and_predicted_h0": 17
+    },
+    {
+      "threshold": 0.6,
+      "coverage": 0.8947368421052632,
+      "accuracy_if_accepted": 0.8676470588235294,
+      "m1_total": 72,
+      "m1_sent_to_review": 7,
+      "m1_accepted_and_predicted_h0": 16
+    },
+    {
+      "threshold": 0.65,
+      "coverage": 0.8585526315789473,
+      "accuracy_if_accepted": 0.8735632183908046,
+      "m1_total": 72,
+      "m1_sent_to_review": 10,
+      "m1_accepted_and_predicted_h0": 15
+    },
+    {
+      "threshold": 0.7,
+      "coverage": 0.8388157894736842,
+      "accuracy_if_accepted": 0.8705882352941177,
+      "m1_total": 72,
+      "m1_sent_to_review": 10,
+      "m1_accepted_and_predicted_h0": 15
+    },
+    {
+      "threshold": 0.75,
+      "coverage": 0.7960526315789473,
+      "accuracy_if_accepted": 0.8842975206611571,
+      "m1_total": 72,
+      "m1_sent_to_review": 17,
+      "m1_accepted_and_predicted_h0": 13
+    },
+    {
+      "threshold": 0.8,
+      "coverage": 0.7598684210526315,
+      "accuracy_if_accepted": 0.8831168831168831,
+      "m1_total": 72,
+      "m1_sent_to_review": 19,
+      "m1_accepted_and_predicted_h0": 13
+    },
+    {
+      "threshold": 0.85,
+      "coverage": 0.7302631578947368,
+      "accuracy_if_accepted": 0.8873873873873874,
+      "m1_total": 72,
+      "m1_sent_to_review": 22,
+      "m1_accepted_and_predicted_h0": 13
+    },
+    {
+      "threshold": 0.9,
+      "coverage": 0.6644736842105263,
+      "accuracy_if_accepted": 0.9108910891089109,
+      "m1_total": 72,
+      "m1_sent_to_review": 26,
+      "m1_accepted_and_predicted_h0": 10
+    },
+    {
+      "threshold": 0.95,
+      "coverage": 0.5625,
+      "accuracy_if_accepted": 0.9473684210526315,
+      "m1_total": 72,
+      "m1_sent_to_review": 35,
+      "m1_accepted_and_predicted_h0": 4
+    }
+  ],
+  "checkpoint": {
+    "weights_file": "C:\\Users\\Usuario\\OneDrive\\Documentos\\ChatGPT\\Proy Prog\\data\\vision\\cocoamonilia\\checkpoints\\efficientnet_b0-unfrozen-last-block-augment.pt",
+    "metadata_file": "C:\\Users\\Usuario\\OneDrive\\Documentos\\ChatGPT\\Proy Prog\\data\\vision\\cocoamonilia\\checkpoints\\efficientnet_b0-unfrozen-last-block-augment.json"
+  },
+  "limits": [
+    "coverage y accuracy_if_accepted se miden una unica vez sobre el mismo test ya usado;",
+    "no repetir esta corrida cambiando hiperparametros, eso lo invalidaria.",
+    "El umbral recomendado aqui es una propuesta con evidencia, no una politica acordada.",
+    "El checkpoint guardado es experimental; no esta integrado en backend ni frontend."
+  ]
+}

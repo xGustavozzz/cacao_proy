@@ -1,0 +1,24 @@
+{
+  "dataset": {
+    "record_id": 17716661,
+    "doi": "10.5281/zenodo.17716661",
+    "url": "https://zenodo.org/records/17716661",
+    "archive": "CocoaMoniliaDataSet.zip",
+    "size": 6187303002,
+    "checksum": "md5:d3531c4a62f3aaff9c146c7a8ae39a6b",
+    "license": "cc-by-4.0"
+  },
+  "source_classes": ["h0", "m1", "m2", "m3"],
+  "interpretation": {
+    "h0": "sin_sintomas_visibles",
+    "m1": "sintomas_compatibles_moniliasis",
+    "m2": "sintomas_compatibles_moniliasis",
+    "m3": "sintomas_compatibles_moniliasis"
+  },
+  "candidates": ["efficientnet_b0", "mobilenet_v3_small"],
+  "seed": 20261102,
+  "device": "cpu",
+  "planned_input_size": 224,
+  "planned_batch_size": 8,
+  "note": "Configuracion de preparacion, no resultados de entrenamiento. Conservar h0/m1/m2/m3 para evaluar; el objetivo binario o de cuatro clases se cierra despues de la auditoria."
+}

@@ -1,0 +1,167 @@
+{
+  "checked_at": "2026-11-19T02:47:23.264676+00:00",
+  "classes": [
+    "h0",
+    "m1",
+    "m2",
+    "m3"
+  ],
+  "budget": {
+    "epochs": 5,
+    "lr": 0.001,
+    "batch_size": 16,
+    "seed": 20261102,
+    "split_sizes": {
+      "val": 304,
+      "train": 1420,
+      "test": 304
+    },
+    "optimizer": "Adam sobre el ultimo Linear del cabezal; backbone congelado."
+  },
+  "candidates": {
+    "efficientnet_b0": {
+      "history": [
+        {
+          "epoch": 1,
+          "train_loss": 0.8516610300876725,
+          "val_macro_f1": 0.688039508271956,
+          "val_accuracy": 0.7006578947368421
+        },
+        {
+          "epoch": 2,
+          "train_loss": 0.6064215090912832,
+          "val_macro_f1": 0.7466130028929072,
+          "val_accuracy": 0.75
+        },
+        {
+          "epoch": 3,
+          "train_loss": 0.5298389761380746,
+          "val_macro_f1": 0.7555578645273302,
+          "val_accuracy": 0.7598684210526315
+        },
+        {
+          "epoch": 4,
+          "train_loss": 0.48488429209715883,
+          "val_macro_f1": 0.7809639559639733,
+          "val_accuracy": 0.7828947368421053
+        },
+        {
+          "epoch": 5,
+          "train_loss": 0.4437581179427429,
+          "val_macro_f1": 0.7802821006812652,
+          "val_accuracy": 0.7828947368421053
+        }
+      ],
+      "best_val_macro_f1": 0.7809639559639733
+    },
+    "mobilenet_v3_small": {
+      "history": [
+        {
+          "epoch": 1,
+          "train_loss": 0.8655714362439975,
+          "val_macro_f1": 0.7083203877462251,
+          "val_accuracy": 0.7171052631578947
+        },
+        {
+          "epoch": 2,
+          "train_loss": 0.6162109388432032,
+          "val_macro_f1": 0.753889822595705,
+          "val_accuracy": 0.75
+        },
+        {
+          "epoch": 3,
+          "train_loss": 0.5506902311049716,
+          "val_macro_f1": 0.756643028024607,
+          "val_accuracy": 0.7598684210526315
+        },
+        {
+          "epoch": 4,
+          "train_loss": 0.5004870807620841,
+          "val_macro_f1": 0.7724793684844609,
+          "val_accuracy": 0.7697368421052632
+        },
+        {
+          "epoch": 5,
+          "train_loss": 0.4547161122862722,
+          "val_macro_f1": 0.7512401391692145,
+          "val_accuracy": 0.7532894736842105
+        }
+      ],
+      "best_val_macro_f1": 0.7724793684844609
+    }
+  },
+  "selected_by_validation": "efficientnet_b0",
+  "test_evaluation_single_use": {
+    "confusion_matrix": [
+      [
+        81,
+        18,
+        2,
+        0
+      ],
+      [
+        22,
+        48,
+        2,
+        0
+      ],
+      [
+        6,
+        2,
+        42,
+        7
+      ],
+      [
+        2,
+        1,
+        13,
+        58
+      ]
+    ],
+    "per_class": {
+      "h0": {
+        "precision": 0.7297297297297297,
+        "recall": 0.801980198019802,
+        "f1": 0.7641509433962265,
+        "support": 101
+      },
+      "m1": {
+        "precision": 0.6956521739130435,
+        "recall": 0.6666666666666666,
+        "f1": 0.6808510638297872,
+        "support": 72
+      },
+      "m2": {
+        "precision": 0.711864406779661,
+        "recall": 0.7368421052631579,
+        "f1": 0.7241379310344828,
+        "support": 57
+      },
+      "m3": {
+        "precision": 0.8923076923076924,
+        "recall": 0.7837837837837838,
+        "f1": 0.8345323741007195,
+        "support": 74
+      }
+    },
+    "macro_f1": 0.750918078090304,
+    "accuracy": 0.7532894736842105,
+    "max_prob_mean": 0.7448043728149251,
+    "abstention_rate_if_threshold": {
+      "0.5": 0.13486842105263158,
+      "0.7": 0.39473684210526316,
+      "0.9": 0.756578947368421
+    },
+    "inference_latency_ms_per_image": {
+      "mean": 24.037314473683356,
+      "median": 23.591131250000785
+    }
+  },
+  "limits": [
+    "Seleccion y entrenamiento usan solo train/val; test se evalua una unica vez aqui.",
+    "max_prob_mean y abstention_rate_if_threshold son diagnosticos exploratorios,",
+    "no una politica de abstencion acordada con el equipo.",
+    "Una evaluacion interna en este equipo no demuestra funcionamiento en campo.",
+    "h0 significa sin sintomas visibles; no certifica ausencia de infeccion."
+  ]
+}

@@ -1,0 +1,2 @@
+# Auditoría de datos y pruebas sin descargar PyTorch ni iniciar la aplicación.
+Pillow==13.0.0

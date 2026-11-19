@@ -21,6 +21,10 @@ class ResultadoDiagnostico(BaseModel):
     modelo_version: Optional[str] = None
     mensaje: str = "Imagen validada. Modelo de detección pendiente de integrar."
     orientativo: bool = True
+    # Siempre True por ahora: ninguna evaluacion interna encontro un umbral de
+    # confianza que elimine el riesgo de falsos negativos (docs/entrenamiento-
+    # moniliasis.md). No mostrar ninguna categoria sin revision humana.
+    revision_requerida: bool = True
 
     model_config = ConfigDict(from_attributes=True)
 

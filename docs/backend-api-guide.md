@@ -82,10 +82,19 @@ Desde la raíz del repositorio en PowerShell:
       "puntuacion": null,
       "modelo_version": null,
       "mensaje": "Imagen validada. Modelo de detección pendiente de integrar.",
-      "orientativo": true
+      "orientativo": true,
+      "revision_requerida": true
     }
   }
   ```
+
+  Si `VISION_MODEL_PATH` está configurado y el checkpoint carga correctamente,
+  `estado` pasa a `"clasificado"` con `categoria` (`h0`/`m1`/`m2`/`m3`) y
+  `puntuacion` (confianza 0-1) reales. **`revision_requerida` es siempre
+  `true`** en ambos casos: ninguna evaluación interna encontró un umbral de
+  confianza que elimine el riesgo de falsos negativos (ver
+  [estado de entrenamiento](entrenamiento-moniliasis.md)). El frontend debe
+  mostrar siempre la predicción como sugerencia, nunca como diagnóstico.
 
 ### C. Consultar Historial con Filtros y Paginación
 - **Ruta:** `GET /api/observaciones`
@@ -121,7 +130,34 @@ Desde la raíz del repositorio en PowerShell:
 
 El backend llama app.vision.analyze_image desde app.services.image_service. Se comprueban integridad y decodificación, orientación EXIF y preparación RGB. Se eliminó la validación provisional por cabeceras. Una imagen inválida devuelve 422; un fallo al importar visión o sus dependencias devuelve 503 sin simular una validación exitosa.
 
-El resultado sigue siendo pendiente_modelo: integrar la preparación no entrena ni activa un clasificador. Las dimensiones son posteriores a EXIF, y las consultas de MongoDB mantienen zona UTC explícita. La interfaz y ejemplos están en [vision-avance-inicial.md](vision-avance-inicial.md).
+Las dimensiones son posteriores a EXIF, y las consultas de MongoDB mantienen zona UTC explícita. La interfaz y ejemplos están en [vision-avance-inicial.md](vision-avance-inicial.md).
+
+**Actualizado el 19 de noviembre de 2026:** el resultado ya no es siempre
+`pendiente_modelo`. Si la variable de entorno `VISION_MODEL_PATH` apunta a un
+checkpoint válido (ver [estado de entrenamiento](entrenamiento-moniliasis.md)),
+`analyze_image` lo carga una vez (`lru_cache`) y clasifica de verdad. Sin esa
+variable — el valor por defecto — el comportamiento es exactamente el mismo
+de antes; ningún despliegue existente cambia sin que alguien lo configure a
+propósito.
+
+Para activarlo hace falta instalar `torch`/`torchvision` en el entorno que
+corre el backend (los mismos pines de `vision/requirements-cpu.lock.txt`; no
+se agregaron a `backend/requirements.lock.txt` para no pesar el backend por
+defecto) y apuntar `VISION_MODEL_PATH` al archivo `.pt` del checkpoint
+elegido (su `.json` de metadatos debe estar junto, mismo nombre). Ninguno de
+los dos se versiona en Git.
+
+El contrato real (`estado: "clasificado"`, `categoria`, `puntuacion`) está
+probado con un modelo falso en
+`backend/tests/vision/test_predictor_modelo.py`, sin depender de `torch`
+instalado. La carga real contra el checkpoint actual se verificó aparte, con
+el entorno de `vision/`.
+
+**`revision_requerida` es siempre `true`**, con o sin modelo cargado: ninguna
+evaluación interna (ver el registro de avances del 19 de noviembre) encontró
+un umbral de confianza que elimine el riesgo de falsos negativos — por eso el
+contrato no distingue "confío" de "no confío", todo pasa por revisión humana.
+Falta decidir con José cómo se muestra esto en pantalla.
 
 ---
 
