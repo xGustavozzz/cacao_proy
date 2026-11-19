@@ -98,13 +98,30 @@ bloque descongelado no tocan este límite). El checkpoint queda guardado como
 evidencia de investigación reproducible, no como artefacto listo para
 backend/frontend.
 
+- **Revisión visual de los 6 casos "piso"** (19 de noviembre, no experta, por
+  Claude): identificó que `annotation_id` 237 y 238 son **la misma mazorca**
+  fotografiada dos veces con 1 segundo de diferencia — de los 6 casos son en
+  realidad 5 mazorcas distintas. Esa mazorca tiene una cicatriz marrón visible
+  que el modelo ignoró por completo (99% de confianza en "sano"); queda
+  pendiente que alguien con criterio agronómico confirme si es daño
+  mecánico/de insecto o síntoma real. Otras 3 (204, 650, 127) no muestran
+  ninguna lesión visible a simple vista. Una (268) tiene la foto borrosa y mal
+  encuadrada, lo que complica cualquier evaluación por calidad de imagen antes
+  que por el síntoma. Detalle completo, con rutas, en
+  `vision/reports/revision-visual-casos-criticos-2026-11-19.json`. Esta
+  revisión es descriptiva, no un diagnóstico — no reemplaza criterio
+  agronómico real.
+
 ## Pendiente antes de integrar
 
 1. Conseguir más fotos etiquetadas de `m1`, o revisión de un técnico/agrónomo
    sobre los casos confundidos — el límite es de información, no de modelo.
-2. Repetir esta evaluación cuando haya más datos o etiquetas revisadas, antes
+2. Específicamente: confirmar si la marca visible en el ejemplar 237/238 es
+   moniliasis o daño no relacionado (posible etiqueta cuestionable del
+   dataset de origen).
+3. Repetir esta evaluación cuando haya más datos o etiquetas revisadas, antes
    de volver a considerar un umbral de confianza como red de seguridad.
-3. Solo si un resultado futuro se declara aceptable, acordar contrato,
+4. Solo si un resultado futuro se declara aceptable, acordar contrato,
    versión y ficha de límites con backend y frontend antes de integrar.
 
 ## Comandos para reproducir

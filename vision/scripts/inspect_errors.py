@@ -38,6 +38,7 @@ def main():
     parser.add_argument("--epochs", type=int, default=5)
     parser.add_argument("--lr", type=float, default=1e-3)
     parser.add_argument("--batch-size", type=int, default=16)
+    parser.add_argument("--unfreeze-last-block", action="store_true")
     parser.add_argument("--true-label", default="m1")
     parser.add_argument("--predicted-label", default="h0")
     args = parser.parse_args()
@@ -58,7 +59,15 @@ def main():
         for split, rows in rows_by_split.items()
     }
     model, _history, _best_val_f1, transform, _trainable_count = train_candidate(
-        build, weights, plain_rows, classes, args.epochs, args.lr, args.batch_size, CONFIG["seed"]
+        build,
+        weights,
+        plain_rows,
+        classes,
+        args.epochs,
+        args.lr,
+        args.batch_size,
+        CONFIG["seed"],
+        args.unfreeze_last_block,
     )
 
     test_rows = rows_by_split["test"]

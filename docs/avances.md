@@ -1,5 +1,22 @@
 # Registro de avances
 
+## 19 de noviembre de 2026 (noche) — Revisión visual de los 6 casos críticos (Claude, a pedido de Gustavo)
+
+Revisión visual descriptiva (no experta, no sustituye criterio agronómico) de
+los 6 casos donde el modelo final deja pasar `m1` como `h0` con ≥95% de
+confianza. Hallazgo: `annotation_id` 237 y 238 son la misma mazorca,
+fotografiada dos veces con 1 segundo de diferencia — de los 6 casos son en
+realidad 5 mazorcas distintas. Esa mazorca tiene una cicatriz marrón visible
+que el modelo ignoró completamente; queda pendiente confirmar si es daño
+mecánico/insecto (posible etiqueta cuestionable) o síntoma real. Otras 3 no
+muestran lesión visible, consistente con el hallazgo anterior de síntoma
+sutil. Una tiene la foto borrosa, lo que complica evaluarla por calidad de
+imagen. Detalle en
+`vision/reports/revision-visual-casos-criticos-2026-11-19.json`. No cambia la
+decisión de no integrar; aclara qué parte del problema es dato cuestionable
+vs. síntoma genuinamente sutil. Ver
+[estado de entrenamiento](entrenamiento-moniliasis.md).
+
 ## 19 de noviembre de 2026 (tarde) — Calibración de umbral y decisión de no integrar (Gustavo)
 
 Se agregó `vision/scripts/calibrate_and_checkpoint.py`: reentrena de forma

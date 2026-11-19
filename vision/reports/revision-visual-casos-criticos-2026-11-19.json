@@ -1,0 +1,44 @@
+{
+  "checked_at": "2026-11-19",
+  "description": "Revision visual NO experta de los 6 casos (5 mazorcas distintas) donde el modelo final predice h0 para m1 real con >=95% de confianza; ningun umbral de confianza los filtra.",
+  "disclaimer": "Observaciones descriptivas de Claude, sin formacion agronomica. No sustituye revision de un tecnico o agronomo.",
+  "hallazgo_principal": "annotation_id 237 y 238 son la misma mazorca fotografiada dos veces (1 segundo de diferencia). De los 6 casos, son 5 mazorcas distintas.",
+  "cases": [
+    {
+      "annotation_id": 238,
+      "source_image_path": "CocoaMoniliaDataSet/cocoapods_images/m1/IMG_20240227_110323374.jpg",
+      "confidence": 0.9918723702430725,
+      "nota": "Mismo ejemplar que 237 (foto 1s despues). Tiene una cicatriz marron circular visible y un parche marron alargado; el modelo la ignoro. Revisar si es dano mecanico/insecto o sintoma real."
+    },
+    {
+      "annotation_id": 237,
+      "source_image_path": "CocoaMoniliaDataSet/cocoapods_images/m1/IMG_20240227_110322395.jpg",
+      "confidence": 0.9774422645568848,
+      "nota": "Mismo ejemplar que 238 (foto 1s antes). Misma marca visible sin reconocer por el modelo."
+    },
+    {
+      "annotation_id": 204,
+      "source_image_path": "CocoaMoniliaDataSet/cocoapods_images/h0/1728667862986.jpg",
+      "confidence": 0.9894499182701111,
+      "nota": "Sin lesion visible a simple vista."
+    },
+    {
+      "annotation_id": 650,
+      "source_image_path": "CocoaMoniliaDataSet/cocoapods_images/h0/IMG_20240928_105042667_HDR.jpg",
+      "confidence": 0.9870797991752625,
+      "nota": "Sin lesion visible a simple vista."
+    },
+    {
+      "annotation_id": 268,
+      "source_image_path": "CocoaMoniliaDataSet/cocoapods_images/m1/IMG_20240229_003936_195.jpg",
+      "confidence": 0.9673700332641602,
+      "nota": "Foto borrosa y mal encuadrada; dificil de evaluar por calidad de imagen, no solo por el sintoma."
+    },
+    {
+      "annotation_id": 127,
+      "source_image_path": "CocoaMoniliaDataSet/cocoapods_images/m1/20241011_142617.jpg",
+      "confidence": 0.9561840295791626,
+      "nota": "Color mas apagado que otros h0 revisados, pero sin lesion visible clara."
+    }
+  ]
+}
