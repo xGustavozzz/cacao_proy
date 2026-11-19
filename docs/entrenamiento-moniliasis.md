@@ -60,16 +60,34 @@ comprobado de lo que todavía no se puede presentar como resultado del modelo.
   listados (sin rutas absolutas) en
   `vision/reports/m1-confundido-con-h0-2026-11-18.json`.
 
+- **Segunda iteración: último bloque del backbone descongelado** (19 de
+  noviembre, `--unfreeze-last-block`). Se comparó primero solo con validación
+  (`--skip-test`): subió de 0.781 a 0.832 de `val_macro_f1` para
+  EfficientNet-B0, mejora clara y no ruido. Con esa configuración elegida
+  *antes* de mirar test, se hizo la evaluación final (única, como corresponde
+  a una configuración nueva): **accuracy 79.3%, F1 macro 0.787**, confianza
+  promedio subió de 0.745 a 0.866 (mucho mejor calibrado: al exigir 90% de
+  confianza, la abstención bajaría de 75.7% a 42.1%).
+- **Lo que esta iteración NO resolvió:** los falsos negativos `m1`→`h0` siguen
+  en 23 de 72 (31.9%), estadísticamente igual que antes (22 de 72, 30.6% — la
+  diferencia es ruido con tan pocas muestras). Mejorar la arquitectura no tocó
+  ese límite específico; es evidencia de que el problema ahí es de
+  información (pocos ejemplos de `m1`, o frontera visual genuinamente sutil),
+  no de capacidad del modelo. Reporte completo en
+  `vision/reports/baseline-2026-11-19-unfrozen.json`.
+
 ## Pendiente antes de integrar
 
-1. Conseguir revisión de un técnico/agrónomo sobre los 22 casos `m1`→`h0`:
+1. Conseguir revisión de un técnico/agrónomo sobre los casos `m1`→`h0`:
    confirmar si el síntoma es real pero sutil, o si la etiqueta del dataset es
-   cuestionable ahí.
-2. Decidir si este resultado (75.3% accuracy, 30.6% de falsos negativos en
-   `m1`) es *aceptable* para un primer uso con revisión humana obligatoria, o
-   si hace falta iterar (más épocas, descongelar capas del backbone, más
-   datos) antes de guardar un checkpoint.
-3. Solo si el resultado se declara aceptable, guardar checkpoint, hash, clases,
+   cuestionable ahí. Descongelar capas del backbone no lo resolvió.
+2. Diseñar el flujo de abstención: con esta configuración, un umbral de 90%
+   de confianza dejaría pasar automáticamente ~58% de los casos y mandaría el
+   resto a revisión humana. Falta acordar el umbral y el flujo con el equipo.
+3. Decidir si el resultado (79.3% accuracy, con el límite conocido en `m1`) es
+   *aceptable* para un primer uso con revisión humana obligatoria, o si hace
+   falta más datos de `m1` antes de guardar un checkpoint.
+4. Solo si el resultado se declara aceptable, guardar checkpoint, hash, clases,
    transformaciones, versión y ficha de límites; después acordar su contrato con
    backend y frontend.
 

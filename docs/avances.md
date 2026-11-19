@@ -1,5 +1,22 @@
 # Registro de avances
 
+## 19 de noviembre de 2026 — Segunda iteración: descongelar el último bloque (Gustavo)
+
+Se agregaron `--unfreeze-last-block` y `--skip-test` a `train_baseline.py`
+para poder experimentar comparando solo con validación, sin gastar la única
+mirada válida a test en cada intento. Descongelar el último bloque del
+backbone (además del cabezal) subió `val_macro_f1` de 0.781 a 0.832 para
+EfficientNet-B0; esa configuración se eligió con validación antes de evaluar
+test. Evaluación final: **accuracy 79.3%, F1 macro 0.787**, confianza
+promedio 0.866 (antes 0.745) — con mejor calibración, la abstención al 90%
+de confianza bajaría de 75.7% a 42.1%.
+
+El límite encontrado el 18 de noviembre no se movió: los falsos negativos
+`m1`→`h0` siguen en ~32% (23 de 72), igual dentro del margen de ruido que
+antes. Se concluye que mejorar la arquitectura no resuelve ese problema
+específico; probablemente haga falta más datos de `m1` o revisión experta.
+Ver [estado de entrenamiento](entrenamiento-moniliasis.md).
+
 ## 18 de noviembre de 2026 — Primer baseline entrenado y revisado (Gustavo)
 
 Se agregó `vision/scripts/train_baseline.py`: entrena solo el cabezal
