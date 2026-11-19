@@ -57,7 +57,7 @@ def main():
         split: [{"path": row["path"], "label_index": row["label_index"]} for row in rows]
         for split, rows in rows_by_split.items()
     }
-    model, _history, _best_val_f1, transform = train_candidate(
+    model, _history, _best_val_f1, transform, _trainable_count = train_candidate(
         build, weights, plain_rows, classes, args.epochs, args.lr, args.batch_size, CONFIG["seed"]
     )
 

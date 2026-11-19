@@ -139,12 +139,17 @@ def evaluate(model, loader, classes, measure_latency=False):
     return result
 
 
-def train_candidate(build, weights, rows_by_split, classes, epochs, lr, batch_size, seed):
+def train_candidate(
+    build, weights, rows_by_split, classes, epochs, lr, batch_size, seed, unfreeze_last_block=False
+):
     torch.manual_seed(seed)
     model = build(weights=weights)
     for parameter in model.parameters():
         parameter.requires_grad_(False)
     model.classifier[-1] = torch.nn.Linear(model.classifier[-1].in_features, len(classes))
+    if unfreeze_last_block:
+        for parameter in model.features[-1].parameters():
+            parameter.requires_grad_(True)
     model.eval()
     transform = weights.transforms()
     train_loader = DataLoader(
@@ -154,11 +159,14 @@ def train_candidate(build, weights, rows_by_split, classes, epochs, lr, batch_si
         generator=torch.Generator().manual_seed(seed),
     )
     val_loader = DataLoader(CropDataset(rows_by_split["val"], transform), batch_size=batch_size)
-    optimizer = torch.optim.Adam(model.classifier[-1].parameters(), lr=lr)
+    trainable_parameters = [p for p in model.parameters() if p.requires_grad]
+    optimizer = torch.optim.Adam(trainable_parameters, lr=lr)
     history = []
     best_state, best_val_f1 = None, -1.0
     for epoch in range(1, epochs + 1):
         model.classifier.train()
+        if unfreeze_last_block:
+            model.features[-1].train()
         running_loss, seen = 0.0, 0
         for images, labels in train_loader:
             optimizer.zero_grad()
@@ -180,10 +188,10 @@ def train_candidate(build, weights, rows_by_split, classes, epochs, lr, batch_si
         print(f"  {entry}", flush=True)
         if val_result["macro_f1"] > best_val_f1:
             best_val_f1 = val_result["macro_f1"]
-            best_state = copy.deepcopy(model.classifier[-1].state_dict())
-    model.classifier[-1].load_state_dict(best_state)
+            best_state = copy.deepcopy(model.state_dict())
+    model.load_state_dict(best_state)
     model.eval()
-    return model, history, best_val_f1, transform
+    return model, history, best_val_f1, transform, len(trainable_parameters)
 
 
 def main():
@@ -192,6 +200,17 @@ def main():
     parser.add_argument("--epochs", type=int, default=5)
     parser.add_argument("--lr", type=float, default=1e-3)
     parser.add_argument("--batch-size", type=int, default=16)
+    parser.add_argument(
+        "--unfreeze-last-block",
+        action="store_true",
+        help="Descongela el ultimo bloque del backbone ademas del cabezal (experimental).",
+    )
+    parser.add_argument(
+        "--skip-test",
+        action="store_true",
+        help="No evaluar test. Usar mientras se experimenta con epocas/descongelado,"
+        " para no gastar la unica mirada valida a test en cada intento.",
+    )
     args = parser.parse_args()
 
     torch.set_num_threads(4)
@@ -203,15 +222,24 @@ def main():
         "lr": args.lr,
         "batch_size": args.batch_size,
         "seed": CONFIG["seed"],
+        "unfreeze_last_block": args.unfreeze_last_block,
         "split_sizes": {split: len(rows) for split, rows in rows_by_split.items()},
-        "optimizer": "Adam sobre el ultimo Linear del cabezal; backbone congelado.",
+        "optimizer": "Adam sobre los parametros con requires_grad=True"
+        + (
+            " (cabezal + ultimo bloque del backbone)."
+            if args.unfreeze_last_block
+            else " (solo cabezal; backbone congelado)."
+        ),
     }
 
     per_candidate = {}
     trained = {}
     for name, build, weights in CANDIDATES:
-        print(f"Entrenando cabezal sobre {name} (backbone congelado)...", flush=True)
-        model, history, best_val_f1, transform = train_candidate(
+        scope = (
+            "cabezal + ultimo bloque" if args.unfreeze_last_block else "cabezal, backbone congelado"
+        )
+        print(f"Entrenando {name} ({scope})...", flush=True)
+        model, history, best_val_f1, transform, trainable_count = train_candidate(
             build,
             weights,
             rows_by_split,
@@ -220,35 +248,45 @@ def main():
             args.lr,
             args.batch_size,
             CONFIG["seed"],
+            args.unfreeze_last_block,
         )
-        per_candidate[name] = {"history": history, "best_val_macro_f1": best_val_f1}
+        per_candidate[name] = {
+            "history": history,
+            "best_val_macro_f1": best_val_f1,
+            "trainable_parameter_tensors": trainable_count,
+        }
         trained[name] = (model, transform)
         print(json.dumps({name: per_candidate[name]}, indent=2, ensure_ascii=False), flush=True)
 
     winner = max(per_candidate, key=lambda name: per_candidate[name]["best_val_macro_f1"])
-    model, transform = trained[winner]
-    test_loader = DataLoader(
-        CropDataset(rows_by_split["test"], transform), batch_size=args.batch_size
-    )
-    test_result = evaluate(model, test_loader, classes, measure_latency=True)
-
     report = {
         "checked_at": datetime.now(UTC).isoformat(),
         "classes": classes,
         "budget": budget,
         "candidates": per_candidate,
         "selected_by_validation": winner,
-        "test_evaluation_single_use": test_result,
+        "test_evaluation_single_use": None,
         "limits": [
-            "Seleccion y entrenamiento usan solo train/val; test se evalua una unica vez aqui.",
+            "Seleccion y entrenamiento usan solo train/val; test se evalua una unica vez, no en"
+            " cada experimento.",
             "max_prob_mean y abstention_rate_if_threshold son diagnosticos exploratorios,",
             "no una politica de abstencion acordada con el equipo.",
             "Una evaluacion interna en este equipo no demuestra funcionamiento en campo.",
             "h0 significa sin sintomas visibles; no certifica ausencia de infeccion.",
         ],
     }
+    if not args.skip_test:
+        model, transform = trained[winner]
+        test_loader = DataLoader(
+            CropDataset(rows_by_split["test"], transform), batch_size=args.batch_size
+        )
+        report["test_evaluation_single_use"] = evaluate(
+            model, test_loader, classes, measure_latency=True
+        )
+
     destination = ROOT / "reports" / args.mode
-    write_json(destination / "baseline-training.json", report)
+    suffix = "-skip-test" if args.skip_test else ""
+    write_json(destination / f"baseline-training{suffix}.json", report)
     print(json.dumps(report, indent=2, ensure_ascii=False))
     return 0
 
