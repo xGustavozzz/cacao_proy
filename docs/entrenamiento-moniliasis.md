@@ -76,20 +76,36 @@ comprobado de lo que todavía no se puede presentar como resultado del modelo.
   no de capacidad del modelo. Reporte completo en
   `vision/reports/baseline-2026-11-19-unfrozen.json`.
 
+- **Calibración de umbral de confianza** (19 de noviembre,
+  `calibrate_and_checkpoint.py`): se midió, para 10 umbrales entre 0.50 y
+  0.95, cuántos `m1` reales quedarían aceptados automáticamente (sin revisión)
+  y mal etiquetados como `h0`. **El número no baja de 6 de 72 (8.3%) ni
+  exigiendo 95% de confianza** — hay un grupo de casos donde el modelo está
+  seguro y se equivoca; ningún umbral de confianza los atrapa. Checkpoint
+  guardado localmente (`data/vision/.../checkpoints/`, fuera de Git) con
+  metadatos; resumen en `vision/reports/threshold-tradeoff-2026-11-19.json` y
+  `vision/reports/checkpoint-2026-11-19.json`.
+
+## Decisión (19 de noviembre, Gustavo)
+
+**No se integra este modelo en la aplicación.** Un umbral de confianza no es
+suficiente red de seguridad: demostramos que deja pasar sin alerta ~8% de
+casos de síntoma temprano como si fueran sanos. Para un sistema de detección
+temprana, ese riesgo no es aceptable incluso con revisión humana parcial.
+
+Se cierra esta ronda de experimentación de arquitectura (congelado y último
+bloque descongelado no tocan este límite). El checkpoint queda guardado como
+evidencia de investigación reproducible, no como artefacto listo para
+backend/frontend.
+
 ## Pendiente antes de integrar
 
-1. Conseguir revisión de un técnico/agrónomo sobre los casos `m1`→`h0`:
-   confirmar si el síntoma es real pero sutil, o si la etiqueta del dataset es
-   cuestionable ahí. Descongelar capas del backbone no lo resolvió.
-2. Diseñar el flujo de abstención: con esta configuración, un umbral de 90%
-   de confianza dejaría pasar automáticamente ~58% de los casos y mandaría el
-   resto a revisión humana. Falta acordar el umbral y el flujo con el equipo.
-3. Decidir si el resultado (79.3% accuracy, con el límite conocido en `m1`) es
-   *aceptable* para un primer uso con revisión humana obligatoria, o si hace
-   falta más datos de `m1` antes de guardar un checkpoint.
-4. Solo si el resultado se declara aceptable, guardar checkpoint, hash, clases,
-   transformaciones, versión y ficha de límites; después acordar su contrato con
-   backend y frontend.
+1. Conseguir más fotos etiquetadas de `m1`, o revisión de un técnico/agrónomo
+   sobre los casos confundidos — el límite es de información, no de modelo.
+2. Repetir esta evaluación cuando haya más datos o etiquetas revisadas, antes
+   de volver a considerar un umbral de confianza como red de seguridad.
+3. Solo si un resultado futuro se declara aceptable, acordar contrato,
+   versión y ficha de límites con backend y frontend antes de integrar.
 
 ## Comandos para reproducir
 

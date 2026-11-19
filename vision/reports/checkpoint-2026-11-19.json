@@ -1,0 +1,21 @@
+{
+  "config_name": "efficientnet_b0-unfrozen-last-block",
+  "classes": [
+    "h0",
+    "m1",
+    "m2",
+    "m3"
+  ],
+  "preprocessing": "ImageClassification(\n    crop_size=[224]\n    resize_size=[256]\n    mean=[0.485, 0.456, 0.406]\n    std=[0.229, 0.224, 0.225]\n    interpolation=InterpolationMode.BICUBIC\n)",
+  "created_at": "2026-11-19T15:19:06.226252+00:00",
+  "weights_file": "efficientnet_b0-unfrozen-last-block.pt",
+  "status": "experimental_no_integrado",
+  "note": "No es un checkpoint evaluado para produccion. No se integro en backend/frontend ni se acordo contrato. No subir weights_file a Git.",
+  "architecture": "efficientnet_b0",
+  "unfreeze_last_block": true,
+  "epochs": 5,
+  "lr": 0.001,
+  "batch_size": 16,
+  "trainable_parameter_tensors": 5,
+  "best_val_macro_f1": 0.8320797487782221
+}

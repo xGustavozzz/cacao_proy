@@ -199,6 +199,34 @@ agronómico que revise fotos concretas, no solo una cifra agregada. Resumen
 sin rutas absolutas en
 `vision/reports/m1-confundido-con-h0-2026-11-18.json`.
 
+## Segunda iteración y decisión de no integrar (19 de noviembre)
+
+```powershell
+.\vision\.venv\Scripts\python.exe vision/scripts/train_baseline.py --unfreeze-last-block --skip-test
+.\vision\.venv\Scripts\python.exe vision/scripts/calibrate_and_checkpoint.py --unfreeze-last-block
+```
+
+El primero compara descongelar el último bloque del backbone contra el
+congelado, mirando solo validación (`--skip-test`, para no gastar la única
+evaluación de test en cada experimento). Mejoró `val_macro_f1` de 0.781 a
+0.832; con esa configuración elegida, la evaluación única de test dio
+accuracy 79.3% y F1 macro 0.787 — mejor en general, pero el problema
+específico `m1`→`h0` no se movió (sigue en ~32%).
+
+El segundo (`calibrate_and_checkpoint.py`) reentrena esa configuración,
+mide cuántos `m1` reales quedarían aceptados automáticamente (sin revisión)
+y mal etiquetados como `h0` para 10 umbrales de confianza, y guarda el
+checkpoint en `data/vision/cocoamonilia/checkpoints/` (fuera de Git).
+Resultado: ese número no baja de 6 de 72 (8.3%) ni al 95% de confianza —
+el modelo está seguro y se equivoca en esos casos; ningún umbral los filtra.
+
+**Decisión: no se integra este modelo en la aplicación.** El checkpoint queda
+como evidencia de investigación reproducible, no como artefacto de
+producción. Resúmenes sin rutas absolutas en
+`vision/reports/baseline-2026-11-19-unfrozen.json`,
+`vision/reports/threshold-tradeoff-2026-11-19.json` y
+`vision/reports/checkpoint-2026-11-19.json`.
+
 ## Descargar o recuperar los datos en otro equipo
 
 ```powershell

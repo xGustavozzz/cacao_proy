@@ -1,5 +1,24 @@
 # Registro de avances
 
+## 19 de noviembre de 2026 (tarde) — Calibración de umbral y decisión de no integrar (Gustavo)
+
+Se agregó `vision/scripts/calibrate_and_checkpoint.py`: reentrena de forma
+determinista la configuración elegida (EfficientNet-B0, último bloque
+descongelado), mide en test, para 10 umbrales de confianza entre 0.50 y 0.95,
+cuántos casos reales de `m1` quedarían aceptados automáticamente y mal
+etiquetados como `h0`, y guarda el checkpoint resultante localmente (fuera de
+Git, marcado como experimental).
+
+Resultado: el número de `m1` peligrosos que pasan sin alerta no baja de 6 de
+72 (8.3%) ni exigiendo 95% de confianza — hay casos donde el modelo está
+seguro y se equivoca, y ningún umbral los atrapa. **Decisión: no se integra
+este modelo en la aplicación.** El riesgo de falsos negativos silenciosos en
+detección temprana no es aceptable, ni siquiera con un umbral alto como red
+de seguridad. Se cierra esta ronda de experimentación de arquitectura; el
+camino para seguir es conseguir más datos o etiquetas revisadas de `m1`, no
+seguir ajustando el modelo. Ver
+[estado de entrenamiento](entrenamiento-moniliasis.md).
+
 ## 19 de noviembre de 2026 — Segunda iteración: descongelar el último bloque (Gustavo)
 
 Se agregaron `--unfreeze-last-block` y `--skip-test` a `train_baseline.py`
