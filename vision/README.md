@@ -36,6 +36,9 @@ Leer los [hallazgos](../docs/preparacion-clasificador.md), la
   mantenido sobre la imagen ya orientada por EXIF (confirmado al 100% en los
   casos no ambiguos: COCO registra el bbox en el espacio orientado, no en el
   del sensor). No reescala ni aumenta la imagen.
+- `scripts/train_baseline.py`: entrena solo el cabezal (backbone EfficientNet-B0
+  o MobileNetV3 Small congelado) sobre los recortes, compara ambos candidatos
+  con validación y evalúa el ganador una única vez sobre test.
 - `reports/preparacion-2026-11-02.json`: evidencia resumida de la muestra inicial.
 - `reports/manifest-2026-11-16.json`: resumen (sin rutas de archivo) del
   manifiesto de grupos/splits generado sobre el dataset completo.
@@ -159,6 +162,26 @@ Para cada anotación mantenida en el manifiesto: abre la foto, aplica
 fallos**, repartidos 1.420/304/304 en train/val/test. El encuadre exacto
 (margen 0) todavía no está acordado con backend/frontend como el que usará la
 app; puede cambiar antes de entrenar el baseline.
+
+## Entrenar el primer baseline (backbone congelado)
+
+```powershell
+.\vision\.venv\Scripts\python.exe vision/scripts/train_baseline.py --mode full
+```
+
+Para EfficientNet-B0 y MobileNetV3 Small (pesos ImageNet ya en
+`data/vision/torch-cache/`, sin red): congela el backbone, entrena solo el
+cabezal (`Linear` nuevo de 4 salidas) sobre `train`, evalúa en `val` cada época
+e imprime el progreso. Elige el candidato con mejor `val_macro_f1` y **evalúa
+test una única vez**, solo para ese candidato: matriz de confusión, precisión,
+recall y F1 por clase, soporte, latencia de inferencia en CPU y diagnósticos de
+abstención exploratorios (no es una política acordada). Parámetros opcionales:
+`--epochs` (5), `--lr` (1e-3), `--batch-size` (16). Reporte completo en
+`data/vision/cocoamonilia/reports/full/baseline-training.json` (fuera de Git).
+
+Esto todavía no es un checkpoint evaluado para integrar en la app: falta
+decidir, con el resultado real en mano, si es aceptable antes de guardarlo con
+hash, clases, transformaciones y ficha de límites.
 
 ## Descargar o recuperar los datos en otro equipo
 

@@ -56,14 +56,16 @@ comprobado de lo que todavía no se puede presentar como resultado del modelo.
 
 ## Comando inmediato
 
-Desde la raíz del repositorio:
+Desde la raíz del repositorio (listo para ejecutar; aún sin resultado
+registrado):
 
 ```powershell
-.\vision\.venv\Scripts\python.exe vision/scripts/build_crops.py --mode full
+.\vision\.venv\Scripts\python.exe vision/scripts/train_baseline.py --mode full
 ```
 
-Reproduce los recortes ya generados a partir del manifiesto. No entrena ni
-modifica FastAPI, Angular o MongoDB.
+Entrena solo el cabezal de cada candidato sobre los recortes, imprime el
+progreso por época, elige por `val_macro_f1` y evalúa test una única vez para
+el ganador. No modifica FastAPI, Angular o MongoDB.
 
 ## Límites actuales
 
