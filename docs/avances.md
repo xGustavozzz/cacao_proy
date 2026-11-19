@@ -1,5 +1,25 @@
 # Registro de avances
 
+## 19 de noviembre de 2026 (noche, más tarde aún) — Integración al backend, apagada por defecto (Gustavo pidió integrar)
+
+`backend/app/vision/predictor.py` carga el checkpoint real
+(`efficientnet_b0-unfrozen-last-block-augment`) y clasifica cuando
+`VISION_MODEL_PATH` está configurado y `torch`/`torchvision` instalados en
+ese entorno; sin eso, el comportamiento es idéntico al de antes
+(`pendiente_modelo`) y las pruebas existentes no cambian. El contrato gana
+`revision_requerida: true` (siempre, con o sin modelo), documentado en
+[backend-api-guide.md](backend-api-guide.md). Se verificó la carga real del
+checkpoint (no solo con mocks) contra una foto de test real. Se evaluó
+primero usar un reimplementación con PIL/numpy puro para evitar instalar
+`torch` en el backend, pero no coincidía exactamente con el preprocesamiento
+de entrenamiento (diferencia de hasta 1.19 en píxeles normalizados) — se
+descartó para no arriesgar precisión real por ahorrar una dependencia.
+
+**No está activo en ningún entorno real todavía** — falta decidir con el
+equipo si el 5.6% residual es aceptable, y con José cómo se muestra
+`revision_requerida` en pantalla. Ver
+[estado de entrenamiento](entrenamiento-moniliasis.md).
+
 ## 19 de noviembre de 2026 (noche, más tarde) — Aumento de datos: mejor checkpoint (Gustavo pidió usar mejor criterio técnico disponible)
 
 Se agregó `--augment` (flip horizontal, rotación leve, color jitter sobre

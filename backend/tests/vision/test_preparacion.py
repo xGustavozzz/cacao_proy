@@ -149,6 +149,7 @@ def test_analysis_returns_exact_pending_contract_and_independent_results():
             "modelo_version": None,
             "mensaje": "Imagen validada. Modelo de detección pendiente de integrar.",
             "orientativo": True,
+            "revision_requerida": True,
         },
     }
     assert analyze_image(data) == expected

@@ -17,6 +17,7 @@ class Settings(BaseSettings):
     mongodb_uri: str = "mongodb://127.0.0.1:27017"
     mongodb_database: str = "cacao"
     storage_dir: Path = Path(__file__).resolve().parents[1] / "storage" / "images"
+    vision_model_path: Path | None = None
 
     model_config = SettingsConfigDict(
         env_file=Path(__file__).resolve().parents[1] / ".env",

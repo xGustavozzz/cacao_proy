@@ -144,7 +144,23 @@ confianza) — esta documentación lo deja explícito para que cualquier uso
 futuro del checkpoint se haga con ese límite conocido, no asumiendo precisión
 perfecta.
 
-## Pendiente antes de integrar
+## Integración al backend (19 de noviembre, noche)
+
+`backend/app/vision/predictor.py` ya puede cargar este checkpoint y
+clasificar de verdad, **pero queda apagado por defecto**: solo se activa si
+se configura `VISION_MODEL_PATH` (ver `.env.example` del backend) y se
+instala `torch`/`torchvision` en ese entorno — sin eso, el comportamiento es
+exactamente el de antes (`pendiente_modelo`), así que ningún despliegue
+existente cambia solo. El contrato de la API gana el campo
+`revision_requerida`, que es **siempre `true`** (con o sin modelo real): el
+código mismo documenta que ninguna evaluación elimina el riesgo. Detalle del
+contrato en [backend-api-guide.md](backend-api-guide.md).
+
+Esto es código funcional y probado (incluida una verificación real contra el
+checkpoint, aparte de las pruebas con mocks), no una decisión de que esté
+listo para usuarios reales. Sigue pendiente lo de abajo.
+
+## Pendiente antes de activarlo en producción
 
 1. Conseguir más fotos etiquetadas de `m1`, o revisión de un técnico/agrónomo
    sobre los casos confundidos — sigue siendo la única vía para cerrar el
@@ -152,11 +168,11 @@ perfecta.
 2. Específicamente: confirmar si la marca visible en el ejemplar 237/238 es
    moniliasis o daño no relacionado (posible etiqueta cuestionable del
    dataset de origen).
-3. Acordar con el equipo si el 5.6% residual es un riesgo aceptable con
-   revisión humana obligatoria para esta primera versión, antes de considerar
-   integrarlo.
-4. Si se acuerda integrar, definir contrato, versión y ficha de límites con
-   backend y frontend usando este checkpoint como base.
+3. Acordar con José cómo se muestra `revision_requerida` en pantalla — el
+   backend ya lo expone, pero nada en el frontend lo usa todavía.
+4. Decidir con el equipo si el 5.6% residual es un riesgo aceptable para una
+   primera versión con revisión humana obligatoria antes de activar
+   `VISION_MODEL_PATH` en un entorno que usuarios reales puedan ver.
 
 ## Comandos para reproducir
 
