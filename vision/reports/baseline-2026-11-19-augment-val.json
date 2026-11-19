@@ -1,0 +1,106 @@
+{
+  "checked_at": "2026-11-19T16:43:25.664192+00:00",
+  "classes": [
+    "h0",
+    "m1",
+    "m2",
+    "m3"
+  ],
+  "budget": {
+    "epochs": 5,
+    "lr": 0.001,
+    "batch_size": 16,
+    "seed": 20261102,
+    "unfreeze_last_block": true,
+    "augment": true,
+    "split_sizes": {
+      "val": 304,
+      "train": 1420,
+      "test": 304
+    },
+    "optimizer": "Adam sobre los parametros con requires_grad=True (cabezal + ultimo bloque del backbone)."
+  },
+  "candidates": {
+    "efficientnet_b0": {
+      "history": [
+        {
+          "epoch": 1,
+          "train_loss": 0.7538476876809563,
+          "val_macro_f1": 0.7748178004981888,
+          "val_accuracy": 0.7828947368421053
+        },
+        {
+          "epoch": 2,
+          "train_loss": 0.4750326099530072,
+          "val_macro_f1": 0.8011513823011149,
+          "val_accuracy": 0.8026315789473685
+        },
+        {
+          "epoch": 3,
+          "train_loss": 0.3371357673490551,
+          "val_macro_f1": 0.8226114032537942,
+          "val_accuracy": 0.8256578947368421
+        },
+        {
+          "epoch": 4,
+          "train_loss": 0.2911362753787511,
+          "val_macro_f1": 0.8284834942009223,
+          "val_accuracy": 0.8289473684210527
+        },
+        {
+          "epoch": 5,
+          "train_loss": 0.22174144311689994,
+          "val_macro_f1": 0.843483164983165,
+          "val_accuracy": 0.8453947368421053
+        }
+      ],
+      "best_val_macro_f1": 0.843483164983165,
+      "trainable_parameter_tensors": 5
+    },
+    "mobilenet_v3_small": {
+      "history": [
+        {
+          "epoch": 1,
+          "train_loss": 0.8141029321811568,
+          "val_macro_f1": 0.7022703174848648,
+          "val_accuracy": 0.7203947368421053
+        },
+        {
+          "epoch": 2,
+          "train_loss": 0.5519462456165904,
+          "val_macro_f1": 0.7661638766698258,
+          "val_accuracy": 0.7664473684210527
+        },
+        {
+          "epoch": 3,
+          "train_loss": 0.444704742582751,
+          "val_macro_f1": 0.7838323942902866,
+          "val_accuracy": 0.7796052631578947
+        },
+        {
+          "epoch": 4,
+          "train_loss": 0.3932608444925765,
+          "val_macro_f1": 0.7999908020217713,
+          "val_accuracy": 0.7960526315789473
+        },
+        {
+          "epoch": 5,
+          "train_loss": 0.3258959758239733,
+          "val_macro_f1": 0.8235499337484125,
+          "val_accuracy": 0.8223684210526315
+        }
+      ],
+      "best_val_macro_f1": 0.8235499337484125,
+      "trainable_parameter_tensors": 5
+    }
+  },
+  "selected_by_validation": "efficientnet_b0",
+  "test_evaluation_single_use": null,
+  "limits": [
+    "Seleccion y entrenamiento usan solo train/val; test se evalua una unica vez, no en cada experimento.",
+    "max_prob_mean y abstention_rate_if_threshold son diagnosticos exploratorios,",
+    "no una politica de abstencion acordada con el equipo.",
+    "Una evaluacion interna en este equipo no demuestra funcionamiento en campo.",
+    "h0 significa sin sintomas visibles; no certifica ausencia de infeccion."
+  ]
+}

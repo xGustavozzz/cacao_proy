@@ -1,5 +1,20 @@
 # Registro de avances
 
+## 19 de noviembre de 2026 (noche, más tarde) — Aumento de datos: mejor checkpoint (Gustavo pidió usar mejor criterio técnico disponible)
+
+Se agregó `--augment` (flip horizontal, rotación leve, color jitter sobre
+`train`) a `train_baseline.py` y `calibrate_and_checkpoint.py`. Elegido con
+validación (`val_macro_f1` 0.832 → 0.843, sin sobreajuste), la evaluación
+final de test dio accuracy ≈83.9% (antes 79.3%) y el piso de `m1`→`h0` que
+ningún umbral filtra bajó de 6 a **4 de 72 (5.6%)**. Mejora real, no
+cosmética — pero no elimina el riesgo: a ese umbral (0.95) la cobertura
+automática es solo 56%.
+
+Checkpoint final: `efficientnet_b0-unfrozen-last-block-augment.pt` (local).
+Gustavo asume la decisión sobre esta etapa; la documentación deja explícito
+el 5.6% residual para que ningún uso futuro del checkpoint asuma precisión
+perfecta. Ver [estado de entrenamiento](entrenamiento-moniliasis.md).
+
 ## 19 de noviembre de 2026 (noche) — Revisión visual de los 6 casos críticos (Claude, a pedido de Gustavo)
 
 Revisión visual descriptiva (no experta, no sustituye criterio agronómico) de

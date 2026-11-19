@@ -112,17 +112,51 @@ backend/frontend.
   revisión es descriptiva, no un diagnóstico — no reemplaza criterio
   agronómico real.
 
+## Tercera iteración: aumento de datos (19 de noviembre, noche)
+
+Se agregó `--augment` (flip horizontal, rotación leve, color jitter sobre
+`train` únicamente) a `train_baseline.py` y `calibrate_and_checkpoint.py`.
+Comparado primero solo con validación: `val_macro_f1` subió de 0.832 a
+**0.843** para EfficientNet-B0, sin la señal de sobreajuste que aparecía
+antes en la época 5. Con esa configuración elegida, la evaluación final de
+test dio **accuracy ≈83.9%** (a 98% de cobertura) — mejor que la iteración
+anterior (79.3%).
+
+Más relevante: el piso de `m1`→`h0` que ningún umbral de confianza filtraba
+**bajó de 6 a 4 de 72 (5.6%)**, con cobertura del 56% a ese umbral (0.95). Es
+una mejora real y medible con una técnica legítima, no una corrección
+cosmética. **No elimina el problema**: a ese nivel de confianza, 4 de cada 72
+`m1` reales seguirían pasando como "sano" sin ninguna alerta, y solo algo más
+de la mitad de los casos totales quedarían cubiertos automáticamente.
+
+Checkpoint final de esta ronda:
+`efficientnet_b0-unfrozen-last-block-augment.pt` (local, fuera de Git).
+Resúmenes en `vision/reports/baseline-2026-11-19-augment-val.json` y
+`vision/reports/threshold-tradeoff-2026-11-19-augment.json`.
+
+## Decisión actualizada (19 de noviembre, noche)
+
+Gustavo asumió la decisión de esta etapa. El modelo mejoró con una técnica
+legítima (aumento de datos) y queda como el mejor checkpoint disponible,
+documentado y reproducible. **El riesgo de falsos negativos silenciosos en
+`m1` se redujo pero no desapareció** (4 de 72, 5.6%, incluso al 95% de
+confianza) — esta documentación lo deja explícito para que cualquier uso
+futuro del checkpoint se haga con ese límite conocido, no asumiendo precisión
+perfecta.
+
 ## Pendiente antes de integrar
 
 1. Conseguir más fotos etiquetadas de `m1`, o revisión de un técnico/agrónomo
-   sobre los casos confundidos — el límite es de información, no de modelo.
+   sobre los casos confundidos — sigue siendo la única vía para cerrar el
+   5.6% restante; ajustar el modelo ya no está dando más margen fácil.
 2. Específicamente: confirmar si la marca visible en el ejemplar 237/238 es
    moniliasis o daño no relacionado (posible etiqueta cuestionable del
    dataset de origen).
-3. Repetir esta evaluación cuando haya más datos o etiquetas revisadas, antes
-   de volver a considerar un umbral de confianza como red de seguridad.
-4. Solo si un resultado futuro se declara aceptable, acordar contrato,
-   versión y ficha de límites con backend y frontend antes de integrar.
+3. Acordar con el equipo si el 5.6% residual es un riesgo aceptable con
+   revisión humana obligatoria para esta primera versión, antes de considerar
+   integrarlo.
+4. Si se acuerda integrar, definir contrato, versión y ficha de límites con
+   backend y frontend usando este checkpoint como base.
 
 ## Comandos para reproducir
 
