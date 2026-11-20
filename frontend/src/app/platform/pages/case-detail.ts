@@ -3,6 +3,7 @@ import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
+import { etiquetaCategoria } from '../../utils/resultado';
 import { PlatformApi } from '../api.service';
 import { Evidence, FollowupCase, Page } from '../models';
 import { SessionService } from '../session.service';
@@ -15,6 +16,7 @@ import { ViewState } from '../view-state';
 export class CaseDetailPage extends ViewState {
   private readonly api = inject(PlatformApi);
   readonly session = inject(SessionService);
+  readonly etiquetaCategoria = etiquetaCategoria;
   private readonly id = inject(ActivatedRoute).snapshot.paramMap.get('id') ?? '';
   readonly data = signal<FollowupCase | null>(null);
   readonly evidence = signal<Evidence[]>([]);

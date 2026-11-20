@@ -123,8 +123,20 @@ dd {
   font-weight: 700;
 }
 
+.revision-requerida {
+  display: inline-block;
+  margin: 0 0 10px 8px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid #d9c9a4;
+  background: #fbf6e9;
+  color: #6b5a28;
+  font-size: 12px;
+  font-weight: 700;
+}
+
 .detalle-tecnico {
-  margin: 0;
+  margin: 0 0 6px;
   color: #65705f;
   font-size: 13px;
 }

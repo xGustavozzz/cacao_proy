@@ -1,16 +1,22 @@
+/** Estados posibles del análisis devuelto por la API de visión. */
+export type EstadoResultadoVision =
+  'pendiente_modelo' | 'clasificado' | 'completado' | (string & {});
+
 /**
  * Resultado del análisis de la imagen.
  *
- * Mientras no exista un modelo de visión validado, el único estado posible
- * es `pendiente_modelo` y las propiedades de clasificación permanecen en
- * `null`. El estado `completado` queda reservado para una integración futura
- * con un modelo real y su mapeo de clases documentado.
+ * Con `VISION_MODEL_PATH` apagado el backend devuelve `pendiente_modelo` y los
+ * campos de clasificación permanecen en `null`. Cuando el clasificador real
+ * está activo devuelve `clasificado` con `categoria`, `puntuacion`,
+ * `modelo_version` y `revision_requerida: true` (siempre como sugerencia
+ * orientativa sujeta a revisión humana).
  */
 export interface ResultadoVision {
-  estado: 'pendiente_modelo';
-  categoria: null;
-  puntuacion: null;
-  modelo_version: null;
+  estado: EstadoResultadoVision;
+  categoria: string | null;
+  puntuacion: number | null;
+  modelo_version: string | null;
   mensaje: string;
   orientativo: boolean;
+  revision_requerida?: boolean;
 }

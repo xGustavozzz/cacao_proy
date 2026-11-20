@@ -9,6 +9,7 @@ import { AvisosService } from '../../services/avisos.service';
 import { ObservacionesService } from '../../services/observaciones.service';
 import { mensajeDeError } from '../../utils/errores-api';
 import { FechasService } from '../../utils/fechas';
+import { etiquetaCategoria, etiquetaEstado, formatearPuntuacion } from '../../utils/resultado';
 
 type EstadoDetalle = 'cargando' | 'listo' | 'no-encontrado' | 'error';
 
@@ -37,6 +38,10 @@ export class DetalleObservacion implements OnInit {
   protected readonly mensajeError = signal('');
   /** Confirmación mostrada cuando se llega desde un registro exitoso. */
   protected readonly recienCreada = signal(false);
+
+  protected readonly etiquetaEstado = etiquetaEstado;
+  protected readonly etiquetaCategoria = etiquetaCategoria;
+  protected readonly formatearPuntuacion = formatearPuntuacion;
 
   ngOnInit(): void {
     // La confirmación solo aparece si se llega desde un registro exitoso.
