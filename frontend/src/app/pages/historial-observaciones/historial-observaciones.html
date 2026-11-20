@@ -87,7 +87,18 @@
                     {{ observacion.parcela.codigo }} · {{ observacion.parcela.nombre }}
                   </p>
                   <p class="resultado">{{ observacion.resultado.mensaje }}</p>
-                  <p class="etiqueta">{{ etiquetaEstado(observacion.resultado.estado) }}</p>
+                  <p class="etiqueta">
+                    {{ etiquetaEstado(observacion.resultado.estado) }}
+                    @if (observacion.resultado.categoria) {
+                      · {{ etiquetaCategoria(observacion.resultado.categoria) }}
+                    }
+                    @if (observacion.resultado.puntuacion !== null) {
+                      · {{ formatearPuntuacion(observacion.resultado.puntuacion) }}
+                    }
+                    @if (observacion.resultado.revision_requerida) {
+                      · Revisión humana obligatoria
+                    }
+                  </p>
                 </div>
               </a>
             </li>

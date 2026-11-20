@@ -86,7 +86,10 @@
                 {{
                   r.analisis.estado === 'pendiente_modelo'
                     ? 'modelo pendiente de integrar'
-                    : 'consultar la observación'
+                    : r.analisis.categoria
+                      ? etiquetaCategoria(r.analisis.categoria) +
+                        ' (orientativo, revisión humana obligatoria)'
+                      : 'consultar la observación'
                 }}. La valoración humana se conserva por separado.</small
               >
             </article>

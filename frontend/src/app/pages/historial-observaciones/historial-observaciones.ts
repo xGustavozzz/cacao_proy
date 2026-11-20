@@ -12,7 +12,7 @@ import { ObservacionesService, TAMANO_PAGINA } from '../../services/observacione
 import { ParcelasService } from '../../services/parcelas.service';
 import { mensajeDeError } from '../../utils/errores-api';
 import { FechasService } from '../../utils/fechas';
-import { etiquetaEstado } from '../../utils/resultado';
+import { etiquetaCategoria, etiquetaEstado, formatearPuntuacion } from '../../utils/resultado';
 
 type EstadoCarga = 'inicial' | 'cargando' | 'listo' | 'error';
 
@@ -79,6 +79,9 @@ export class HistorialObservaciones implements OnInit {
   protected etiquetaEstado(estado: string): string {
     return etiquetaEstado(estado);
   }
+
+  protected readonly etiquetaCategoria = etiquetaCategoria;
+  protected readonly formatearPuntuacion = formatearPuntuacion;
 
   /** Aplica los filtros: valida el rango y siempre vuelve a la página 1. */
   protected aplicarFiltros(): void {

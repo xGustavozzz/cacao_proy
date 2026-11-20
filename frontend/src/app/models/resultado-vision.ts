@@ -1,9 +1,6 @@
 /** Estados posibles del análisis devuelto por la API de visión. */
 export type EstadoResultadoVision =
-  | 'pendiente_modelo'
-  | 'clasificado'
-  | 'completado'
-  | (string & {});
+  'pendiente_modelo' | 'clasificado' | 'completado' | (string & {});
 
 /**
  * Resultado del análisis de la imagen.

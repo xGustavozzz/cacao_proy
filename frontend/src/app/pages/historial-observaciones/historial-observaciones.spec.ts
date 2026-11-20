@@ -41,7 +41,11 @@ describe('HistorialObservaciones', () => {
     },
   };
 
-  const respuesta = (items: Observacion[], total = items.length, page = 1): RespuestaObservaciones => ({
+  const respuesta = (
+    items: Observacion[],
+    total = items.length,
+    page = 1,
+  ): RespuestaObservaciones => ({
     items,
     total,
     page,
@@ -74,9 +78,7 @@ describe('HistorialObservaciones', () => {
 
   function consultaInicial(items: Observacion[] = [], total = 0, page = 1): void {
     responderParcelas();
-    http
-      .expectOne((req) => req.url === '/api/observaciones')
-      .flush(respuesta(items, total, page));
+    http.expectOne((req) => req.url === '/api/observaciones').flush(respuesta(items, total, page));
   }
 
   it('carga el historial y muestra fecha, parcela y estado del resultado', async () => {
@@ -222,9 +224,7 @@ describe('HistorialObservaciones', () => {
 
   it('distingue un fallo de conexión de una lista vacía', async () => {
     responderParcelas();
-    http
-      .expectOne((req) => req.url === '/api/observaciones')
-      .error(new ProgressEvent('error'));
+    http.expectOne((req) => req.url === '/api/observaciones').error(new ProgressEvent('error'));
     await fixture.whenStable();
     fixture.detectChanges();
 
@@ -264,5 +264,29 @@ describe('HistorialObservaciones', () => {
     const enlace: HTMLAnchorElement = fixture.nativeElement.querySelector('.item');
     expect(enlace).toBeTruthy();
     expect(enlace.textContent).toContain('PAR-001');
+  });
+
+  it('muestra categoría sugerida, confianza y revisión obligatoria en registros clasificados', async () => {
+    const observacionClasificada: Observacion = {
+      ...observacion,
+      resultado: {
+        estado: 'clasificado',
+        categoria: 'm1',
+        puntuacion: 0.839,
+        modelo_version: 'efficientnet_b0-unfrozen-last-block-augment',
+        mensaje: 'Resultado orientativo de un modelo experimental.',
+        orientativo: true,
+        revision_requerida: true,
+      },
+    };
+
+    consultaInicial([observacionClasificada], 1);
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(texto()).toContain('Estado: clasificado');
+    expect(texto()).toContain('m1 · Síntoma temprano (m1)');
+    expect(texto()).toContain('83.9 %');
+    expect(texto()).toContain('Revisión humana obligatoria');
   });
 });

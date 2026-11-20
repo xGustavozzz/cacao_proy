@@ -26,4 +26,4 @@ Entrenamiento o activación automática de `VISION_MODEL_PATH` en el backend, ca
 
 - [x] **Aporte 1 — Modelo y utilidades:** Actualizar `frontend/src/app/models/resultado-vision.ts`, `frontend/src/app/utils/resultado.ts` y sus pruebas unitarias en `frontend/src/app/utils/resultado.spec.ts`.
 - [x] **Aporte 2 — Detalle de observación:** Actualizar `DetalleObservacion` (HTML/TS/CSS/spec) para mostrar categoría formateada, puntuación, versión del modelo y aviso de `revision_requerida`.
-- [ ] **Aporte 3 — Historial y seguimiento de casos:** Actualizar `HistorialObservaciones` y `CaseDetail` (HTML/TS/spec) para mostrar etiquetas orientativas y `revision_requerida` de forma coherente.
+- [x] **Aporte 3 — Historial y seguimiento de casos:** Actualizar `HistorialObservaciones` y `CaseDetail` (HTML/TS/spec) para mostrar etiquetas orientativas y `revision_requerida` de forma coherente.
