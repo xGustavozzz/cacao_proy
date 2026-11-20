@@ -1,4 +1,5 @@
 import { Injectable, signal } from '@angular/core';
+import { Capacitor } from '@capacitor/core';
 
 export const CLAVE_API_BASE_URL = 'cacao_api_base_url';
 export const URL_EMULADOR_ANDROID = 'http://10.0.2.2:8000';
@@ -22,7 +23,10 @@ export class MobileConfigService {
   readonly apiBaseUrl = signal<string>(this.leerUrlInicial());
 
   esEntornoNativo(): boolean {
-    return (globalThis as CapacitorGlobal).Capacitor?.isNativePlatform?.() === true;
+    return (
+      (globalThis as CapacitorGlobal).Capacitor?.isNativePlatform?.() === true ||
+      Capacitor.isNativePlatform()
+    );
   }
 
   normalizarUrl(url: string): string {
