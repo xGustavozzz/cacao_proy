@@ -20,6 +20,7 @@ interface CapacitorGlobal {
  */
 @Injectable({ providedIn: 'root' })
 export class MobileConfigService {
+  readonly entornoNativo = signal<boolean>(this.esEntornoNativo());
   readonly apiBaseUrl = signal<string>(this.leerUrlInicial());
 
   esEntornoNativo(): boolean {
@@ -55,7 +56,9 @@ export class MobileConfigService {
 
   restablecer(): void {
     this.guardarEnAlmacenamiento('');
-    this.apiBaseUrl.set(this.esEntornoNativo() ? URL_EMULADOR_ANDROID : '');
+    const nativo = this.esEntornoNativo();
+    this.entornoNativo.set(nativo);
+    this.apiBaseUrl.set(nativo ? URL_EMULADOR_ANDROID : '');
   }
 
   resolverUrl(ruta: string): string {

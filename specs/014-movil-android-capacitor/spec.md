@@ -26,5 +26,5 @@ Inferencia offline en el teléfono, captura y sincronización sin conexión, com
 
 - [x] **Push 1 — Red móvil y CORS explícito:** Configurar `CORSMiddleware` y orígenes Capacitor en FastAPI (`config.py`, `.env.example`, `main.py`, `test_cors_mobile.py`) y crear `MobileConfigService`, `apiBaseUrlInterceptor` y `mobile-config.spec.ts` en Angular.
 - [x] **Push 2 — Capacitor y proyecto nativo Android:** Instalar dependencias de Capacitor, configurar `capacitor.config.ts` y generar/configurar `frontend/android/`.
-- [ ] **Push 3 — Cámara nativa e integración en campo:** Instalar `@capacitor/camera`, crear `CameraService` e integrarlo en `registrar-observacion` con manejo de errores de red y reintento seguro.
+- [x] **Push 3 — Cámara nativa e integración en campo:** Instalar `@capacitor/camera`, crear `CameraService` e integrarlo en `registrar-observacion` con manejo de errores de red y reintento seguro.
 - [ ] **Pendiente para equipo — UI móvil y pruebas en dispositivo:** Navegación inferior para móvil, vista de configuración de URL del servidor y verificación en teléfono Android físico.

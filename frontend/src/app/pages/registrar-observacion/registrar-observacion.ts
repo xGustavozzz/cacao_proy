@@ -7,6 +7,7 @@ import { PlatformApi } from '../../platform/api.service';
 import { FollowupCase } from '../../platform/models';
 import { timeout } from 'rxjs';
 
+import { CameraService, FuenteCaptura } from '../../mobile/camera.service';
 import { Parcela } from '../../models/parcela';
 import { AvisosService } from '../../services/avisos.service';
 import { ObservacionesService } from '../../services/observaciones.service';
@@ -37,6 +38,7 @@ export class RegistrarObservacion implements OnInit {
   private readonly observaciones = inject(ObservacionesService);
   private readonly avisos = inject(AvisosService);
   private readonly parcelas = inject(ParcelasService);
+  private readonly camara = inject(CameraService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private readonly api = inject(PlatformApi);
@@ -59,6 +61,8 @@ export class RegistrarObservacion implements OnInit {
   protected readonly vistaPrevia = signal<string | null>(null);
   protected readonly errorArchivo = signal('');
   protected readonly errorEnvio = signal('');
+  protected readonly capturandoFoto = signal(false);
+  protected readonly esMovilNativo = this.camara.nativo;
 
   protected readonly formulario = new FormGroup({
     parcela_id: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
@@ -149,6 +153,33 @@ export class RegistrarObservacion implements OnInit {
   protected seleccionarArchivo(evento: Event): void {
     const entrada = evento.target as HTMLInputElement;
     const archivo = entrada.files?.[0] ?? null;
+    this.aplicarArchivo(archivo, entrada);
+  }
+
+  /** Abre la cámara nativa o galería del dispositivo móvil mediante Capacitor. */
+  protected async capturarDesdeDispositivo(fuente: FuenteCaptura): Promise<void> {
+    if (this.capturandoFoto() || this.enviando) return;
+    this.capturandoFoto.set(true);
+    this.errorArchivo.set('');
+    this.errorEnvio.set('');
+
+    try {
+      const archivo = await this.camara.capturarFotografia(fuente);
+      if (archivo) {
+        this.aplicarArchivo(archivo);
+      }
+    } catch (error) {
+      const mensaje =
+        error instanceof Error && error.message.trim()
+          ? error.message
+          : 'No se pudo acceder a la cámara o galería del dispositivo.';
+      this.errorArchivo.set(mensaje);
+    } finally {
+      this.capturandoFoto.set(false);
+    }
+  }
+
+  private aplicarArchivo(archivo: File | null, entrada?: HTMLInputElement): void {
     this.errorArchivo.set('');
     this.errorEnvio.set('');
 
@@ -232,8 +263,10 @@ export class RegistrarObservacion implements OnInit {
     });
   }
 
-  private limpiarEntrada(entrada: HTMLInputElement): void {
-    entrada.value = '';
+  private limpiarEntrada(entrada?: HTMLInputElement): void {
+    if (entrada) {
+      entrada.value = '';
+    }
     this.liberarVistaPrevia();
     this.archivo.set(null);
   }

@@ -3,6 +3,7 @@ import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
+import { MobileConfigService } from '../../mobile/mobile-config.service';
 import { etiquetaCategoria } from '../../utils/resultado';
 import { PlatformApi } from '../api.service';
 import { Evidence, FollowupCase, Page } from '../models';
@@ -15,6 +16,7 @@ import { ViewState } from '../view-state';
 })
 export class CaseDetailPage extends ViewState {
   private readonly api = inject(PlatformApi);
+  private readonly mobileConfig = inject(MobileConfigService);
   readonly session = inject(SessionService);
   readonly etiquetaCategoria = etiquetaCategoria;
   private readonly id = inject(ActivatedRoute).snapshot.paramMap.get('id') ?? '';
@@ -128,5 +130,8 @@ export class CaseDetailPage extends ViewState {
   moveEvidence(delta: number): void {
     this.evidencePage += delta;
     this.load();
+  }
+  resolverImagen(url: string): string {
+    return this.mobileConfig.resolverUrl(url);
   }
 }

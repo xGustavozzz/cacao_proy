@@ -77,7 +77,7 @@
             <li>
               <a [routerLink]="['/observaciones', observacion.id]" class="item">
                 <img
-                  [src]="observacion.imagen_url"
+                  [src]="resolverImagen(observacion.imagen_url)"
                   [alt]="'Fotografía de la observación en ' + observacion.parcela.nombre"
                   loading="lazy"
                 />

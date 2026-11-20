@@ -4,6 +4,8 @@ import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 
+import { CameraService } from '../../mobile/camera.service';
+import { MobileConfigService } from '../../mobile/mobile-config.service';
 import { Observacion } from '../../models/observacion';
 import { AvisosService } from '../../services/avisos.service';
 import {
@@ -71,6 +73,7 @@ describe('RegistrarObservacion', () => {
 
   afterEach(() => {
     http.verify();
+    delete (globalThis as { Capacitor?: unknown }).Capacitor;
   });
 
   function texto(): string {
@@ -261,5 +264,70 @@ describe('RegistrarObservacion', () => {
     expect(texto()).toContain('El archivo supera el tamaño permitido.');
     // El archivo y la parcela se conservan para reintentar.
     expect(fixture.nativeElement.querySelector('#parcela_id').value).toBe(parcela.id);
+  });
+
+  it('muestra botones nativos en entorno móvil, previsualiza la foto capturada y la envía en FormData', async () => {
+    const camara = TestBed.inject(CameraService);
+    const mobileConfig = TestBed.inject(MobileConfigService);
+    const fotoNativa = new File([new Uint8Array(512)], 'captura-nativa.jpg', {
+      type: 'image/jpeg',
+    });
+    (globalThis as { Capacitor?: { isNativePlatform: () => boolean } }).Capacitor = {
+      isNativePlatform: () => true,
+    };
+    mobileConfig.restablecer();
+    const spyCaptura = vi.spyOn(camara, 'capturarFotografia').mockResolvedValue(fotoNativa);
+
+    fixture.detectChanges();
+    responderParcelas();
+
+    const botonCamara = [...fixture.nativeElement.querySelectorAll('button')].find((b) =>
+      (b as HTMLButtonElement).textContent?.includes('Tomar fotografía'),
+    ) as HTMLButtonElement | undefined;
+    expect(botonCamara).toBeTruthy();
+
+    botonCamara!.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(spyCaptura).toHaveBeenCalledWith('camara');
+    expect(texto()).toContain('captura-nativa.jpg');
+
+    const seleccion: HTMLSelectElement = fixture.nativeElement.querySelector('#parcela_id');
+    seleccion.value = seleccion.options[1].value;
+    seleccion.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+
+    enviar();
+    const peticion = http.expectOne('/api/observaciones');
+    const cuerpo = peticion.request.body as FormData;
+    expect((cuerpo.get('imagen') as File).name).toBe('captura-nativa.jpg');
+    peticion.flush(observacionCreada, { status: 201, statusText: 'Created' });
+  });
+
+  it('rechaza una fotografía capturada desde cámara si supera los 5 MiB', async () => {
+    const camara = TestBed.inject(CameraService);
+    const mobileConfig = TestBed.inject(MobileConfigService);
+    const fotoPesada = new File([new Uint8Array(MAXIMO_BYTES + 10)], 'pesada.jpg', {
+      type: 'image/jpeg',
+    });
+    (globalThis as { Capacitor?: { isNativePlatform: () => boolean } }).Capacitor = {
+      isNativePlatform: () => true,
+    };
+    mobileConfig.restablecer();
+    vi.spyOn(camara, 'capturarFotografia').mockResolvedValue(fotoPesada);
+
+    fixture.detectChanges();
+    responderParcelas();
+
+    const botonCamara = [...fixture.nativeElement.querySelectorAll('button')].find((b) =>
+      (b as HTMLButtonElement).textContent?.includes('Tomar fotografía'),
+    ) as HTMLButtonElement;
+    botonCamara.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(texto()).toContain('La fotografía supera el límite de 5 MiB.');
+    expect(fixture.nativeElement.querySelector('.vista-previa')).toBeNull();
   });
 });
