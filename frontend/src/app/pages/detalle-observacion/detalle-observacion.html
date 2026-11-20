@@ -76,19 +76,28 @@
                 </p>
               } @else {
                 <p class="mensaje">{{ datos.resultado.mensaje }}</p>
+                <p class="detalle-tecnico">{{ etiquetaEstado(datos.resultado.estado) }}</p>
                 @if (datos.resultado.categoria) {
                   <p class="detalle-tecnico">
-                    Categoría informada por la API: {{ datos.resultado.categoria }}
+                    Categoría sugerida: {{ etiquetaCategoria(datos.resultado.categoria) }}
                   </p>
                 }
                 @if (datos.resultado.puntuacion !== null) {
                   <p class="detalle-tecnico">
-                    Puntuación informada por la API: {{ datos.resultado.puntuacion }}
+                    Confianza del modelo: {{ formatearPuntuacion(datos.resultado.puntuacion) }}
+                  </p>
+                }
+                @if (datos.resultado.modelo_version) {
+                  <p class="detalle-tecnico">
+                    Versión del modelo: {{ datos.resultado.modelo_version }}
                   </p>
                 }
               }
               @if (datos.resultado.orientativo) {
                 <p class="orientativo">Resultado orientativo, sujeto a revisión</p>
+              }
+              @if (datos.resultado.revision_requerida) {
+                <p class="revision-requerida">Revisión humana obligatoria</p>
               }
             </section>
 

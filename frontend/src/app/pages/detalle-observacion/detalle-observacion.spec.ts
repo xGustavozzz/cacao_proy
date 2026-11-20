@@ -18,7 +18,11 @@ describe('DetalleObservacion', () => {
 
   const observacion: Observacion = {
     id: '651f2b7c8a1e4d0012ab34ef',
-    parcela: { id: '651f2b7c8a1e4d0012ab34cd', codigo: 'PAR-001', nombre: 'Parcela demostrativa 1' },
+    parcela: {
+      id: '651f2b7c8a1e4d0012ab34cd',
+      codigo: 'PAR-001',
+      nombre: 'Parcela demostrativa 1',
+    },
     fecha: '2026-10-22T12:00:00Z',
     notas: 'Mazorca con manchas',
     imagen_url: '/api/imagenes/6f8a1c2b-9d3e-4a5f-8b7c-1d2e3f4a5b6c.jpg',
@@ -132,9 +136,7 @@ describe('DetalleObservacion', () => {
 
   it('muestra un error de conexión con reintento', async () => {
     await crear();
-    http
-      .expectOne(`/api/observaciones/${observacion.id}`)
-      .error(new ProgressEvent('error'));
+    http.expectOne(`/api/observaciones/${observacion.id}`).error(new ProgressEvent('error'));
     await fixture.whenStable();
     fixture.detectChanges();
 
@@ -176,5 +178,33 @@ describe('DetalleObservacion', () => {
 
     expect(texto()).toContain('No existe una observación');
     expect(texto()).not.toContain('No se pudo cargar la observación');
+  });
+
+  it('muestra categoría sugerida, confianza, versión y revisión obligatoria cuando el estado es clasificado', async () => {
+    const observacionClasificada: Observacion = {
+      ...observacion,
+      resultado: {
+        estado: 'clasificado',
+        categoria: 'm1',
+        puntuacion: 0.839,
+        modelo_version: 'efficientnet_b0-unfrozen-last-block-augment',
+        mensaje: 'Resultado orientativo de un modelo experimental.',
+        orientativo: true,
+        revision_requerida: true,
+      },
+    };
+
+    await crear();
+    http.expectOne(`/api/observaciones/${observacion.id}`).flush(observacionClasificada);
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(texto()).toContain('Resultado orientativo de un modelo experimental.');
+    expect(texto()).toContain('Estado: clasificado');
+    expect(texto()).toContain('m1 · Síntoma temprano (m1)');
+    expect(texto()).toContain('83.9 %');
+    expect(texto()).toContain('efficientnet_b0-unfrozen-last-block-augment');
+    expect(texto()).toContain('Resultado orientativo, sujeto a revisión');
+    expect(texto()).toContain('Revisión humana obligatoria');
   });
 });
