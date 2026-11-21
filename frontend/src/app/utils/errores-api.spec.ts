@@ -24,7 +24,9 @@ describe('mensajeDeError', () => {
   });
 
   it('usa el mensaje de conexión cuando no hubo respuesta del servidor', () => {
-    expect(mensajeDeError({ status: 0 }, mensajeConexion)).toBe(mensajeConexion);
+    expect(mensajeDeError({ status: 0 }, mensajeConexion)).toBe(
+      'No se pudo conectar con el servidor configurado. Revisa el Wi-Fi o la URL en Ajustes.',
+    );
     expect(mensajeDeError(new ProgressEvent('error'), mensajeConexion)).toBe(mensajeConexion);
   });
 

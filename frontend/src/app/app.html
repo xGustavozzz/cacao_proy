@@ -1,6 +1,11 @@
 <a class="skip-link" [routerLink]="[]" fragment="contenido">Saltar al contenido</a>
 
-<div class="page" [class.landing]="isLanding()" [class.public-page]="isPublic()">
+<div
+  class="page"
+  [class.landing]="isLanding()"
+  [class.public-page]="isPublic()"
+  [class.nativo]="mobileConfig.entornoNativo()"
+>
   <header class="barra">
     <a class="brand" routerLink="/" aria-label="Cacao Observa, volver al inicio">
       <span class="brand-mark" aria-hidden="true">
@@ -68,6 +73,27 @@
     <router-outlet />
   </main>
 
+  @if (session.user()) {
+    <nav class="barra-movil" aria-label="Navegación móvil">
+      <a routerLink="/panel" routerLinkActive="activo" ariaCurrentWhenActive="page">Panel</a>
+      <a
+        routerLink="/observaciones/nueva"
+        routerLinkActive="activo"
+        ariaCurrentWhenActive="page"
+        class="principal"
+        >Registrar</a
+      >
+      <a
+        routerLink="/observaciones"
+        routerLinkActive="activo"
+        [routerLinkActiveOptions]="{ exact: true }"
+        ariaCurrentWhenActive="page"
+        >Historial</a
+      >
+      <a routerLink="/seguimiento" routerLinkActive="activo" ariaCurrentWhenActive="page">Casos</a>
+      <a routerLink="/cuenta" routerLinkActive="activo" ariaCurrentWhenActive="page">Cuenta</a>
+    </nav>
+  }
   <footer>
     <span>Cacao Observa</span><span>Un registro de hoy. Una historia para mañana.</span
     ><small

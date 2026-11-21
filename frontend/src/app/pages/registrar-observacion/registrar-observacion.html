@@ -91,6 +91,10 @@
       }
     </div>
 
+    @if (sinConexion()) {
+      <p class="aviso-error" role="status">Sin conexión a internet en el dispositivo.</p>
+    }
+
     @if (errorEnvio()) {
       <p class="aviso-error caja" role="alert">{{ errorEnvio() }}</p>
     }

@@ -4,7 +4,12 @@ import { Router } from '@angular/router';
 import { PlatformApi } from '../api.service';
 import { SessionService } from '../session.service';
 import { ViewState } from '../view-state';
-@Component({ selector: 'app-profile', imports: [FormsModule], templateUrl: './profile.html' })
+import { ServerConfigComponent } from '../../mobile/server-config.component';
+@Component({
+  selector: 'app-profile',
+  imports: [FormsModule, ServerConfigComponent],
+  templateUrl: './profile.html',
+})
 export class ProfilePage extends ViewState {
   private readonly api = inject(PlatformApi);
   readonly session = inject(SessionService);

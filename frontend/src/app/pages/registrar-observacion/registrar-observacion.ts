@@ -63,6 +63,9 @@ export class RegistrarObservacion implements OnInit {
   protected readonly errorEnvio = signal('');
   protected readonly capturandoFoto = signal(false);
   protected readonly esMovilNativo = this.camara.nativo;
+  protected readonly sinConexion = signal(
+    typeof navigator !== 'undefined' ? !navigator.onLine : false,
+  );
 
   protected readonly formulario = new FormGroup({
     parcela_id: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
@@ -79,6 +82,7 @@ export class RegistrarObservacion implements OnInit {
 
   ngOnInit(): void {
     this.cargarParcelas();
+    this.registrarEventosConexion();
     if (this.requestedCase) {
       this.api
         .get<FollowupCase>('casos/' + encodeURIComponent(this.requestedCase))
@@ -260,6 +264,19 @@ export class RegistrarObservacion implements OnInit {
           ),
         );
       },
+    });
+  }
+
+  private readonly onConexionRestablecida = (): void => this.sinConexion.set(false);
+  private readonly onConexionPerdida = (): void => this.sinConexion.set(true);
+
+  private registrarEventosConexion(): void {
+    if (typeof window === 'undefined') return;
+    window.addEventListener('online', this.onConexionRestablecida);
+    window.addEventListener('offline', this.onConexionPerdida);
+    this.destroyRef.onDestroy(() => {
+      window.removeEventListener('online', this.onConexionRestablecida);
+      window.removeEventListener('offline', this.onConexionPerdida);
     });
   }
 

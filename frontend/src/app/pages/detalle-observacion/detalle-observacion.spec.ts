@@ -140,7 +140,7 @@ describe('DetalleObservacion', () => {
     await fixture.whenStable();
     fixture.detectChanges();
 
-    expect(texto()).toContain('No se pudo cargar la observación');
+    expect(texto()).toContain('No se pudo conectar con el servidor configurado. Revisa el Wi-Fi o la URL en Ajustes.');
 
     const boton: HTMLButtonElement = fixture.nativeElement.querySelector('button');
     boton.click();
@@ -162,7 +162,7 @@ describe('DetalleObservacion', () => {
     fixture.detectChanges();
 
     expect(texto()).toContain('No existe una observación');
-    expect(texto()).not.toContain('No se pudo cargar la observación');
+    expect(texto()).not.toContain('No se pudo conectar con el servidor configurado. Revisa el Wi-Fi o la URL en Ajustes.');
   });
 
   it('trata un identificador con formato inválido como inexistente', async () => {
@@ -177,7 +177,7 @@ describe('DetalleObservacion', () => {
     fixture.detectChanges();
 
     expect(texto()).toContain('No existe una observación');
-    expect(texto()).not.toContain('No se pudo cargar la observación');
+    expect(texto()).not.toContain('No se pudo conectar con el servidor configurado. Revisa el Wi-Fi o la URL en Ajustes.');
   });
 
   it('muestra categoría sugerida, confianza, versión y revisión obligatoria cuando el estado es clasificado', async () => {

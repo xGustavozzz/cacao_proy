@@ -1,5 +1,6 @@
 import { Component, computed, inject, signal, OnInit } from '@angular/core';
 import { SessionService } from './platform/session.service';
+import { MobileConfigService } from './mobile/mobile-config.service';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
@@ -18,6 +19,7 @@ import { filter, map } from 'rxjs';
 })
 export class App implements OnInit {
   protected readonly session = inject(SessionService);
+  protected readonly mobileConfig = inject(MobileConfigService);
   protected readonly logoutError = signal('');
   ngOnInit(): void {
     void this.session.ensure();
