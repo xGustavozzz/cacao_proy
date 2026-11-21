@@ -13,6 +13,9 @@ class Settings(BaseSettings):
         "http://127.0.0.1:4200",
         "http://localhost:8000",
         "http://127.0.0.1:8000",
+        "http://localhost",
+        "https://localhost",
+        "capacitor://localhost",
     ]
     mongodb_uri: str = "mongodb://127.0.0.1:27017"
     mongodb_database: str = "cacao"

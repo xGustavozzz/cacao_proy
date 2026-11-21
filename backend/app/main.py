@@ -4,6 +4,7 @@ from typing import Literal
 
 from fastapi import Depends, FastAPI, HTTPException, status
 from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from pymongo import MongoClient
@@ -20,6 +21,14 @@ app = FastAPI(
     title="API de observaciones de cacao",
     version="0.1.0",
     description="Base inicial del proyecto de Programación Móvil.",
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=get_settings().allowed_origins,
+    allow_credentials=True,
+    allow_methods=["GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"],
+    allow_headers=["Content-Type", "X-CSRF-Token", "Accept"],
 )
 
 app.include_router(parcelas_router, prefix="/api")

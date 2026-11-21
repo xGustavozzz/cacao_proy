@@ -34,10 +34,11 @@
         <div class="evidence">
           @for (e of evidence(); track e.id) {
             <a [routerLink]="['/observaciones', e.id]"
-              ><img [src]="e.imagen_url" alt="Fotografía de la unidad observada" loading="lazy" />{{
-                e.fecha | date: 'yyyy-MM-dd HH:mm' : 'UTC'
-              }}
-              UTC</a
+              ><img
+                [src]="resolverImagen(e.imagen_url)"
+                alt="Fotografía de la unidad observada"
+                loading="lazy"
+              />{{ e.fecha | date: 'yyyy-MM-dd HH:mm' : 'UTC' }} UTC</a
             >
           }
         </div>

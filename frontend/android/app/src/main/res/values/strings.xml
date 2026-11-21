@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Cacao Observa</string>
+    <string name="title_activity_main">Cacao Observa</string>
+    <string name="package_name">ec.edu.utmach.cacaoobserva</string>
+    <string name="custom_url_scheme">ec.edu.utmach.cacaoobserva</string>
+</resources>

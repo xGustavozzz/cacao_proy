@@ -5,10 +5,11 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { SessionService } from '../session.service';
 import { safeDestination } from '../access';
 import { mensajeDeError } from '../../utils/errores-api';
+import { ServerConfigComponent } from '../../mobile/server-config.component';
 
 @Component({
   selector: 'app-login',
-  imports: [FormsModule, RouterLink, EditorialMotion],
+  imports: [FormsModule, RouterLink, EditorialMotion, ServerConfigComponent],
   templateUrl: './login.html',
   styleUrl: './login.css',
 })

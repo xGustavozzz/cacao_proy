@@ -4,6 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { timeout } from 'rxjs';
 
+import { MobileConfigService } from '../../mobile/mobile-config.service';
 import { Observacion } from '../../models/observacion';
 import { AvisosService } from '../../services/avisos.service';
 import { ObservacionesService } from '../../services/observaciones.service';
@@ -30,6 +31,7 @@ export class DetalleObservacion implements OnInit {
   private readonly observaciones = inject(ObservacionesService);
   private readonly avisos = inject(AvisosService);
   private readonly fechas = inject(FechasService);
+  private readonly mobileConfig = inject(MobileConfigService);
   private readonly ruta = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -54,6 +56,10 @@ export class DetalleObservacion implements OnInit {
 
   protected fechaHora(fechaIso: string): string {
     return this.fechas.fechaHora(fechaIso);
+  }
+
+  protected resolverImagen(url: string): string {
+    return this.mobileConfig.resolverUrl(url);
   }
 
   protected reintentar(): void {

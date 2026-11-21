@@ -5,6 +5,7 @@ import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { timeout } from 'rxjs';
 
+import { MobileConfigService } from '../../mobile/mobile-config.service';
 import { Observacion } from '../../models/observacion';
 import { ConsultaObservaciones } from '../../models/paginacion';
 import { Parcela } from '../../models/parcela';
@@ -33,6 +34,7 @@ export class HistorialObservaciones implements OnInit {
   private readonly observaciones = inject(ObservacionesService);
   private readonly parcelas = inject(ParcelasService);
   private readonly fechas = inject(FechasService);
+  private readonly mobileConfig = inject(MobileConfigService);
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly tamanoPagina = TAMANO_PAGINA;
@@ -73,6 +75,10 @@ export class HistorialObservaciones implements OnInit {
 
   protected fechaHora(fechaIso: string): string {
     return this.fechas.fechaHora(fechaIso);
+  }
+
+  protected resolverImagen(url: string): string {
+    return this.mobileConfig.resolverUrl(url);
   }
 
   /** Etiqueta derivada del `resultado.estado` que informa la API. */

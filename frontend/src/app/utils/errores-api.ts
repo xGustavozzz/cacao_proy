@@ -27,7 +27,12 @@ export function mensajeDeError(error: unknown, mensajeConexion: string): string 
   if (!esErrorHttp(error)) return mensajeConexion;
 
   // Un status 0 corresponde a un fallo de red, no a una respuesta de la API.
-  if (error.status === 0) return mensajeConexion;
+  if (error.status === 0) {
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      return 'Sin conexión a internet en el dispositivo';
+    }
+    return 'No se pudo conectar con el servidor configurado. Revisa el Wi-Fi o la URL en Ajustes.';
+  }
 
   const detalle = error.error?.detail;
   if (typeof detalle === 'string' && detalle.trim()) return detalle;

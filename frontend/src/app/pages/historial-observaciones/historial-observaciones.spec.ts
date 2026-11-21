@@ -228,7 +228,7 @@ describe('HistorialObservaciones', () => {
     await fixture.whenStable();
     fixture.detectChanges();
 
-    expect(texto()).toContain('No se pudo conectar con la API');
+    expect(texto()).toContain('No se pudo conectar con el servidor configurado. Revisa el Wi-Fi o la URL en Ajustes.');
     expect(texto()).not.toContain('No hay observaciones para los filtros seleccionados');
   });
 
@@ -239,7 +239,7 @@ describe('HistorialObservaciones', () => {
     await fixture.whenStable();
     fixture.detectChanges();
 
-    expect(texto()).toContain('No se pudieron cargar las parcelas para el filtro.');
+    expect(texto()).toContain('No se pudo conectar con el servidor configurado. Revisa el Wi-Fi o la URL en Ajustes.');
 
     const boton = [...fixture.nativeElement.querySelectorAll('button')].find((b) =>
       (b as HTMLButtonElement).textContent?.includes('Reintentar parcelas'),

@@ -41,10 +41,30 @@
 
     <div class="campo">
       <label for="imagen">Fotografía (JPEG o PNG, hasta 5 MiB)</label>
+      @if (esMovilNativo()) {
+        <div class="acciones-camara">
+          <button
+            type="button"
+            [disabled]="capturandoFoto() || enviando"
+            (click)="capturarDesdeDispositivo('camara')"
+          >
+            {{ capturandoFoto() ? 'Abriendo cámara…' : 'Tomar fotografía' }}
+          </button>
+          <button
+            type="button"
+            class="secundario"
+            [disabled]="capturandoFoto() || enviando"
+            (click)="capturarDesdeDispositivo('galeria')"
+          >
+            Elegir de galería
+          </button>
+        </div>
+      }
       <input
         id="imagen"
         type="file"
         accept="image/jpeg,image/png"
+        capture="environment"
         (change)="seleccionarArchivo($event)"
       />
       @if (errorArchivo()) {
@@ -70,6 +90,10 @@
         </p>
       }
     </div>
+
+    @if (sinConexion()) {
+      <p class="aviso-error" role="status">Sin conexión a internet en el dispositivo.</p>
+    }
 
     @if (errorEnvio()) {
       <p class="aviso-error caja" role="alert">{{ errorEnvio() }}</p>

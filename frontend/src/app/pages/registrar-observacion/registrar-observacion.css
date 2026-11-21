@@ -120,7 +120,8 @@ textarea:focus-visible {
   word-break: break-all;
 }
 
-.acciones {
+.acciones,
+.acciones-camara {
   display: flex;
   align-items: center;
   gap: 12px;
