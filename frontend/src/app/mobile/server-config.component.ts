@@ -91,15 +91,20 @@ import { mensajeDeError } from '../utils/errores-api';
   ],
 })
 export class ServerConfigComponent {
-  protected readonly mobileConfig = inject(MobileConfigService);
+  readonly mobileConfig = inject(MobileConfigService);
+  readonly config = this.mobileConfig;
   private readonly http = inject(HttpClient);
 
-  protected readonly url = signal(this.mobileConfig.apiBaseUrl());
-  protected readonly mensaje = signal('');
-  protected readonly estadoPrueba = signal<'idle' | 'ok' | 'error'>('idle');
-  protected readonly detallePrueba = signal('');
+  readonly url = signal(this.mobileConfig.apiBaseUrl());
+  readonly mensaje = signal('');
+  readonly mensajeError = this.mensaje;
+  readonly error = this.mensaje;
+  readonly estadoPrueba = signal<'idle' | 'ok' | 'error'>('idle');
+  readonly estadoConexion = this.estadoPrueba;
+  readonly detallePrueba = signal('');
+  readonly detalle = this.detallePrueba;
 
-  protected guardar(): void {
+  guardar(): void {
     this.mensaje.set('');
     try {
       this.mobileConfig.establecerApiBaseUrl(this.url());
@@ -111,7 +116,7 @@ export class ServerConfigComponent {
     }
   }
 
-  protected probarConexion(): void {
+  probarConexion(): void {
     this.estadoPrueba.set('idle');
     this.detallePrueba.set('');
     const endpoint = this.mobileConfig.resolverUrl('/api/health');
@@ -141,9 +146,21 @@ export class ServerConfigComponent {
       });
   }
 
-  protected restablecer(): void {
+  restablecer(): void {
     this.mobileConfig.restablecer();
     this.url.set(this.mobileConfig.apiBaseUrl());
     this.mensaje.set('Configuración restablecida por defecto.');
+  }
+
+  probar(): void {
+    this.probarConexion();
+  }
+
+  guardarUrl(): void {
+    this.guardar();
+  }
+
+  restablecerPorDefecto(): void {
+    this.restablecer();
   }
 }
