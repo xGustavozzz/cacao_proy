@@ -2,9 +2,9 @@
   display: block;
 }
 .public-story {
-  --forest: #112e24;
-  --paper: #f4f0e6;
-  --copper: #c99c70;
+  --forest: var(--forest-800);
+  --paper: var(--surface-page);
+  --copper: var(--copper);
   color: var(--forest);
 }
 .overline {
@@ -14,11 +14,11 @@
   text-transform: uppercase;
   line-height: 1.8;
   margin: 0 0 28px;
-  color: #976d46;
+  color: var(--accent-quiet);
 }
 em {
   font-weight: 400;
-  color: #a67547;
+  color: var(--copper-600);
 }
 .text-link {
   display: inline-flex;
@@ -59,11 +59,11 @@ h2 {
 .story-body p:not(.overline) {
   font-size: 15px;
   line-height: 1.9;
-  color: #58695d;
+  color: var(--muted);
   max-width: 650px;
 }
 .people-section {
-  border-block: 1px solid #cdd3c4;
+  border-block: 1px solid var(--line);
   padding: 60px 0;
 }
 .section-heading {
@@ -81,14 +81,14 @@ h2 {
   margin-top: 40px;
 }
 .roles article {
-  border-top: 1px solid #cdd3c4;
+  border-top: 1px solid var(--line);
   padding-top: 26px;
 }
 .roles span {
   font-size: 10px;
   text-transform: uppercase;
   letter-spacing: 0.13em;
-  color: #8b6744;
+  color: var(--accent-quiet);
 }
 .roles h3 {
   font:
@@ -118,20 +118,20 @@ h2 {
   font-size: clamp(2rem, 3vw, 3rem);
 }
 .steps {
-  border-top: 1px solid #cdd3c4;
+  border-top: 1px solid var(--line);
 }
 .step {
   display: grid;
   grid-template-columns: 48px 1fr;
   gap: 22px;
   padding: 34px 0;
-  border-bottom: 1px solid #cdd3c4;
+  border-bottom: 1px solid var(--line);
 }
 .step-number {
   font:
     28px Georgia,
     serif;
-  color: #9e784f;
+  color: var(--copper-600);
 }
 .step h2 {
   font-size: 28px;
@@ -169,39 +169,39 @@ h2 {
   color: var(--paper);
 }
 .contact-primary .overline {
-  color: #d9bb95;
+  color: var(--copper-300);
 }
 .contact-primary p {
-  color: #d9dfd2 !important;
+  color: var(--paper-500) !important;
 }
 .contact-primary small {
   display: block;
   font-size: 10px;
   line-height: 1.8;
-  color: #c5d1c0;
+  color: var(--line);
   margin-top: 20px;
 }
 .contact-access {
-  border: 1px solid #ccd2c3;
-  background: #eae9dc;
+  border: 1px solid var(--line);
+  background: var(--surface-sunken);
 }
 .contact-access .text-link {
   display: flex;
   justify-content: space-between;
 }
 .light-link {
-  background: #f0e8d6;
+  background: var(--surface-sunken);
   color: var(--forest);
 }
 .scope-note {
   display: flex;
   gap: 26px;
-  border-top: 1px solid #cdd3c4;
+  border-top: 1px solid var(--line);
   padding: 30px 0 50px;
 }
 .scope-note > span {
   font-size: 32px;
-  color: #a67547;
+  color: var(--copper-600);
 }
 .scope-note p {
   font-size: 12px !important;
@@ -209,7 +209,7 @@ h2 {
   max-width: 800px !important;
 }
 a:focus-visible {
-  outline: 3px solid #c99c70;
+  outline: 3px solid var(--copper);
   outline-offset: 6px;
 }
 a:hover {

@@ -1,6 +1,6 @@
 :host {
   display: block;
-  color: #203b2d;
+  color: var(--ink);
 }
 
 .registro {
@@ -9,7 +9,7 @@
 
 .eyebrow {
   margin: 0;
-  color: #6b6445;
+  color: var(--accent-quiet);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.16em;
@@ -17,14 +17,14 @@
 
 h1 {
   margin: 14px 0 16px;
-  font-family: Georgia, 'Times New Roman', serif;
+  font-family: var(--font-serif);
   font-size: clamp(30px, 5vw, 44px);
   font-weight: 400;
   letter-spacing: -0.02em;
 }
 
 .intro {
-  color: #566458;
+  color: var(--muted);
   line-height: 1.7;
 }
 
@@ -33,7 +33,7 @@ form {
   gap: 24px;
   margin-top: 32px;
   padding-top: 28px;
-  border-top: 1px solid #d5dacd;
+  border-top: 1px solid var(--line);
   /* Evita que el ancho intrínseco de input[type=file] desborde en móvil. */
   min-width: 0;
 }
@@ -48,7 +48,7 @@ form {
 label {
   font-size: 13px;
   font-weight: 700;
-  color: #3d5142;
+  color: var(--forest-500);
 }
 
 input,
@@ -59,9 +59,9 @@ textarea {
   min-width: 0;
   min-height: 44px;
   padding: 10px 12px;
-  border: 1px solid #b9c2b4;
+  border: 1px solid var(--forest-200);
   border-radius: 6px;
-  background: #fffdf5;
+  background: var(--surface);
   font: inherit;
   color: inherit;
 }
@@ -73,32 +73,32 @@ textarea {
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-  outline: 3px solid #a37832;
+  outline: 3px solid var(--copper-600);
   outline-offset: 2px;
 }
 
 .ayuda {
   margin: 0;
-  color: #65705f;
+  color: var(--muted);
   font-size: 13px;
 }
 
 .ayuda.excedido {
-  color: #8c2f2f;
+  color: var(--danger);
   font-weight: 700;
 }
 
 .aviso-error {
   margin: 0;
-  color: #8c2f2f;
+  color: var(--danger);
   font-size: 14px;
 }
 
 .aviso-error.caja {
   padding: 16px;
-  border: 1px solid #d8a6a6;
+  border: 1px solid var(--danger-line-soft);
   border-radius: 8px;
-  background: #fdf3f3;
+  background: var(--paper-100);
 }
 
 .vista-previa {
@@ -110,12 +110,12 @@ textarea:focus-visible {
   max-width: 320px;
   height: auto;
   border-radius: 8px;
-  border: 1px solid #d5dacd;
+  border: 1px solid var(--line);
 }
 
 .vista-previa figcaption {
   margin-top: 6px;
-  color: #65705f;
+  color: var(--muted);
   font-size: 13px;
   word-break: break-all;
 }
@@ -132,10 +132,10 @@ button,
 a.secundario {
   min-height: 44px;
   padding: 12px 20px;
-  border: 1px solid #244b36;
+  border: 1px solid var(--forest-600);
   border-radius: 6px;
-  background: #244b36;
-  color: #fffdf5;
+  background: var(--forest-600);
+  color: var(--surface);
   font: inherit;
   text-decoration: none;
   cursor: pointer;
@@ -143,12 +143,12 @@ a.secundario {
 
 button:hover:not(:disabled),
 a.secundario:hover {
-  background: #153622;
+  background: var(--forest-800);
 }
 
 button:focus-visible,
 a.secundario:focus-visible {
-  outline: 3px solid #a37832;
+  outline: 3px solid var(--copper-600);
   outline-offset: 4px;
 }
 
@@ -160,9 +160,9 @@ button:disabled {
 button.secundario,
 a.secundario {
   background: transparent;
-  color: #244b36;
+  color: var(--forest-600);
 }
 
 button.secundario:hover {
-  background: #e8e8dd;
+  background: var(--surface-sunken);
 }
