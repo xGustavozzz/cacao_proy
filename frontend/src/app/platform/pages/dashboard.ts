@@ -2,6 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { PlatformApi } from '../api.service';
+import { EditorialMotion } from '../animations/editorial-motion.directive';
 import { Dashboard } from '../models';
 import { SessionService } from '../session.service';
 import { ViewState } from '../view-state';
@@ -9,7 +10,7 @@ import { forkJoin } from 'rxjs';
 import { Parcela } from '../../models/parcela';
 @Component({
   selector: 'app-dashboard',
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, EditorialMotion],
   templateUrl: './dashboard.html',
 })
 export class DashboardPage extends ViewState {
