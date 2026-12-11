@@ -62,7 +62,7 @@ h2 em {
   background: linear-gradient(transparent, #09241acc);
 }
 .scene-one img {
-  object-position: center;
+  object-position: 42% 50%;
   transform: scale(1.03);
 }
 .scene-two {
@@ -70,7 +70,7 @@ h2 em {
   clip-path: inset(var(--mask-two, 100%) 0 0);
 }
 .scene-two img {
-  object-position: 76% 50%;
+  object-position: 72% 50%;
 }
 .scene-three {
   z-index: 2;
@@ -78,7 +78,7 @@ h2 em {
 }
 .scene-three img {
   filter: brightness(0.6);
-  object-position: 20% 50%;
+  object-position: 50% 60%;
 }
 .image-note {
   position: absolute;
