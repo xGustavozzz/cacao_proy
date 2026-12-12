@@ -42,6 +42,12 @@ export const routes: Routes = [
     title: 'Territorio · Cacao Observa',
   },
   {
+    path: 'geovisor',
+    canActivate: [accessGuard],
+    loadComponent: () => import('./platform/pages/geovisor/geovisor').then((m) => m.GeovisorPage),
+    title: 'Geovisor · Cacao Observa',
+  },
+  {
     path: 'usuarios',
     canActivate: [accessGuard],
     data: { admin: true },

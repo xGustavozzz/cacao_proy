@@ -71,6 +71,37 @@ class ParcelEdit(ParcelInput):
     activo: bool
 
 
+class GeometryEdit(Input):
+    """Sub-recurso de geometría, deliberadamente separado de FarmEdit/ParcelEdit.
+
+    `geometria` NUNCA debe añadirse a los esquemas de edición tabular: esos
+    endpoints hacen `model_dump()` y lo entregan entero a `update()`, así que un
+    formulario que no conoce el campo lo enviaría como `null` y borraría el
+    polígono en silencio. Aquí, en cambio, `None` significa literalmente
+    "quita la geometría", porque el único cliente es el geovisor.
+
+    La forma interna del GeoJSON no se declara en Pydantic sino en
+    `app.platform.geo.validate_geometry`, que devuelve mensajes en castellano y
+    explica el motivo del rechazo; un `dict` anidado daría un 422 ilegible.
+    `area_ha` y `centroide` son derivados y jamás se aceptan del cliente.
+    """
+
+    version: int = Field(ge=1)
+    geometria: dict | None = None
+    origen: Literal["dibujo", "importacion"] = "dibujo"
+
+
+class GeometryPreview(Input):
+    """Validación previa de una importación. No escribe nada en la base.
+
+    La importación deliberadamente no tiene camino de escritura propio: este
+    endpoint solo dice qué es válido y cuánta área mide, y el guardado real
+    pasa por los mismos PATCH de geometría, con su versionado y su auditoría.
+    """
+
+    geometrias: list[dict] = Field(min_length=1, max_length=200)
+
+
 class PasswordChange(Input):
     actual: str = Field(min_length=1, max_length=128)
     nueva: str = Field(min_length=12, max_length=128)

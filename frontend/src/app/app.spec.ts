@@ -40,6 +40,7 @@ describe('App', () => {
       'Inicio',
       'Panel',
       'Parcelas',
+      'Geovisor',
       'Historial',
       'Seguimiento',
       'Registrar',

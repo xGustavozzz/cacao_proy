@@ -18,6 +18,24 @@ logger = logging.getLogger(__name__)
 STATES = Literal["abierto", "en_revision", "en_seguimiento", "cerrado"]
 
 
+def periodo(fecha_desde, fecha_hasta):
+    """Validar un rango de fechas y devolver (inicio, fin, intervalo de consulta).
+
+    Compartido con el geovisor: si el mapa y el dashboard interpretaran los
+    mismos parámetros de forma distinta, dos pantallas del mismo sistema darían
+    cifras distintas para el mismo período.
+    """
+    end = fecha_hasta or now().date()
+    start = fecha_desde or end - timedelta(days=29)
+    if start > end or (end - start).days > 365 or end > now().date():
+        raise HTTPException(422, "Selecciona un período de hasta 366 días, en orden cronológico.")
+    interval = {
+        "$gte": datetime.combine(start, time.min, UTC),
+        "$lt": datetime.combine(end + timedelta(days=1), time.min, UTC),
+    }
+    return start, end, interval
+
+
 class CaseInput(Input):
     observacion_id: str
     planta_codigo: str = Field(min_length=1, max_length=64, pattern=r"^[A-Za-z0-9_-]+$")
@@ -380,14 +398,7 @@ def dashboard(
     user=Depends(current_user),
     db=Depends(get_db),
 ):
-    end = fecha_hasta or now().date()
-    start = fecha_desde or end - timedelta(days=29)
-    if start > end or (end - start).days > 365 or end > now().date():
-        raise HTTPException(422, "Selecciona un período de hasta 366 días, en orden cronológico.")
-    interval = {
-        "$gte": datetime.combine(start, time.min, UTC),
-        "$lt": datetime.combine(end + timedelta(days=1), time.min, UTC),
-    }
+    start, end, interval = periodo(fecha_desde, fecha_hasta)
     authorized = observation_scope(db, user)
     query = {**authorized, "fecha": interval}
     observations = db.observaciones.count_documents(query)

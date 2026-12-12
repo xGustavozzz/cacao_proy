@@ -12,6 +12,7 @@ from pymongo.errors import DuplicateKeyError, PyMongoError
 
 from app.config import Settings, get_settings
 from app.platform.followup import router as followup_router
+from app.platform.geo_router import router as geo_router
 from app.platform.router import router as platform_router
 from app.routers.imagenes import router as imagenes_router
 from app.routers.observaciones import router as observaciones_router
@@ -36,6 +37,7 @@ app.include_router(observaciones_router, prefix="/api")
 app.include_router(imagenes_router, prefix="/api")
 app.include_router(platform_router, prefix="/api")
 app.include_router(followup_router, prefix="/api")
+app.include_router(geo_router, prefix="/api")
 
 
 @app.exception_handler(PyMongoError)

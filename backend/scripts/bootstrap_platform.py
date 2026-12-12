@@ -20,6 +20,15 @@ def configure(db):
     db.sesiones.create_index("expira_en", expireAfterSeconds=0, name="sesiones_expiracion")
     db.limites_login.create_index("expira_en", expireAfterSeconds=0, name="limites_expiracion")
     db.auditoria.create_index([("fecha", -1), ("_id", -1)], name="auditoria_fecha")
+    # Geovisor. Los 2dsphere son dispersos porque `geometria` se borra con
+    # $unset, nunca se guarda como null: así solo indexan lo delimitado.
+    db.fincas.create_index([("geometria", "2dsphere")], name="fincas_geometria_2dsphere")
+    db.parcelas.create_index([("geometria", "2dsphere")], name="parcelas_geometria_2dsphere")
+    # Sostiene la agregación de incidencia por parcela y categoría.
+    db.observaciones.create_index(
+        [("parcela_id", 1), ("resultado.categoria", 1), ("fecha", -1)],
+        name="observaciones_parcela_categoria_fecha",
+    )
 
 
 def main():
