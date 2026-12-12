@@ -1,0 +1,120 @@
+{
+  "nota": "Fixture compartido entre backend/tests/test_geo.py y frontend/src/app/platform/geo/area.spec.ts. El área se muestra al usuario mientras dibuja (cliente) y se guarda al confirmar (servidor); si las dos cifras no coinciden, el número deja de ser creíble. Cualquier cambio en la fórmula debe pasar por aquí.",
+  "formula": "Excedente esférico de Chamberlain & Duquette (2007), R = 6371008.8 m, redondeo a 4 decimales de hectárea",
+  "tolerancia_ha": 0.0001,
+  "casos": [
+    {
+      "nombre": "cuadrado de 0,0009 grados cerca de Quevedo",
+      "area_ha": 1.0014,
+      "geometria": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-79.46, -1.02],
+            [-79.4591, -1.02],
+            [-79.4591, -1.0191],
+            [-79.46, -1.0191],
+            [-79.46, -1.02]
+          ]
+        ]
+      }
+    },
+    {
+      "nombre": "mismo cuadrado con los vértices en sentido horario",
+      "area_ha": 1.0014,
+      "geometria": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-79.46, -1.02],
+            [-79.46, -1.0191],
+            [-79.4591, -1.0191],
+            [-79.4591, -1.02],
+            [-79.46, -1.02]
+          ]
+        ]
+      }
+    },
+    {
+      "nombre": "triangulo rectangulo: la mitad del cuadrado",
+      "area_ha": 0.5007,
+      "geometria": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-79.46, -1.02],
+            [-79.4591, -1.02],
+            [-79.4591, -1.0191],
+            [-79.46, -1.02]
+          ]
+        ]
+      }
+    },
+    {
+      "nombre": "cuadrado con un hueco central que resta area",
+      "area_ha": 0.8901,
+      "geometria": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-79.46, -1.02],
+            [-79.4591, -1.02],
+            [-79.4591, -1.0191],
+            [-79.46, -1.0191],
+            [-79.46, -1.02]
+          ],
+          [
+            [-79.4597, -1.0197],
+            [-79.4597, -1.0194],
+            [-79.4594, -1.0194],
+            [-79.4594, -1.0197],
+            [-79.4597, -1.0197]
+          ]
+        ]
+      }
+    },
+    {
+      "nombre": "multipolygon de dos cuadrados separados",
+      "area_ha": 2.0027,
+      "geometria": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-79.46, -1.02],
+              [-79.4591, -1.02],
+              [-79.4591, -1.0191],
+              [-79.46, -1.0191],
+              [-79.46, -1.02]
+            ]
+          ],
+          [
+            [
+              [-79.458, -1.02],
+              [-79.4571, -1.02],
+              [-79.4571, -1.0191],
+              [-79.458, -1.0191],
+              [-79.458, -1.02]
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "nombre": "parcela alargada de unas 4 ha",
+      "area_ha": 4.0054,
+      "geometria": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-79.485, -1.043],
+            [-79.4814, -1.043],
+            [-79.4814, -1.0421],
+            [-79.485, -1.0421],
+            [-79.485, -1.043]
+          ]
+        ]
+      }
+    }
+  ]
+}

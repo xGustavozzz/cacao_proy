@@ -97,19 +97,26 @@ def insert(db, collection, document, actor, action):
     return document
 
 
-def update(db, collection, previous, changes, actor, action, version, pushes=None):
+def update(db, collection, previous, changes, actor, action, version, pushes=None, unsets=None):
+    """`unsets` borra campos de verdad; un `None` en `changes` los dejaría presentes.
+
+    Lo necesita la geometría: el filtro natural es `{"geometria": {"$exists": true}}`
+    y un `null` almacenado lo rompería, además de engordar el índice 2dsphere.
+    """
     if previous.get("version", 1) != version:
         raise HTTPException(409, "El registro cambió. Recarga antes de guardar.")
     if len(previous.get("_audit_outbox", [])) >= 32:
         raise HTTPException(503, "Hay auditoría pendiente. Reconciliar antes de continuar.")
-    item = event(actor, action, collection, previous["_id"], changes.keys())
+    unsets = unsets or {}
+    item = event(actor, action, collection, previous["_id"], [*changes, *unsets])
     changes = {**changes, "actualizado_en": now(), "version": version + 1}
     expected = {"_id": previous["_id"]}
     expected["version"] = previous["version"] if "version" in previous else {"$exists": False}
-    result = getattr(db, collection).update_one(
-        expected, {"$set": changes, "$push": {"_audit_outbox": item, **(pushes or {})}}
-    )
+    operations = {"$set": changes, "$push": {"_audit_outbox": item, **(pushes or {})}}
+    if unsets:
+        operations["$unset"] = unsets
+    result = getattr(db, collection).update_one(expected, operations)
     if result.matched_count != 1:
         raise HTTPException(409, "Otro usuario modificó el registro. Recarga la página.")
     publish(db, collection, previous["_id"], [item])
-    return {**previous, **changes}
+    return {key: value for key, value in {**previous, **changes}.items() if key not in unsets}

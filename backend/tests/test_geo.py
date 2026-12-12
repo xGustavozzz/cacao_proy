@@ -1,0 +1,260 @@
+"""Geometría y derivación de incidencia: lo que no debe pasar nunca a MongoDB.
+
+Estos tests no necesitan base de datos. Cubren las dos cosas que, si fallan en
+silencio, hacen daño: una geometría inválida que Mongo rechazaría con un 503
+engañoso, y una parcela sin analizar pintada como si estuviera sana.
+"""
+
+import json
+import math
+from pathlib import Path
+
+import pytest
+from fastapi import HTTPException
+
+from app.platform.geo import (
+    MAX_VERTICES_POR_ANILLO,
+    RADIO_TIERRA_M,
+    bounds,
+    centroid,
+    polygon_area_ha,
+    rings_self_intersect,
+    validate_geometry,
+)
+from app.platform.geo_router import derivar, farm_scope, nivel
+
+CASOS_AREA = json.loads(
+    (Path(__file__).resolve().parents[2] / "specs/011-geovisor/casos-area.json").read_text(
+        encoding="utf-8"
+    )
+)
+
+LON, LAT = -79.46, -1.02
+LADO = 0.0009
+
+
+def cuadrado(lon=LON, lat=LAT, lado=LADO):
+    return {
+        "type": "Polygon",
+        "coordinates": [
+            [
+                [lon, lat],
+                [lon + lado, lat],
+                [lon + lado, lat + lado],
+                [lon, lat + lado],
+                [lon, lat],
+            ]
+        ],
+    }
+
+
+CORBATIN = [
+    [LON, LAT],
+    [LON + LADO, LAT + LADO],
+    [LON + LADO, LAT],
+    [LON, LAT + LADO],
+    [LON, LAT],
+]
+
+
+# ---------- Área ----------
+
+
+@pytest.mark.parametrize("caso", CASOS_AREA["casos"], ids=lambda c: c["nombre"])
+def test_area_coincide_con_el_fixture_compartido_con_el_frontend(caso):
+    """Mismo número en el servidor y en el área en vivo del dibujo del cliente."""
+    calculada = polygon_area_ha(validate_geometry(caso["geometria"]))
+    assert abs(calculada - caso["area_ha"]) <= CASOS_AREA["tolerancia_ha"]
+
+
+def test_area_concuerda_con_el_valor_esferico_exacto():
+    """Un rectángulo lat/lon tiene área cerrada conocida: R² · Δlon · Δsin(lat).
+
+    Es la comprobación independiente de la fórmula; el fixture solo congela
+    resultados, este test dice que esos resultados son correctos.
+    """
+    exacta = (
+        RADIO_TIERRA_M**2
+        * math.radians(LADO)
+        * (math.sin(math.radians(LAT + LADO)) - math.sin(math.radians(LAT)))
+        / 10000
+    )
+    calculada = polygon_area_ha(validate_geometry(cuadrado()))
+    assert abs(calculada - exacta) / exacta < 1e-4
+
+
+def test_el_hueco_resta_area_y_la_orientacion_no_la_cambia():
+    hueco = {
+        "type": "Polygon",
+        "coordinates": [
+            cuadrado()["coordinates"][0],
+            [
+                [LON + 0.0003, LAT + 0.0003],
+                [LON + 0.0003, LAT + 0.0006],
+                [LON + 0.0006, LAT + 0.0006],
+                [LON + 0.0006, LAT + 0.0003],
+                [LON + 0.0003, LAT + 0.0003],
+            ],
+        ],
+    }
+    completo = polygon_area_ha(validate_geometry(cuadrado()))
+    perforado = polygon_area_ha(validate_geometry(hueco))
+    assert 0 < perforado < completo
+
+    invertido = {"type": "Polygon", "coordinates": [list(reversed(cuadrado()["coordinates"][0]))]}
+    assert polygon_area_ha(validate_geometry(invertido)) == completo
+
+
+def test_un_punto_no_tiene_area():
+    punto = validate_geometry({"type": "Point", "coordinates": [LON, LAT]}, allow_point=True)
+    assert polygon_area_ha(punto) is None
+
+
+# ---------- Validación ----------
+
+
+@pytest.mark.parametrize(
+    ("geometria", "fragmento"),
+    [
+        ({"type": "Polygon", "coordinates": [cuadrado()["coordinates"][0][:-1]]}, "cerrarse"),
+        ({"type": "Polygon", "coordinates": [[[LON, LAT], [LON + LADO, LAT], [LON, LAT]]]}, "tres"),
+        ({"type": "Polygon", "coordinates": [[[LAT, LON]] * 4]}, "fuera de Ecuador"),
+        ({"type": "Polygon", "coordinates": [[[LON, LAT, 12.5]] * 4]}, "par [longitud"),
+        ({"type": "Polygon", "coordinates": [[[float("nan"), LAT]] * 4]}, "finitos"),
+        ({"type": "Polygon", "coordinates": [[[float("inf"), LAT]] * 4]}, "finitos"),
+        ({"type": "Polygon", "coordinates": [[["-79.46", LAT]] * 4]}, "números"),
+        ({"type": "Polygon", "coordinates": [[[True, LAT]] * 4]}, "números"),
+        ({"type": "Polygon", "coordinates": [CORBATIN]}, "se cruza consigo mismo"),
+        ({"type": "LineString", "coordinates": [[LON, LAT]]}, "no admitido"),
+        ({"type": "Polygon", "coordinates": []}, "anillo exterior"),
+        ({"type": "MultiPolygon", "coordinates": []}, "al menos un polígono"),
+        ("no soy un objeto", "objeto GeoJSON"),
+    ],
+)
+def test_rechaza_con_un_422_explicando_el_motivo(geometria, fragmento):
+    """Cada rechazo es un 422 legible, nunca el 503 que daría el WriteError."""
+    with pytest.raises(HTTPException) as fallo:
+        validate_geometry(geometria)
+    assert fallo.value.status_code == 422
+    assert fragmento in fallo.value.detail
+
+
+def test_rechaza_anillos_demasiado_grandes():
+    enorme = [[LON, LAT]] * (MAX_VERTICES_POR_ANILLO + 1)
+    with pytest.raises(HTTPException) as fallo:
+        validate_geometry({"type": "Polygon", "coordinates": [enorme]})
+    assert str(MAX_VERTICES_POR_ANILLO) in fallo.value.detail
+
+
+def test_un_punto_solo_se_admite_donde_se_pide_explicitamente():
+    """La parcela exige superficie; sin ella no hay área ni coropleta posible."""
+    punto = {"type": "Point", "coordinates": [LON, LAT]}
+    with pytest.raises(HTTPException):
+        validate_geometry(punto, allow_point=False)
+    assert validate_geometry(punto, allow_point=True) == punto
+
+
+def test_normaliza_la_orientacion_segun_rfc_7946():
+    horario = {"type": "Polygon", "coordinates": [list(reversed(cuadrado()["coordinates"][0]))]}
+    assert validate_geometry(horario)["coordinates"][0] == cuadrado()["coordinates"][0]
+
+
+def test_detecta_el_corbatin_y_no_marca_un_cuadrado():
+    assert rings_self_intersect(CORBATIN) is True
+    assert rings_self_intersect(cuadrado()["coordinates"][0]) is False
+
+
+def test_un_anillo_con_vertices_repetidos_no_cuenta_como_cruce():
+    """Un dedo que toca dos veces el mismo punto es tolerancia de dibujo."""
+    anillo = [
+        [LON, LAT],
+        [LON + LADO, LAT],
+        [LON + LADO, LAT],
+        [LON + LADO, LAT + LADO],
+        [LON, LAT],
+    ]
+    assert rings_self_intersect(anillo) is False
+
+
+# ---------- Centroide y encuadre ----------
+
+
+def test_el_centroide_de_un_cuadrado_es_su_centro():
+    punto = centroid(validate_geometry(cuadrado()))
+    assert punto["coordinates"] == pytest.approx([LON + LADO / 2, LAT + LADO / 2], abs=1e-6)
+
+
+def test_el_centroide_no_depende_de_la_orientacion():
+    horario = {"type": "Polygon", "coordinates": [list(reversed(cuadrado()["coordinates"][0]))]}
+    assert centroid(validate_geometry(horario)) == centroid(validate_geometry(cuadrado()))
+
+
+def test_bounds_envuelve_todas_las_geometrias_e_ignora_las_ausentes():
+    lejano = cuadrado(lon=LON + 0.01, lat=LAT + 0.01)
+    caja = bounds([validate_geometry(cuadrado()), None, validate_geometry(lejano)])
+    assert caja == [LON, LAT, LON + 0.01 + LADO, LAT + 0.01 + LADO]
+    assert bounds([]) is None
+    assert bounds([None]) is None
+
+
+# ---------- Incidencia ----------
+
+
+def test_una_parcela_sin_clasificar_no_sale_sana():
+    """El fallo más caro posible: 50 fotos sin analizar pintadas de verde."""
+    fila = derivar({"pendiente": 50})
+    assert fila["severidad"] is None
+    assert fila["nivel"] is None
+    assert fila["prevalencia"] is None
+    assert fila["pendientes"] == 50
+    assert fila["clasificadas"] == 0
+
+
+def test_los_pendientes_quedan_fuera_del_denominador():
+    """Dos sintomáticas de dos clasificadas son el 100 %, aunque falten 98 fotos."""
+    fila = derivar({"m2": 2, "pendiente": 98})
+    assert fila["clasificadas"] == 2
+    assert fila["prevalencia"] == 1.0
+    assert fila["pendientes"] == 98
+    assert fila["observaciones"] == 100
+
+
+def test_severidad_recorre_toda_la_escala():
+    assert derivar({"h0": 10})["severidad"] == 0.0
+    assert derivar({"m3": 10})["severidad"] == 1.0
+    assert derivar({"h0": 1, "m3": 1})["severidad"] == 0.5
+    # m1=1, m2=2, m3=3 sobre 3 observaciones: (1+2+3)/(3·3)
+    assert derivar({"m1": 1, "m2": 1, "m3": 1})["severidad"] == pytest.approx(6 / 9, abs=1e-4)
+
+
+def test_una_categoria_desconocida_no_contamina_el_indice():
+    """Si el modelo gana una clase nueva, el índice no debe moverse a ciegas."""
+    fila = derivar({"h0": 4, "m9_inventada": 100})
+    assert fila["clasificadas"] == 4
+    assert fila["severidad"] == 0.0
+
+
+def test_los_niveles_siguen_cortes_fijos_no_cuantiles():
+    assert nivel(0.0) == "bajo"
+    assert nivel(0.0999) == "bajo"
+    assert nivel(0.10) == "medio"
+    assert nivel(0.2499) == "medio"
+    assert nivel(0.25) == "alto"
+    assert nivel(0.4999) == "alto"
+    assert nivel(0.50) == "critico"
+    assert nivel(1.0) == "critico"
+    assert nivel(None) is None
+
+
+# ---------- Alcance territorial ----------
+
+
+def test_el_alcance_de_fincas_filtra_por_id_no_por_finca_id():
+    """`scope()` filtra por `finca_id`, campo que las fincas no tienen.
+
+    Usarlo aquí devolvería la lista vacía o, según el documento, todas: en un
+    mapa eso significa enseñar dónde está el predio de otro productor.
+    """
+    assert farm_scope({"rol": "administrador"}) == {}
+    assert farm_scope({"rol": "productor", "finca_ids": [1, 2]}) == {"_id": {"$in": [1, 2]}}
+    assert farm_scope({"rol": "tecnico"}) == {"_id": {"$in": []}}
