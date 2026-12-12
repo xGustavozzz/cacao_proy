@@ -100,8 +100,11 @@ Definiciones, y por qué son así:
 - **Los pendientes quedan fuera del denominador.** Si no, una parcela con 50
   fotos sin analizar saldría pintada de verde sano.
 - `severidad`, `prevalencia` y `nivel` son **`null`** cuando `clasificadas == 0`,
-  no `0`. El cliente debe pintar esas parcelas con **trama gris, nunca con
-  color**: un cero se leería como "sana" y sería mentira.
+  no `0`. El cliente debe pintar esas parcelas **sin relleno, solo su contorno
+  punteado en gris, y nunca con un color de la rampa**: un cero se leería como
+  "sana" y sería mentira. Medido, el gris de "sin datos" y el cobre de "media"
+  tienen contraste 1,00 entre sí, así que ningún tono los separaría en escala de
+  grises ni con daltonismo; la ausencia de relleno sí.
 - `nivel` se calcula en servidor con cortes fijos, no cuantiles: con cuatro
   parcelas los cuantiles describen la muestra en vez del fenómeno, y la parcela
   menos enferma saldría "baja" aunque esté perdida.

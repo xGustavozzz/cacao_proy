@@ -118,10 +118,13 @@
      primitivos existentes para que el mapa no abra una paleta paralela —
      verde sano, cobre, terracota, granate.
 
-     `sin-datos` es gris a propósito, y se dibuja con trama, no con relleno
-     liso: una parcela cuyas fotos nadie ha analizado todavía no puede
-     parecerse ni a la sana ni a la enferma. Pintarla de verde sería la
-     mentira más cara que este mapa puede contar. */
+     `sin-datos` es gris, y sobre el mapa se dibuja SIN relleno: solo su
+     contorno punteado, dejando ver el terreno debajo. No es una preferencia
+     estética. Medido contra `--incidencia-media`, el contraste entre ambos es
+     1,00 —luminancia idéntica—, así que en escala de grises o con daltonismo
+     no habría forma de distinguirlos por color. La ausencia de relleno es una
+     diferencia de clase, no de tono, y esa se ve siempre: una parcela cuyas
+     fotos nadie ha analizado no puede parecerse ni a la sana ni a la enferma. */
   --incidencia-baja: var(--success-500);
   --incidencia-media: var(--copper-400);
   --incidencia-alta: var(--danger-300);

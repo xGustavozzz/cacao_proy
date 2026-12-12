@@ -30,7 +30,7 @@ import { ETIQUETA_NIVEL, NIVELES, TOKEN_POR_NIVEL } from '../../geo/incidence';
         </li>
       }
       <li>
-        <span class="muestra rayada"></span>
+        <span class="muestra vacia"></span>
         <span class="etiqueta">Sin clasificar</span>
         <span class="rango">no medible</span>
         <span class="conteo">{{ reparto().sinDatos }}</span>
@@ -63,12 +63,11 @@ import { ETIQUETA_NIVEL, NIVELES, TOKEN_POR_NIVEL } from '../../geo/incidence';
       border: var(--border-hairline) solid var(--line-strong);
       border-radius: var(--radius-sharp);
     }
-    .muestra.rayada {
-      background: repeating-linear-gradient(
-        45deg,
-        var(--incidencia-sin-datos) 0 2px,
-        transparent 2px 5px
-      );
+    /* Sin relleno y punteada, igual que en el mapa: la muestra tiene que
+       enseñar exactamente lo que se verá sobre el terreno. */
+    .muestra.vacia {
+      background: none;
+      border: 2px dotted var(--incidencia-sin-datos);
     }
     .rango,
     .conteo {

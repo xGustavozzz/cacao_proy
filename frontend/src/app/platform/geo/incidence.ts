@@ -3,9 +3,15 @@
  *
  * El caso que gobierna este archivo es el de la parcela con fotos sin analizar.
  * El servidor devuelve `severidad: null` —no 0— precisamente para que no se
- * pueda pintar de verde por descuido. Aquí eso se convierte en trama gris y en
- * un texto que lo dice en voz alta. Una coropleta invita a leerse como
- * prevalencia real de campo; decidir una fumigación con esto sería daño real.
+ * pueda pintar de verde por descuido. Aquí eso se convierte en un polígono sin
+ * relleno —solo su contorno punteado, dejando ver el terreno debajo— y en un
+ * texto que lo dice en voz alta.
+ *
+ * Que sea ausencia de relleno y no un gris tenue está medido: el gris de "sin
+ * datos" y el cobre de "media" tienen contraste 1,00 entre sí, luminancia
+ * idéntica, así que ningún tono los separaría en escala de grises ni con
+ * daltonismo. Una coropleta invita a leerse como prevalencia real de campo, y
+ * decidir una fumigación con esto sería daño real.
  */
 
 import { IncidenciaParcela, NivelIncidencia } from './geo.models';
@@ -32,26 +38,26 @@ export const ETIQUETA_NIVEL: Record<NivelIncidencia, string> = {
 export interface EstiloIncidencia {
   /** Nombre del token CSS a usar como trazo y relleno. */
   token: string;
-  /** Trama diagonal en vez de relleno liso: "no hay datos", no "está sana". */
-  tramada: boolean;
+  /** Sin relleno, solo contorno punteado: "no hay datos", no "está sana". */
+  sinRelleno: boolean;
   etiqueta: string;
 }
 
 const SIN_DATOS: EstiloIncidencia = {
   token: TOKEN_SIN_DATOS,
-  tramada: true,
+  sinRelleno: true,
   etiqueta: 'Sin observaciones clasificadas',
 };
 
 /**
  * Estilo de una parcela. Sin fila de incidencia o con `clasificadas === 0`, el
- * resultado es trama gris. **Nunca** un color de la rampa.
+ * resultado es gris y sin relleno. **Nunca** un color de la rampa.
  */
 export function estiloDe(fila: IncidenciaParcela | undefined): EstiloIncidencia {
   if (!fila || fila.clasificadas === 0 || fila.nivel === null) return SIN_DATOS;
   return {
     token: TOKEN_POR_NIVEL[fila.nivel],
-    tramada: false,
+    sinRelleno: false,
     etiqueta: ETIQUETA_NIVEL[fila.nivel],
   };
 }

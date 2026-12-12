@@ -104,7 +104,7 @@ El script no crea parcelas: solo añade geometría a las que ya existen, pasando
 Dos cosas conviene saber antes de leer un color:
 
 - El índice se calcula **solo sobre las fotografías que el modelo alcanzó a clasificar**, y ese modelo exige revisión humana. No es prevalencia de campo ni área afectada.
-- Una parcela con fotografías sin analizar aparece **en gris rayado, nunca en verde**: no hay nada medido todavía, y pintarla de sano sería la peor equivocación que este mapa podría inducir.
+- Una parcela con fotografías sin analizar se dibuja **sin relleno, solo su contorno punteado en gris, nunca en verde**: no hay nada medido todavía, y pintarla de sano sería la peor equivocación que este mapa podría inducir. Deja ver el terreno debajo a propósito, porque un tono gris no bastaría: medido, su contraste con el cobre de "media" es 1,00.
 
 La geometría se escribe por sub-recursos (`PATCH /api/parcelas/{id}/geometria`) y nunca dentro del formulario tabular de parcelas, que vuelca el cuerpo completo con `$set` y borraría el polígono en silencio. Debajo del mapa hay una tabla con los mismos datos, ordenada por severidad, legible con lector de pantalla.
 

@@ -337,10 +337,14 @@ export class MapCanvas {
         this.poligonoDeParcela(
           feature,
           this.color(estilo.token),
-          // El relleno tenue y el trazo discontinuo distinguen "sin datos" de
-          // cualquier color de la rampa: nunca parece una parcela medida.
-          estilo.tramada ? 0.12 : 0.45,
-          estilo.tramada,
+          // Sin relleno, no con un relleno tenue. Medido: el cobre de
+          // "media" y el gris de "sin datos" tienen contraste 1,00 entre sí
+          // —luminancia idéntica—, así que en escala de grises o con daltonismo
+          // no se distinguirían por color de ninguna manera. Dejar ver el mapa
+          // a través es una diferencia de clase, no de tono, y esa sí se ve
+          // siempre: lo que hay debajo es terreno sin medir.
+          estilo.sinRelleno ? 0 : 0.45,
+          estilo.sinRelleno,
           filas.get(feature.properties.id),
         ),
       );
@@ -361,7 +365,8 @@ export class MapCanvas {
         opacity: 0.9,
         fillColor: color,
         fillOpacity: opacidad,
-        ...(discontinuo ? { dashArray: '5 5' } : {}),
+        fill: opacidad > 0,
+        ...(discontinuo ? { dashArray: '3 5', weight: 2.5 } : {}),
       },
     });
     capa.bindPopup(

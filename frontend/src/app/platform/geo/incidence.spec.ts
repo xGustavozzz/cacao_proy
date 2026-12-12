@@ -39,19 +39,19 @@ describe('Estilo de una parcela sin datos', () => {
   it('con cero clasificadas usa trama gris, nunca un color de la rampa', () => {
     const estilo = estiloDe(fila({ observaciones: 50, pendientes: 50 }));
     expect(estilo.token).toBe(TOKEN_SIN_DATOS);
-    expect(estilo.tramada).toBe(true);
+    expect(estilo.sinRelleno).toBe(true);
     expect(Object.values(TOKEN_POR_NIVEL)).not.toContain(estilo.token);
   });
 
   it('sin fila de incidencia tampoco se colorea', () => {
     expect(estiloDe(undefined).token).toBe(TOKEN_SIN_DATOS);
-    expect(estiloDe(undefined).tramada).toBe(true);
+    expect(estiloDe(undefined).sinRelleno).toBe(true);
   });
 
   it('no confunde severidad 0 con ausencia de datos', () => {
     const sana = estiloDe(fila({ observaciones: 4, clasificadas: 4, severidad: 0, nivel: 'bajo' }));
     expect(sana.token).toBe(TOKEN_POR_NIVEL.bajo);
-    expect(sana.tramada).toBe(false);
+    expect(sana.sinRelleno).toBe(false);
   });
 });
 
@@ -60,7 +60,7 @@ describe('Estilo por nivel', () => {
     it(`usa el token de ${nivel} y nunca lo trama`, () => {
       const estilo = estiloDe(fila({ clasificadas: 10, severidad: 0.3, nivel }));
       expect(estilo.token).toBe(TOKEN_POR_NIVEL[nivel]);
-      expect(estilo.tramada).toBe(false);
+      expect(estilo.sinRelleno).toBe(false);
       expect(estilo.etiqueta).toBe(ETIQUETA_NIVEL[nivel]);
     });
   }
