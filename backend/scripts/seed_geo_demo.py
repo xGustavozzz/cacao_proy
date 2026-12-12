@@ -5,15 +5,16 @@ escribía en otra base de datos (`cacao_geo` en vez de la real), identificaba la
 parcelas por código en vez de por `ObjectId`, inventaba una colección
 `recorridos` que el modelo no tiene, y guardaba GeoJSON en `ubicacion`, que en
 el modelo real es texto descriptivo. Conectarlo habría corrompido datos. De él
-sobreviven las coordenadas de Quevedo y Mocache y el helper `poligono`.
+solo sobrevive el helper `poligono`; sus coordenadas, no.
 
 Diferencias deliberadas con aquel script:
 
 - Trabaja sobre la base de datos real, la de `Settings.mongodb_database`.
 - **No crea** fincas ni parcelas: solo delimita, por código, las parcelas de
-  demostración que ya estén ahí. Si falta alguna, lo dice y sigue. Sembrar entidades nuevas
-  es tarea de `init_db`; mezclar las dos cosas es cómo se acaba con parcelas
-  duplicadas en producción.
+  demostración que ya estén ahí. Repetirlo actualiza su propia geometría, pero
+  nunca toca un contorno dibujado a mano ni importado de un archivo. Si falta
+  alguna, lo dice y sigue. Sembrar entidades nuevas es tarea de `init_db`;
+  mezclar las dos cosas es cómo se acaba con parcelas duplicadas en producción.
 - Escribe a través de `store.update()`, así que respeta el versionado y deja
   rastro en la auditoría igual que si alguien las hubiera dibujado a mano.
 - Sin `--confirm` hace una pasada en seco y no toca nada.
@@ -47,18 +48,31 @@ def poligono(esquina_suroeste, esquina_noreste):
     }
 
 
-# Rectángulos en la zona cacaotera de Los Ríos, alrededor de Quevedo y
-# Mocache; las coordenadas vienen del script anterior. Se mantienen contiguos y
-# a escala creíble (unas 20 a 30 ha cada uno) para que el mapa de demostración
-# se parezca a un predio real y no a un tablero de ajedrez.
-GEOMETRIAS_DEMO = {
-    "PAR-001": poligono([-79.4660, -1.0245], [-79.4600, -1.0200]),
-    "PAR-002": poligono([-79.4660, -1.0200], [-79.4600, -1.0160]),
-    "PAR-003": poligono([-79.4600, -1.0245], [-79.4540, -1.0200]),
-    "PAR-004": poligono([-79.4600, -1.0200], [-79.4540, -1.0160]),
-    "PAR-005": poligono([-79.5080, -1.0080], [-79.5020, -1.0020]),
-    "PAR-006": poligono([-79.5020, -1.0080], [-79.4960, -1.0020]),
+def cuadro(centro, lado_grados=0.0045):
+    """Rectángulo centrado en un punto; ~25 ha con el lado por defecto."""
+    lon, lat = centro
+    mitad = lado_grados / 2
+    return poligono([lon - mitad, lat - mitad], [lon + mitad, lat + mitad])
+
+
+# Zona cacaotera de El Oro: Machala, El Guabo, Pasaje y Santa Rosa. Son las
+# coordenadas que Vladimir usó en `feat/geovisor-territorial`, y son las
+# correctas: es la provincia del proyecto y de la universidad. Las que traía
+# `init_geo_db.py` apuntaban a Los Ríos, a unos 250 km, porque venían de un
+# script generado que nadie revisó contra el terreno real.
+#
+# Allí son puntos y aquí polígonos porque una parcela sin superficie no permite
+# calcular área ni colorear una coropleta; el centro de cada uno es su punto.
+CENTROS_DEMO = {
+    "PAR-001": [-79.9145, -3.2891],  # Machala Sur, junto a la UTMACH
+    "PAR-002": [-79.8250, -3.2295],  # El Guabo — Barbones
+    "PAR-003": [-79.8070, -3.3256],  # Pasaje — Loma de Franco
+    "PAR-004": [-79.8325, -3.2420],  # El Guabo
+    "PAR-005": [-79.7980, -3.3325],  # Pasaje
+    "PAR-006": [-79.9615, -3.4485],  # Santa Rosa
 }
+
+GEOMETRIAS_DEMO = {codigo: cuadro(centro) for codigo, centro in CENTROS_DEMO.items()}
 
 
 def sembrar(db, *, confirmar):
@@ -69,10 +83,21 @@ def sembrar(db, *, confirmar):
             logger.warning("%s no existe; ejecuta init_db primero. No se crea aquí.", codigo)
             ausentes += 1
             continue
-        if parcela.get("geometria"):
-            logger.info("%s ya está delimitada; no se sobrescribe.", codigo)
+        # Solo se reescribe lo que puso esta misma semilla. Un contorno
+        # dibujado a mano o importado de un archivo representa trabajo de una
+        # persona sobre terreno real, y ningún script de demostración tiene
+        # por qué pisarlo; en cambio, actualizar sus propios datos de ejemplo
+        # —al corregir las coordenadas, por ejemplo— es exactamente su tarea.
+        if parcela.get("geometria") and parcela.get("geometria_origen") != "semilla":
+            logger.info(
+                "%s está delimitada a mano (origen: %s); no se toca.",
+                codigo,
+                parcela.get("geometria_origen", "desconocido"),
+            )
             omitidas += 1
             continue
+        if parcela.get("geometria"):
+            logger.info("%s se actualiza: ya tenía geometría de semilla.", codigo)
 
         validada = validate_geometry(geometria)
         area = polygon_area_ha(validada)
@@ -100,7 +125,7 @@ def sembrar(db, *, confirmar):
         aplicadas += 1
 
     logger.info(
-        "%s: %d delimitadas, %d ya tenían geometría, %d ausentes.",
+        "%s: %d delimitadas o actualizadas, %d delimitadas a mano (intactas), %d ausentes.",
         "Hecho" if confirmar else "Simulacro",
         aplicadas,
         omitidas,

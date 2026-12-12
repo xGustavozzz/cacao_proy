@@ -29,7 +29,9 @@ CASOS_AREA = json.loads(
     )
 )
 
-LON, LAT = -79.46, -1.02
+# El Oro, junto a Machala: la provincia del proyecto. La fórmula del
+# área depende de la latitud, así que se prueba donde se va a usar.
+LON, LAT = -79.9145, -3.2891
 LADO = 0.0009
 
 
@@ -182,6 +184,21 @@ def test_un_anillo_con_vertices_repetidos_no_cuenta_como_cruce():
 def test_el_centroide_de_un_cuadrado_es_su_centro():
     punto = centroid(validate_geometry(cuadrado()))
     assert punto["coordinates"] == pytest.approx([LON + LADO / 2, LAT + LADO / 2], abs=1e-6)
+
+
+def test_el_centroide_no_pierde_precision_lejos_del_meridiano():
+    """Sin desplazar al origen, los productos cruzados se cancelan.
+
+    Una parcela en El Oro tiene coordenadas de orden 80 y un área de orden
+    1e-7: la resta se lleva casi todas las cifras significativas. Medido antes
+    del arreglo, el centroide se iba unos 14 cm. Aquí se exige precisión de
+    centímetro en varias longitudes, incluida la de Galápagos.
+    """
+    for lon in (-75.0, -79.9145, -92.0):
+        punto = centroid(validate_geometry(cuadrado(lon=lon)))
+        esperado = [lon + LADO / 2, LAT + LADO / 2]
+        # 1e-7 grados son unos 11 mm; es la precisión a la que se redondea.
+        assert punto["coordinates"] == pytest.approx(esperado, abs=2e-7)
 
 
 def test_el_centroide_no_depende_de_la_orientacion():

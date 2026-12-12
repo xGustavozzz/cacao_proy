@@ -83,9 +83,14 @@ const CAPAS_BASE: Record<BaseLayer, CapaBase> = {
   },
 };
 
-/** Los Ríos, zona cacaotera: encuadre de respaldo si no hay nada delimitado. */
-const CENTRO_POR_DEFECTO: [number, number] = [-1.02, -79.46];
-const ZOOM_POR_DEFECTO = 12;
+/**
+ * Encuadre de respaldo cuando no hay nada delimitado: El Oro, entre Machala y
+ * Pasaje. Solo se ve en una base recién creada, pero importa que sea la
+ * provincia del proyecto — abrir el mapa a 250 km de las parcelas hace pensar
+ * que algo está roto antes de haber empezado.
+ */
+const CENTRO_POR_DEFECTO: [number, number] = [-3.3, -79.87];
+const ZOOM_POR_DEFECTO = 11;
 
 const escapar = (texto: string | null | undefined): string =>
   (texto ?? '').replace(
@@ -153,6 +158,8 @@ export class MapCanvas {
     });
 
     destroy.onDestroy(() => {
+      this.destruido = true;
+      this.esperandoMedidas?.disconnect();
       this.observador?.disconnect();
       // Leaflet no se limpia solo: sin esto quedan listeners de `resize` y
       // peticiones de teselas en vuelo por cada visita al geovisor.
@@ -181,9 +188,46 @@ export class MapCanvas {
 
   private observador: ResizeObserver | null = null;
 
+  /**
+   * Espera a que el contenedor tenga medidas antes de seguir.
+   *
+   * Leaflet lee el tamaño del elemento al construir el mapa y al crear el
+   * renderizador de lienzo, y no vuelve a mirarlo por su cuenta. Con un
+   * contenedor de 0×0 —el panel todavía sin repartir el espacio, una pestaña
+   * en segundo plano, un acordeón cerrado— salen dos averías a la vez: el
+   * lienzo se crea de ancho cero, así que el primer trazado de los polígonos
+   * cae en la nada, y `fitBounds` calcula el zoom contra una caja vacía y
+   * devuelve el máximo. El mapa aparece en blanco y parece que no hay datos.
+   *
+   * Medido en un panel colapsado: contenedor 0×0, lienzo de ancho 0 y el mapa
+   * en zoom 16 —el máximo que se le permite— sobre menos de dos kilómetros.
+   * `invalidateSize` arregla después el tamaño, pero nadie vuelve a encuadrar,
+   * así que la vista se queda donde la dejó el cálculo imposible. Esperar aquí
+   * evita las dos averías de raíz.
+   */
+  private esperarMedidas(elemento: HTMLElement): Promise<void> {
+    if (elemento.clientWidth > 0 && elemento.clientHeight > 0) return Promise.resolve();
+    return new Promise((resolver) => {
+      const observador = new ResizeObserver(() => {
+        if (elemento.clientWidth > 0 && elemento.clientHeight > 0) {
+          observador.disconnect();
+          resolver();
+        }
+      });
+      observador.observe(elemento);
+      this.esperandoMedidas = observador;
+    });
+  }
+
+  private esperandoMedidas: ResizeObserver | null = null;
+  private destruido = false;
+
   private async iniciar(): Promise<void> {
     const L = await cargarLeaflet();
-    if (!this.lienzo()) return;
+    if (!this.lienzo() || this.destruido) return;
+    await this.esperarMedidas(this.lienzo().nativeElement);
+    // La espera puede resolverse después de abandonar la página.
+    if (this.destruido || !this.lienzo()) return;
     this.L = L;
     this.mapa = L.map(this.lienzo().nativeElement, {
       center: CENTRO_POR_DEFECTO,
@@ -198,14 +242,17 @@ export class MapCanvas {
 
     // Al girar el teléfono o abrir el panel de capas el contenedor cambia de
     // tamaño y Leaflet no se da cuenta por sí mismo: el mapa queda en gris.
-    this.observador = new ResizeObserver(() => this.mapa?.invalidateSize());
+    this.observador = new ResizeObserver(() => {
+      this.mapa?.invalidateSize();
+      // También reintenta el encuadre: si el primero ocurrió con el
+      // contenedor sin medir, `encuadrar` no se dio por hecho y este es el
+      // momento en que por fin hay tamaño con el que calcular el zoom.
+      this.encuadrar();
+    });
     this.observador.observe(this.lienzo().nativeElement);
 
-    this.pintarFincas();
-    this.pintarParcelas();
-    this.pintarIncidencia();
-    this.pintarObservaciones();
     this.encuadrar();
+    this.repintarCapas();
     this.dibujo = new DrawController(L, this.mapa, (estado) => this.trazadoCambiado.emit(estado));
     this.sincronizarDibujo();
   }
@@ -429,12 +476,34 @@ export class MapCanvas {
   private encuadrar(): void {
     const caja = this.territorio()?.bbox ?? null;
     if (!this.L || !this.mapa || !caja) return;
+
+    // Encuadrar contra un contenedor todavía sin tamaño es peor que no
+    // encuadrar: Leaflet calcula el zoom a partir del ancho y el alto, y con
+    // cero devuelve el máximo permitido. El mapa se quedaba en zoom 16 mirando
+    // menos de dos kilómetros de campo vacío, con las parcelas fuera de
+    // pantalla y el lienzo en blanco; parecía que no había datos.
+    //
+    // No se marca como encuadrado en ese caso, así que el `ResizeObserver`
+    // vuelve a llamar aquí en cuanto el contenedor tiene medidas de verdad.
+    const contenedor = this.mapa.getContainer();
+    if (contenedor.clientWidth < 50 || contenedor.clientHeight < 50) return;
+
     const clave = caja.join(',');
-    // Solo la primera vez (o si cambia el territorio): reencuadrar en cada
-    // repintado le quitaría el mapa de las manos a quien está navegándolo.
+    // Después de la primera vez (o de que cambie el territorio) no se
+    // reencuadra: hacerlo en cada repintado le quitaría el mapa de las manos a
+    // quien está navegándolo.
     if (this.encuadrado === clave) return;
     this.encuadrado = clave;
+    this.mapa.invalidateSize({ animate: false });
     this.mapa.fitBounds(this.limitesDe(caja), { padding: [24, 24], maxZoom: 16 });
+  }
+
+  /** Reconstruye los cuatro grupos de capas con la vista actual. */
+  private repintarCapas(): void {
+    this.pintarFincas();
+    this.pintarParcelas();
+    this.pintarIncidencia();
+    this.pintarObservaciones();
   }
 
   private limitesDe(caja: BoundingBox): Leaflet.LatLngBoundsExpression {

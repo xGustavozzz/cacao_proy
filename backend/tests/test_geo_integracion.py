@@ -15,7 +15,8 @@ from test_platform_access import sign_in
 from app.main import app
 from app.platform.store import now
 
-LON, LAT, LADO = -79.46, -1.02, 0.0009
+# El Oro, junto a Machala.
+LON, LAT, LADO = -79.9145, -3.2891, 0.0009
 
 
 def cuadrado(lon=LON, lat=LAT, lado=LADO):
@@ -166,7 +167,7 @@ def test_guardar_calcula_area_sube_version_y_deja_rastro_en_auditoria(platform_d
     with TestClient(app) as client:
         sign_in(client, "admin")
         cuerpo = delimitar(client, platform_db, "A1").json()
-        assert cuerpo["area_ha"] == pytest.approx(1.0014, abs=0.001)
+        assert cuerpo["area_ha"] == pytest.approx(0.9999, abs=0.001)
         assert cuerpo["centroide"]["type"] == "Point"
         assert cuerpo["version"] == 2
 
@@ -196,7 +197,7 @@ def test_una_version_vieja_da_409_y_no_pisa_el_dibujo_del_otro(platform_db):
     with TestClient(app) as client:
         sign_in(client, "admin")
         assert delimitar(client, platform_db, "A1", version=1).status_code == 200
-        segundo = delimitar(client, platform_db, "A1", geometria=cuadrado(lon=-79.5), version=1)
+        segundo = delimitar(client, platform_db, "A1", geometria=cuadrado(lon=-79.9), version=1)
         assert segundo.status_code == 409
         guardado = platform_db.parcelas.find_one({"codigo": "A1"})["geometria"]
         assert guardado["coordinates"][0][0][0] == LON
@@ -285,7 +286,7 @@ def test_la_previsualizacion_de_importacion_no_escribe_nada(platform_db):
         cuerpo = respuesta.json()
         assert cuerpo["total"] == 3
         assert cuerpo["validas"] == 1
-        assert cuerpo["resultados"][0]["area_ha"] == pytest.approx(1.0014, abs=0.001)
+        assert cuerpo["resultados"][0]["area_ha"] == pytest.approx(0.9999, abs=0.001)
         assert "cruza" in cuerpo["resultados"][1]["error"]
         assert platform_db.parcelas.count_documents({"geometria": {"$exists": True}}) == 0
 
