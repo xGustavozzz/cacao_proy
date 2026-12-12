@@ -1,0 +1,97 @@
+/**
+ * Geovisor. Continúa el lenguaje de `workspace.css` —serif en los títulos,
+ * superficies de papel, esquina casi recta— y solo añade lo que un mapa pide.
+ *
+ * Todo sale de los tokens; ni un color literal. Es la razón de ser del sistema
+ * de diseño: un mapa es justo la pantalla donde más tienta inventar una paleta
+ * propia, y dos paletas en la misma aplicación se notan enseguida.
+ */
+
+.geovisor .mapa-y-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 320px);
+  gap: var(--space-6);
+  align-items: start;
+  margin: var(--space-6) 0;
+}
+
+.geovisor .marco-mapa {
+  /* El mapa sangra sobre el papel con un borde fino, como una lámina pegada
+     en una bitácora, en vez de flotar con sombra. */
+  border: var(--border-hairline) solid var(--line-strong);
+  border-radius: var(--radius-sharp);
+  overflow: hidden;
+  background: var(--surface-sunken);
+}
+
+.geovisor app-map-canvas {
+  /* Alto fijo y no `aspect-ratio`: con el teléfono en horizontal un mapa
+     proporcional se queda en una franja inservible. */
+  height: clamp(380px, 62vh, 640px);
+}
+
+.geovisor .panel {
+  display: grid;
+  gap: var(--space-5);
+  padding: var(--space-5);
+  background: var(--surface);
+  border: var(--border-hairline) solid var(--line);
+  border-radius: var(--radius-sharp);
+  box-shadow: var(--shadow-soft);
+  position: sticky;
+  top: var(--space-6);
+}
+
+.geovisor .panel .seleccion {
+  padding-top: var(--space-4);
+  border-top: var(--border-hairline) solid var(--line);
+}
+.geovisor .panel .seleccion h3 {
+  margin: var(--space-2) 0;
+  font-family: var(--font-serif);
+  font-weight: 400;
+}
+.geovisor .panel .seleccion p {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+}
+
+.geovisor .metrics .unidad {
+  display: block;
+  color: var(--muted);
+  font-size: var(--text-micro);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-caps);
+}
+
+.geovisor .sin-delimitar,
+.geovisor .tabla-alterna {
+  margin-top: var(--space-10);
+  padding-top: var(--space-6);
+  border-top: var(--border-hairline) solid var(--line);
+}
+
+.geovisor .chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+.geovisor table caption {
+  text-align: left;
+  padding-bottom: var(--space-3);
+  font-size: var(--text-xs);
+}
+
+/* ---------- Pantalla estrecha ---------- */
+
+@media (max-width: 960px) {
+  .geovisor .mapa-y-panel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .geovisor .panel {
+    position: static;
+  }
+}

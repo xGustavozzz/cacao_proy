@@ -1,0 +1,141 @@
+<section class="workspace geovisor">
+  <p class="eyebrow">Territorio · {{ session.user()?.rol }}</p>
+  <h1>Dónde está ocurriendo.</h1>
+  <p class="lead">
+    Las observaciones de tus parcelas, sobre el terreno. El color indica la severidad del período
+    consultado; la trama gris, que todavía no hay fotografías clasificadas con las que medir.
+  </p>
+
+  <form class="toolbar" (ngSubmit)="recargarPeriodo()">
+    <label>Desde (UTC)<input type="date" name="desde" [(ngModel)]="desde" /></label
+    ><label>Hasta (UTC)<input type="date" name="hasta" [(ngModel)]="hasta" /></label
+    ><button [disabled]="busy()">Consultar período</button
+    ><a class="button secondary" routerLink="/parcelas">Gestionar parcelas</a>
+  </form>
+
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+  @if (busy()) {
+    <p role="status">Consultando el territorio…</p>
+  }
+
+  @if (incidencia(); as datos) {
+    <p class="muted">
+      {{ datos.periodo.desde }} — {{ datos.periodo.hasta }} · {{ datos.periodo.zona }} · solo
+      registros autorizados
+    </p>
+  }
+
+  <div class="metrics">
+    <article>
+      <small>Parcelas delimitadas</small><strong class="metric">{{ delimitadas().length }}</strong>
+    </article>
+    <article>
+      <small>Superficie registrada</small><strong class="metric">{{ hectareasTexto() }}</strong>
+      <small class="unidad">hectáreas</small>
+    </article>
+    <article>
+      <small>Pendientes de delimitar</small
+      ><strong class="metric">{{ pendientes().length }}</strong>
+    </article>
+  </div>
+
+  <div class="mapa-y-panel">
+    <div class="marco-mapa">
+      <app-map-canvas
+        [territorio]="territorio()"
+        [incidencia]="porParcela()"
+        [capas]="capas()"
+        [base]="base()"
+        (seleccionada)="seleccionar($event)"
+      />
+    </div>
+
+    <aside class="panel" aria-label="Capas y leyenda">
+      <app-layer-panel
+        [capas]="capas()"
+        [base]="base()"
+        (alternada)="alternar($event)"
+        (baseCambiada)="cambiarBase($event)"
+      />
+
+      @if (capas().incidencia) {
+        <app-legend [datos]="incidencia()" [reparto]="reparto()" />
+      }
+
+      @if (seleccionada(); as feature) {
+        <div class="seleccion">
+          <p class="eyebrow">Seleccionada</p>
+          <h3>{{ feature.properties.codigo }} · {{ feature.properties.nombre }}</h3>
+          <p class="muted">{{ detalleSeleccion() }}</p>
+          @if (feature.properties.ubicacion) {
+            <p class="muted">{{ feature.properties.ubicacion }}</p>
+          }
+        </div>
+      }
+    </aside>
+  </div>
+
+  @if (pendientes().length) {
+    <section class="sin-delimitar" aria-labelledby="pendientes-titulo">
+      <h2 id="pendientes-titulo">Todavía sin delimitar</h2>
+      <p class="muted">
+        Estas parcelas existen en el sistema pero no tienen contorno, así que no pueden aparecer en
+        el mapa. No se dibujan en una posición aproximada: un polígono inventado sería peor que una
+        ausencia visible.
+      </p>
+      <p class="chips">
+        @for (parcela of pendientes(); track parcela.id) {
+          <span class="tag">{{ parcela.codigo }} · {{ parcela.nombre }}</span>
+        }
+      </p>
+    </section>
+  }
+
+  @if (filas().length) {
+    <section class="tabla-alterna" aria-labelledby="tabla-titulo">
+      <h2 id="tabla-titulo">Los mismos datos, en orden</h2>
+      <p class="muted">
+        De mayor a menor severidad. Las parcelas sin fotografías clasificadas van al final, no
+        mezcladas con las de severidad baja: no son parcelas sanas, son parcelas sin medir.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <caption class="muted">
+            Alternativa al mapa, legible con lector de pantalla e imprimible.
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Parcela</th>
+              <th scope="col">Superficie</th>
+              <th scope="col">Severidad</th>
+              <th scope="col">Nivel</th>
+              <th scope="col">Clasificadas</th>
+              <th scope="col">Sin analizar</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (fila of filas(); track fila.id) {
+              <tr>
+                <th scope="row">{{ fila.codigo }} · {{ fila.nombre }}</th>
+                <td>{{ fila.area }}</td>
+                <td>{{ fila.severidadTexto }}</td>
+                <td>{{ fila.nivel }}</td>
+                <td>{{ fila.clasificadas }}</td>
+                <td>{{ fila.pendientes }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+
+  @if (!busy() && !delimitadas().length && !pendientes().length) {
+    <p class="empty">
+      No hay parcelas en tu alcance todavía. Crea una en
+      <a routerLink="/parcelas">Parcelas</a> y después delimítala.
+    </p>
+  }
+</section>

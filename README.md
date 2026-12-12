@@ -14,7 +14,8 @@ Las funciones futuras descritas son alcance por desarrollar, no capacidades ya d
 
 - Frontend: Angular 21 y TypeScript.
 - Backend: FastAPI y Python 3.13.
-- Base de datos: MongoDB.
+- Base de datos: MongoDB, con índices 2dsphere para las consultas del geovisor.
+- Mapas: Leaflet, cargado de forma perezosa; teselas de Esri, sin clave de API.
 - Automatización: GitHub Actions.
 
 El repositorio reúne ambas aplicaciones, con dependencias y ejecución independientes. La arquitectura inicial es un frontend y una API modular; aún no se han definido microservicios.
@@ -86,6 +87,26 @@ La API puede arrancar sin MongoDB; la comprobación específica de la base devue
 ```
 
 La inicialización es idempotente. El formulario guarda observaciones reales en MongoDB y las fotografías originales en backend/storage/images, fuera de Git. Los escenarios agrícolas son simulados y el resultado permanece pendiente_modelo.
+
+Para que el geovisor tenga algo que dibujar, se puede delimitar las parcelas de demostración. Sin `--confirm` solo informa de lo que haría:
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.seed_geo_demo
+.\.venv\Scripts\python.exe -m scripts.seed_geo_demo --confirm
+```
+
+El script no crea parcelas: solo añade geometría a las que ya existen, pasando por el versionado y la auditoría igual que si alguien las hubiera dibujado a mano. Repetirlo no sobrescribe nada.
+
+## Geovisor
+
+`/geovisor` muestra fincas y parcelas sobre un mapa y colorea cada parcela según la severidad derivada de sus observaciones clasificadas. El contrato completo está en [`specs/011-geovisor/contrato-api.md`](specs/011-geovisor/contrato-api.md).
+
+Dos cosas conviene saber antes de leer un color:
+
+- El índice se calcula **solo sobre las fotografías que el modelo alcanzó a clasificar**, y ese modelo exige revisión humana. No es prevalencia de campo ni área afectada.
+- Una parcela con fotografías sin analizar aparece **en gris rayado, nunca en verde**: no hay nada medido todavía, y pintarla de sano sería la peor equivocación que este mapa podría inducir.
+
+La geometría se escribe por sub-recursos (`PATCH /api/parcelas/{id}/geometria`) y nunca dentro del formulario tabular de parcelas, que vuelca el cuerpo completo con `$set` y borraría el polígono en silencio. Debajo del mapa hay una tabla con los mismos datos, ordenada por severidad, legible con lector de pantalla.
 
 ## Comprobaciones
 

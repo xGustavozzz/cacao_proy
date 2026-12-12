@@ -10,8 +10,8 @@ sobreviven las coordenadas de Quevedo y Mocache y el helper `poligono`.
 Diferencias deliberadas con aquel script:
 
 - Trabaja sobre la base de datos real, la de `Settings.mongodb_database`.
-- **No crea** fincas ni parcelas: solo delimita las de `init_db.PARCELAS_DEMO`
-  que ya estén ahí. Si falta alguna, lo dice y sigue. Sembrar entidades nuevas
+- **No crea** fincas ni parcelas: solo delimita, por código, las parcelas de
+  demostración que ya estén ahí. Si falta alguna, lo dice y sigue. Sembrar entidades nuevas
   es tarea de `init_db`; mezclar las dos cosas es cómo se acaba con parcelas
   duplicadas en producción.
 - Escribe a través de `store.update()`, así que respeta el versionado y deja
@@ -47,12 +47,17 @@ def poligono(esquina_suroeste, esquina_noreste):
     }
 
 
-# Rectángulos de unas 2 a 4 ha en la zona cacaotera de Los Ríos, las mismas
-# coordenadas que usaba el script anterior.
+# Rectángulos en la zona cacaotera de Los Ríos, alrededor de Quevedo y
+# Mocache; las coordenadas vienen del script anterior. Se mantienen contiguos y
+# a escala creíble (unas 20 a 30 ha cada uno) para que el mapa de demostración
+# se parezca a un predio real y no a un tablero de ajedrez.
 GEOMETRIAS_DEMO = {
     "PAR-001": poligono([-79.4660, -1.0245], [-79.4600, -1.0200]),
     "PAR-002": poligono([-79.4660, -1.0200], [-79.4600, -1.0160]),
-    "PAR-003": poligono([-79.5080, -1.0080], [-79.5020, -1.0020]),
+    "PAR-003": poligono([-79.4600, -1.0245], [-79.4540, -1.0200]),
+    "PAR-004": poligono([-79.4600, -1.0200], [-79.4540, -1.0160]),
+    "PAR-005": poligono([-79.5080, -1.0080], [-79.5020, -1.0020]),
+    "PAR-006": poligono([-79.5020, -1.0080], [-79.4960, -1.0020]),
 }
 
 
