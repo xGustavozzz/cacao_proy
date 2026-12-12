@@ -108,6 +108,11 @@ Dos cosas conviene saber antes de leer un color:
 
 La geometría se escribe por sub-recursos (`PATCH /api/parcelas/{id}/geometria`) y nunca dentro del formulario tabular de parcelas, que vuelca el cuerpo completo con `$set` y borraría el polígono en silencio. Debajo del mapa hay una tabla con los mismos datos, ordenada por severidad, legible con lector de pantalla.
 
+Un administrador puede delimitar una parcela de dos maneras:
+
+- **Dibujándola.** Toca una parcela pendiente para entrar en modo dibujo, marca las esquinas, arrastra los vértices para ajustarlos y haz doble clic sobre uno para quitarlo; Escape cancela. El área en hectáreas se actualiza mientras dibujas, con la misma fórmula que usa el servidor al guardar.
+- **Importando un archivo.** Acepta `.kml` de Google Earth y `.geojson`. El archivo se comprueba antes de escribir nada, y cada contorno se asigna a mano a su parcela: un emparejamiento automático acertaría casi siempre, y el casi significa atribuir los síntomas de una parcela a otra.
+
 ## Comprobaciones
 
 Desde la raíz:

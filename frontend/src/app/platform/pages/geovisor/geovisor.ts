@@ -36,6 +36,7 @@ import {
 import { SessionService } from '../../session.service';
 import { ViewState } from '../../view-state';
 import { mensajeDeError } from '../../../utils/errores-api';
+import { DestinoImportacion, ImportPanel } from './import-panel';
 import { LayerPanel } from './layer-panel';
 import { Legend } from './legend';
 import { EstadoDibujo } from './draw-controller';
@@ -55,7 +56,7 @@ const CAPAS_INICIALES: LayerFlags = {
 
 @Component({
   selector: 'app-geovisor',
-  imports: [FormsModule, RouterLink, MapCanvas, LayerPanel, Legend],
+  imports: [FormsModule, RouterLink, MapCanvas, LayerPanel, Legend, ImportPanel],
   templateUrl: './geovisor.html',
   styleUrl: './geovisor.css',
 })
@@ -81,6 +82,30 @@ export class GeovisorPage extends ViewState {
   private versionDibujada = 1;
 
   readonly areaTrazada = computed(() => formatearHectareas(this.trazado()?.areaHa ?? 0));
+
+  readonly importando = signal(false);
+
+  /**
+   * Destinos posibles de una importación: primero lo que falta por delimitar.
+   *
+   * Las ya delimitadas también aparecen, marcadas, porque reimportar un
+   * contorno corregido es un caso real; lo que no puede pasar es que alguien
+   * sustituya una sin darse cuenta.
+   */
+  readonly destinos = computed<DestinoImportacion[]>(() => [
+    ...this.pendientes().map((p) => ({
+      id: p.id,
+      etiqueta: `${p.codigo ?? ''} · ${p.nombre ?? ''}`.trim(),
+      version: p.version,
+      delimitada: false,
+    })),
+    ...this.delimitadas().map((f) => ({
+      id: f.properties.id,
+      etiqueta: `${f.properties.codigo ?? ''} · ${f.properties.nombre ?? ''}`.trim(),
+      version: f.properties.version,
+      delimitada: true,
+    })),
+  ]);
   readonly puedeGuardar = computed(() => !!this.trazado()?.geometria && !this.busy());
 
   desde = '';
@@ -168,6 +193,20 @@ export class GeovisorPage extends ViewState {
 
   cambiarBase(base: BaseLayer): void {
     this.base.set(base);
+  }
+
+  alternarImportacion(): void {
+    this.importando.update((valor) => !valor);
+  }
+
+  terminarImportacion(guardados: number): void {
+    if (guardados > 0) {
+      this.notice.set(
+        guardados === 1 ? 'Se importó 1 contorno.' : `Se importaron ${guardados} contornos.`,
+      );
+      this.importando.set(false);
+    }
+    this.load();
   }
 
   seleccionar(feature: GeoFeature): void {

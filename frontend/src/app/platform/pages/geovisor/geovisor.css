@@ -140,6 +140,15 @@
   white-space: nowrap;
 }
 
+/* ---------- Importación ---------- */
+
+.geovisor .panel .importacion {
+  display: grid;
+  gap: var(--space-4);
+  padding-top: var(--space-5);
+  border-top: var(--border-hairline) solid var(--line);
+}
+
 /* ---------- Pantalla estrecha ---------- */
 
 @media (max-width: 960px) {

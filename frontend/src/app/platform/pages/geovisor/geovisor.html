@@ -94,6 +94,17 @@
         <app-legend [datos]="incidencia()" [reparto]="reparto()" />
       }
 
+      @if (puedeDelimitar() && !solicitudDibujo()) {
+        <div class="importacion">
+          <button type="button" class="secondary" (click)="alternarImportacion()">
+            {{ importando() ? 'Cerrar importación' : 'Importar desde un archivo' }}
+          </button>
+          @if (importando()) {
+            <app-import-panel [destinos]="destinos()" (importado)="terminarImportacion($event)" />
+          }
+        </div>
+      }
+
       @if (seleccionada(); as feature) {
         <div class="seleccion">
           <p class="eyebrow">Seleccionada</p>

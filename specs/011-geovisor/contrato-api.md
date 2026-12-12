@@ -224,6 +224,22 @@ Nunca se manda algo que sabemos que el servidor rechazará.
 Un vértice no se puede quitar si quedarían menos de tres: dejar el trazado por
 debajo del mínimo lo volvería imposible de guardar sin explicar por qué.
 
+## Importación en el cliente
+
+`geo/kml.ts` analiza `.kml` con el `DOMParser` del navegador y `.geojson` de
+forma nativa; se evitó `@tmcw/togeojson` (~8 kB) para leer tres etiquetas, y
+sigue siendo el plan B si aparecen KML con estilos o `NetworkLink`.
+
+Dos trampas del formato gobiernan ese archivo: las coordenadas van
+`lon,lat[,alt]` con espaciado arbitrario y **hay que descartar la altitud**,
+porque una posición de tres elementos llega hasta Mongo y la rechaza el índice;
+y `.kmz` es un ZIP, así que se detecta por la extensión y se responde
+"descomprímelo y sube el .kml" en vez de fallar al analizar un binario.
+
+El panel no asigna parcelas automáticamente, y en el guardado los `PATCH` van
+secuenciales. Si uno falla a mitad, los anteriores **sí** quedaron guardados y
+el mensaje lo dice: callarlo haría que alguien repitiera la importación entera.
+
 ## Área
 
 Excedente esférico (Chamberlain & Duquette, 2007), R = 6 371 008,8 m, redondeo a
