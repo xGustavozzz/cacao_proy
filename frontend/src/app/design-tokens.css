@@ -1,0 +1,216 @@
+/**
+ * Sistema de diseño de Cacao Observa.
+ *
+ * Capa 1 (primitivas): la paleta cruda. No usarlas directamente en componentes.
+ * Capa 2 (semántica): qué significa cada color. Esto es lo que se usa al escribir CSS.
+ *
+ * Antes de este archivo había 277 literales de color y ~142 hex únicos para una
+ * paleta que necesita ~20. Si un valor no está aquí, no debería existir en un
+ * componente: agregarlo aquí primero y reutilizarlo.
+ */
+
+:root {
+  /* ===================================================================
+     CAPA 1 — PRIMITIVAS
+     =================================================================== */
+
+  /* Bosque: la voz principal. Cacao bajo sombra, verde profundo y húmedo. */
+  --forest-900: #0b271e;
+  --forest-800: #112e24;
+  --forest-700: #173e30;
+  --forest-600: #204e3a;
+  --forest-500: #3d5142;
+  --forest-400: #628567;
+  --forest-300: #96a699;
+  --forest-200: #b1c2ad;
+  --forest-100: #d3d8c9;
+  --forest-050: #e8eddf;
+
+  /* Papel: superficies cálidas, nunca blanco puro. */
+  --paper-500: #e3dfd0;
+  --paper-400: #eaeadd;
+  --paper-300: #f0f1e7;
+  --paper-200: #f4f0e6;
+  --paper-100: #fbf7ee;
+  --paper-050: #fffdf7;
+
+  /* Cobre: acento de tierra. Mazorca madura, no dorado decorativo. */
+  --copper-700: #856342;
+  --copper-600: #a67a4d;
+  --copper-500: #b58751;
+  --copper-400: #c6996e;
+  --copper-300: #d2af82;
+  --copper-200: #e9d8bf;
+
+  /* Estados. Un solo rojo y un solo verde de estado, no cinco. */
+  --danger-700: #7a2b2b;
+  --danger-500: #8c2f2f;
+  --danger-300: #ac5a40;
+  --danger-200: #d8a6a6;
+  --danger-050: #f8e8df;
+
+  --success-600: #2f6b45;
+  --success-500: #54804d;
+  --success-050: #e3eddb;
+
+  /* Aviso: atención sin alarma. Es el estado de "esto necesita una mirada
+     humana" — incluido el badge de revisión obligatoria del modelo de visión. */
+  --warning-700: #6b5a28;
+  --warning-300: #d9c9a4;
+  --warning-050: #fbf7ee;
+
+  /* ===================================================================
+     CAPA 2 — SEMÁNTICA  (usar estas en los componentes)
+     =================================================================== */
+
+  /* Superficies */
+  --surface-page: var(--paper-200);
+  --surface: var(--paper-050);
+  --surface-sunken: var(--paper-400);
+  --surface-field: var(--paper-050);
+  --surface-hover: var(--paper-300);
+  --surface-inverse: var(--forest-800);
+
+  /* Texto */
+  --ink: var(--forest-700);
+  --ink-strong: var(--forest-800);
+  --muted: #63746a;
+  --ink-inverse: var(--paper-200);
+  --ink-inverse-muted: var(--forest-100);
+
+  /* Bordes */
+  --line: var(--forest-100);
+  --line-strong: var(--forest-200);
+  --line-field: var(--forest-200);
+
+  /* Acento y marca */
+  --copper: var(--copper-400);
+  --accent: var(--copper-600);
+  --accent-quiet: var(--copper-700);
+  --focus: var(--copper-500);
+
+  /* Alias heredados: mantienen compatibilidad con el CSS existente. */
+  --forest: var(--forest-800);
+
+  /* Acciones */
+  --action-bg: var(--forest-700);
+  --action-ink: var(--paper-050);
+  --action-bg-hover: var(--forest-600);
+  --action-quiet-ink: var(--forest-600);
+  --action-quiet-line: var(--forest-200);
+
+  /* Estados semánticos */
+  --danger: var(--danger-500);
+  --danger-ink: var(--danger-700);
+  --danger-surface: var(--danger-050);
+  --danger-line: var(--danger-300);
+  --danger-line-soft: var(--danger-200);
+
+  --success: var(--success-500);
+  --success-ink: var(--success-600);
+  --success-surface: var(--success-050);
+
+  --warning-ink: var(--warning-700);
+  --warning-line: var(--warning-300);
+  --warning-surface: var(--warning-050);
+
+  /* El foco sobre superficies oscuras necesita su propio tono: el cobre
+     estándar no alcanza contraste suficiente contra el bosque profundo. */
+  --focus-on-dark: #f1c38d;
+
+  /* ===================================================================
+     TIPOGRAFÍA
+     =================================================================== */
+
+  /* Una sola cadena por familia. Antes convivían dos variantes de Georgia. */
+  --font-serif: Georgia, 'Times New Roman', serif;
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+
+  /* Escala. Los títulos editoriales usan clamp; la UI usa pasos fijos. */
+  --text-display: clamp(2.8rem, 6vw, 5rem);
+  --text-h1: clamp(2.3rem, 5vw, 3.8rem);
+  --text-h2: clamp(1.6rem, 2.6vw, 2rem);
+  --text-h3: 1.125rem;
+  --text-body: 1rem;
+  --text-sm: 0.875rem;
+  --text-xs: 0.75rem;
+  --text-micro: 0.6875rem;
+
+  --leading-tight: 1.08;
+  --leading-snug: 1.35;
+  --leading-body: 1.7;
+  --leading-loose: 1.85;
+
+  --tracking-display: -0.04em;
+  --tracking-eyebrow: 0.18em;
+  --tracking-caps: 0.08em;
+
+  /* ===================================================================
+     ESPACIADO  (escala de 4/8pt)
+     =================================================================== */
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-14: 56px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --space-24: 96px;
+
+  /* ===================================================================
+     FORMA
+     =================================================================== */
+
+  /* Tres radios, no once. El lenguaje editorial es de esquina casi recta. */
+  --radius-sharp: 2px;
+  --radius: 6px;
+  --radius-pill: 999px;
+
+  --border-hairline: 1px;
+  --border-accent: 3px;
+
+  /* ===================================================================
+     ELEVACIÓN
+     =================================================================== */
+
+  --shadow-soft: 0 8px 30px #173e3008;
+  --shadow-lifted: 0 18px 50px #112e2418;
+  --shadow-deep: 0 30px 80px #0b271e24;
+
+  /* ===================================================================
+     MOVIMIENTO
+     =================================================================== */
+
+  /* La curva editorial que ya usaba la portada: entra rápido, asienta lento. */
+  --ease-editorial: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-out: cubic-bezier(0.33, 1, 0.68, 1);
+
+  --duration-fast: 200ms;
+  --duration-base: 450ms;
+  --duration-slow: 850ms;
+  --duration-reveal: 1100ms;
+
+  /* ===================================================================
+     DISPOSICIÓN
+     =================================================================== */
+
+  --measure: 65ch;
+  --content-max: 1180px;
+  --content-narrow: 760px;
+  --tap-target: 44px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 1ms;
+    --duration-base: 1ms;
+    --duration-slow: 1ms;
+    --duration-reveal: 1ms;
+  }
+}

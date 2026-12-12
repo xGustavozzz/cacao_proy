@@ -58,8 +58,8 @@ import { mensajeDeError } from '../utils/errores-api';
         display: grid;
         gap: 12px;
         padding: 16px;
-        border: 1px solid #d9d2c3;
-        background: #fbf7ee;
+        border: 1px solid var(--line);
+        background: var(--paper-100);
       }
       .server-config__campo {
         display: grid;
@@ -82,10 +82,10 @@ import { mensajeDeError } from '../utils/errores-api';
         cursor: pointer;
       }
       .server-config__prueba--ok {
-        color: #1f5a3a;
+        color: var(--forest-600);
       }
       .server-config__prueba--error {
-        color: #8a2f2f;
+        color: var(--danger);
       }
     `,
   ],

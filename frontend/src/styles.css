@@ -1,3 +1,4 @@
+@import './app/design-tokens.css';
 @import './app/platform/workspace.css';
 @import './app/platform/animations/editorial-motion.css';
 
@@ -7,8 +8,9 @@
 
 body {
   margin: 0;
-  background: #f4f0e6;
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--surface-page);
+  color: var(--ink);
+  font-family: var(--font-sans);
 }
 
 button,
@@ -18,8 +20,8 @@ textarea {
   font: inherit;
 }
 ::selection {
-  background: #c6996e;
-  color: #102e23;
+  background: var(--copper);
+  color: var(--forest-900);
 }
 @media (prefers-reduced-motion: reduce) {
   *,

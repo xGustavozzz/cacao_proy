@@ -2,9 +2,9 @@
   display: block;
 }
 .public-story {
-  --forest: #112e24;
-  --paper: #f4f0e6;
-  --copper: #c99c70;
+  --forest: var(--forest-800);
+  --paper: var(--surface-page);
+  --copper: var(--copper);
   color: var(--forest);
 }
 .story-hero {
@@ -29,10 +29,10 @@
   text-transform: uppercase;
   line-height: 1.8;
   margin: 0 0 28px;
-  color: #976d46;
+  color: var(--accent-quiet);
 }
 .hero-copy .overline {
-  color: #d9bb95;
+  color: var(--copper-300);
 }
 .story-hero h1 {
   font:
@@ -43,7 +43,7 @@
 }
 em {
   font-weight: 400;
-  color: #a67547;
+  color: var(--copper-600);
 }
 .story-hero em {
   color: var(--copper);
@@ -52,7 +52,7 @@ em {
   font-size: 16px;
   line-height: 1.85;
   max-width: 410px;
-  color: #d9dfd2;
+  color: var(--paper-500);
   margin-bottom: 34px;
 }
 .text-link {
@@ -114,7 +114,7 @@ em {
     sans-serif;
   letter-spacing: 0.08em;
   margin-top: 10px;
-  color: #e3dfd0;
+  color: var(--paper-500);
 }
 .hero-index {
   position: absolute;
@@ -122,10 +122,10 @@ em {
   left: 7vw;
   font-size: 10px;
   letter-spacing: 0.2em;
-  color: #d9bb95;
+  color: var(--copper-300);
 }
 a:focus-visible {
-  outline: 3px solid #c99c70;
+  outline: 3px solid var(--copper);
   outline-offset: 6px;
 }
 @media (max-width: 800px) {

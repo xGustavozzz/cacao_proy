@@ -6,8 +6,8 @@
   min-height: max(640px, calc(100svh - 88px));
   overflow: clip;
   isolation: isolate;
-  background: #112e24;
-  color: #faf4e5;
+  background: var(--forest-800);
+  color: var(--paper-100);
 }
 .hero-image,
 .shade {
@@ -46,11 +46,11 @@ img {
   content: '';
   width: 28px;
   height: 1px;
-  background: #cfb991;
+  background: var(--copper-300);
 }
 h1 {
   margin: 32px 0 26px;
-  font-family: Georgia, 'Times New Roman', serif;
+  font-family: var(--font-serif);
   font-size: clamp(54px, 7.5vw, 112px);
   line-height: 0.99;
   font-weight: 400;
@@ -60,14 +60,14 @@ h1 span {
   display: block;
 }
 h1 em {
-  color: #d3b287;
+  color: var(--copper-300);
   font-weight: 400;
 }
 .intro {
   max-width: 410px;
   font-size: clamp(15px, 1.3vw, 18px);
   line-height: 1.8;
-  color: #e0e2d5;
+  color: var(--paper-500);
 }
 .hero-actions {
   display: flex;
@@ -89,11 +89,11 @@ a {
     color 0.2s;
 }
 .primary {
-  color: #173d2a;
-  background: #f3ead7;
+  color: var(--ink);
+  background: var(--danger-surface);
 }
 .primary:hover {
-  background: #d3b287;
+  background: var(--copper-300);
 }
 .primary span {
   font-size: 20px;
@@ -101,11 +101,11 @@ a {
 .secondary {
   padding-inline: 0;
   gap: 16px;
-  color: #f3ead7;
+  color: var(--danger-surface);
   border-bottom: 1px solid #f3ead750;
 }
 a:focus-visible {
-  outline: 3px solid #f1c38d;
+  outline: 3px solid var(--focus-on-dark);
   outline-offset: 6px;
 }
 .hero-bottom {
@@ -125,7 +125,7 @@ a:focus-visible {
   width: 4px;
   height: 4px;
   border-radius: 50%;
-  background: #c7a274;
+  background: var(--copper);
   margin: 0 12px 2px;
 }
 .hero-bottom b {
@@ -138,7 +138,7 @@ a:focus-visible {
   right: 34px;
   top: 50%;
   writing-mode: vertical-rl;
-  color: #f0e8ce;
+  color: var(--surface-sunken);
   font-size: 10px;
   letter-spacing: 0.17em;
 }
@@ -181,7 +181,7 @@ a:focus-visible {
   }
   .shade {
     background:
-      linear-gradient(90deg, #09251ae6, #102c2270), linear-gradient(0deg, #0b271e, transparent 70%);
+      linear-gradient(90deg, #09251ae6, #102c2270), linear-gradient(0deg, var(--forest-900), transparent 70%);
   }
   .hero-bottom {
     font-size: 8px;

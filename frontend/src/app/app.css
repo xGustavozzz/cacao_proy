@@ -1,7 +1,7 @@
 :host {
   display: block;
   min-height: 100vh;
-  color: #203b2d;
+  color: var(--ink);
 }
 .page {
   width: 100%;
@@ -14,8 +14,8 @@
   top: 12px;
   z-index: 20;
   padding: 14px 20px;
-  background: #f3ecdd;
-  color: #173b2c;
+  background: var(--danger-surface);
+  color: var(--ink);
 }
 .skip-link:focus {
   left: 16px;
@@ -28,8 +28,8 @@
   gap: 14px 24px;
   min-height: 88px;
   padding: 16px clamp(22px, 5vw, 80px);
-  background: #112e24;
-  color: #f5efdf;
+  background: var(--forest-800);
+  color: var(--surface-page);
   border-bottom: 1px solid #ffffff24;
 }
 .brand {
@@ -52,7 +52,7 @@
   place-items: center;
   width: 31px;
   height: 42px;
-  color: #bb8555;
+  color: var(--focus);
 }
 .brand-mark svg {
   height: 36px;
@@ -83,14 +83,14 @@
 .navegacion a.activo {
   text-decoration: underline;
   text-underline-offset: 8px;
-  text-decoration-color: #c99c70;
+  text-decoration-color: var(--copper);
 }
 .navegacion a:last-child {
   border: 1px solid #e8e5cf99;
   padding-inline: 22px;
 }
 .navegacion a:hover {
-  color: #d6b58d;
+  color: var(--copper-300);
 }
 .session-exit {
   background: transparent;
@@ -109,7 +109,7 @@
 }
 a:focus-visible,
 button:focus-visible {
-  outline: 3px solid #bc824f;
+  outline: 3px solid var(--focus);
   outline-offset: 5px;
 }
 main {
@@ -132,8 +132,8 @@ footer {
   justify-content: space-between;
   gap: 24px;
   padding: 36px clamp(22px, 5vw, 80px);
-  background: #112e24;
-  color: #dfdfcc;
+  background: var(--forest-800);
+  color: var(--paper-500);
   border-top: 1px solid #ffffff24;
   font-size: 12px;
 }
@@ -146,7 +146,7 @@ footer > span:nth-child(2) {
   font:
     italic 16px Georgia,
     serif;
-  color: #bdc9b7;
+  color: var(--forest-200);
 }
 footer small {
   font-size: 11px;
@@ -187,7 +187,7 @@ footer a {
     gap: 4px;
     min-height: 76px;
     padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
-    background: #112e24;
+    background: var(--forest-800);
     border-top: 1px solid #ffffff24;
   }
   .barra-movil a {
@@ -197,18 +197,18 @@ footer a {
     min-width: 44px;
     min-height: 44px;
     padding: 8px 10px;
-    color: #f5efdf;
+    color: var(--surface-page);
     font-size: 12px;
     text-decoration: none;
   }
   .barra-movil a.activo {
     text-decoration: underline;
     text-underline-offset: 6px;
-    text-decoration-color: #c99c70;
+    text-decoration-color: var(--copper);
   }
   .barra-movil a.principal {
-    background: #bb8555;
-    color: #112e24;
+    background: var(--focus);
+    color: var(--forest-800);
     font-weight: 700;
   }
   main {
@@ -233,7 +233,7 @@ footer a {
     gap: 10px;
     padding: 0 2px 5px;
     scrollbar-width: thin;
-    scrollbar-color: #7f927b transparent;
+    scrollbar-color: var(--forest-400) transparent;
   }
   .navegacion a,
   .session-exit {

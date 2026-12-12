@@ -21,7 +21,7 @@
   position: absolute;
   inset: 0;
   z-index: 3;
-  background: var(--forest, #112e24);
+  background: var(--forest, var(--forest-800));
   pointer-events: none;
   transform: scaleY(0);
   transform-origin: top;
@@ -45,7 +45,7 @@
   margin: 0 0 64px;
   height: clamp(280px, 40vw, 470px);
   overflow: hidden;
-  background: #112e24;
+  background: var(--forest-800);
 }
 .field-window img {
   width: 100%;
@@ -57,7 +57,7 @@
   inset: auto 0 0;
   padding: 50px 36px 28px;
   background: linear-gradient(transparent, #112e24df);
-  color: #f4f0e6;
+  color: var(--surface-page);
   font:
     italic clamp(24px, 3vw, 40px) Georgia,
     serif;
@@ -75,7 +75,7 @@
   height: 240px;
   margin: 24px 0 0;
   overflow: hidden;
-  background: #112e24;
+  background: var(--forest-800);
 }
 .guide-visual img {
   position: absolute;
@@ -117,7 +117,7 @@
   right: 0;
   padding: 32px 20px 16px;
   background: linear-gradient(transparent, #112e24df);
-  color: #f4f0e6;
+  color: var(--surface-page);
   font:
     10px/1.7 Arial,
     sans-serif;
@@ -129,7 +129,7 @@
   left: 0;
   right: 0;
   height: 3px;
-  background: #d3ae7e;
+  background: var(--copper-300);
   transform-origin: left;
   transform: scaleX(var(--guide-progress, 0));
 }
@@ -142,7 +142,7 @@
   [data-guide-step='1'] .step:nth-child(2) .step-number,
   [data-guide-step='2'] .step:nth-child(3) .step-number,
   [data-guide-step='3'] .step:nth-child(4) .step-number {
-    color: #173e30;
+    color: var(--ink);
     text-decoration: underline;
     text-underline-offset: 12px;
   }
