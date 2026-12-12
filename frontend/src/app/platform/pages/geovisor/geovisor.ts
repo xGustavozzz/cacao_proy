@@ -10,12 +10,21 @@
  * error, y una pantalla en blanco para siempre es peor que un aviso.
  */
 
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, inject, signal, viewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { forkJoin } from 'rxjs';
+import { forkJoin, timeout } from 'rxjs';
 import { formatearHectareas } from '../../geo/area';
-import { BaseLayer, GeoFeature, Incidencia, LayerFlags, Territorio } from '../../geo/geo.models';
+import {
+  BaseLayer,
+  GeoFeature,
+  Incidencia,
+  LayerFlags,
+  ParcelaSinGeometria,
+  PolygonGeometry,
+  Territorio,
+} from '../../geo/geo.models';
 import { GeoService } from '../../geo/geo.service';
 import {
   estiloDe,
@@ -26,9 +35,11 @@ import {
 } from '../../geo/incidence';
 import { SessionService } from '../../session.service';
 import { ViewState } from '../../view-state';
+import { mensajeDeError } from '../../../utils/errores-api';
 import { LayerPanel } from './layer-panel';
 import { Legend } from './legend';
-import { MapCanvas } from './map-canvas';
+import { EstadoDibujo } from './draw-controller';
+import { MapCanvas, SolicitudDibujo } from './map-canvas';
 
 const CLAVE_CAPAS = 'cacao.geovisor.capas';
 
@@ -50,6 +61,7 @@ const CAPAS_INICIALES: LayerFlags = {
 })
 export class GeovisorPage extends ViewState {
   private readonly geo = inject(GeoService);
+  private readonly destruccion = inject(DestroyRef);
   readonly session = inject(SessionService);
 
   readonly territorio = signal<Territorio | null>(null);
@@ -57,6 +69,19 @@ export class GeovisorPage extends ViewState {
   readonly capas = signal<LayerFlags>(leerCapas());
   readonly base = signal<BaseLayer>('mapa');
   readonly seleccionada = signal<GeoFeature | null>(null);
+
+  /** Solo administradores delimitan; el resto ve el mapa en lectura. */
+  readonly puedeDelimitar = computed(() => this.session.user()?.rol === 'administrador');
+
+  readonly mapa = viewChild(MapCanvas);
+  readonly solicitudDibujo = signal<SolicitudDibujo | null>(null);
+  readonly trazado = signal<EstadoDibujo | null>(null);
+  readonly nombreDibujada = signal('');
+  /** Versión con la que se guardará; se refresca tras un conflicto. */
+  private versionDibujada = 1;
+
+  readonly areaTrazada = computed(() => formatearHectareas(this.trazado()?.areaHa ?? 0));
+  readonly puedeGuardar = computed(() => !!this.trazado()?.geometria && !this.busy());
 
   desde = '';
   hasta = '';
@@ -146,7 +171,116 @@ export class GeovisorPage extends ViewState {
   }
 
   seleccionar(feature: GeoFeature): void {
+    // Seleccionar no debe sacar del modo dibujo: con el dedo es fácil tocar un
+    // polígono vecino a mitad de trazado.
+    if (this.solicitudDibujo()) return;
     this.seleccionada.set(feature);
+  }
+
+  // ---------- Delimitar ----------
+
+  /** Empieza a dibujar una parcela que todavía no tiene contorno. */
+  delimitar(parcela: ParcelaSinGeometria): void {
+    this.empezar(parcela.id, parcela.codigo ?? '', parcela.version, null);
+  }
+
+  /** Vuelve a dibujar una parcela ya delimitada, partiendo de su contorno. */
+  redibujar(feature: GeoFeature): void {
+    if (feature.geometry.type !== 'Polygon') return;
+    this.empezar(
+      feature.properties.id,
+      feature.properties.codigo ?? '',
+      feature.properties.version,
+      feature.geometry,
+    );
+  }
+
+  private empezar(id: string, codigo: string, version: number, geometria: PolygonGeometry | null) {
+    this.nombreDibujada.set(codigo);
+    this.versionDibujada = version;
+    this.error.set('');
+    this.notice.set('');
+    this.solicitudDibujo.set({ parcelaId: id, geometria });
+  }
+
+  cambiarTrazado(estado: EstadoDibujo): void {
+    this.trazado.set(estado);
+  }
+
+  cancelarDibujo(): void {
+    this.solicitudDibujo.set(null);
+    this.trazado.set(null);
+    this.nombreDibujada.set('');
+  }
+
+  /**
+   * Guarda el contorno dibujado.
+   *
+   * No usa `run()` como el resto de la página porque aquí hace falta distinguir
+   * el 409 del bloqueo optimista: ante un conflicto no basta con enseñar el
+   * error, hay que recargar la versión y devolver el trazado al mapa. Perder
+   * diez minutos de dibujo porque otro administrador tocó la misma parcela
+   * mientras tanto sería motivo suficiente para no volver a usar esta pantalla.
+   */
+  guardarTrazado(): void {
+    const solicitud = this.solicitudDibujo();
+    const geometria = this.trazado()?.geometria;
+    if (!solicitud || !geometria) return;
+    const enCurso = this.mapa()?.trazadoEnCurso() ?? [];
+
+    this.busy.set(true);
+    this.error.set('');
+    this.geo
+      .guardar('parcelas', solicitud.parcelaId, this.versionDibujada, geometria)
+      .pipe(timeout(15000), takeUntilDestroyed(this.destruccion))
+      .subscribe({
+        next: (guardada) => {
+          this.busy.set(false);
+          this.notice.set(
+            `${this.nombreDibujada()} delimitada: ${formatearHectareas(guardada.area_ha)}.`,
+          );
+          this.cancelarDibujo();
+          this.load();
+        },
+        error: (fallo: unknown) => {
+          this.busy.set(false);
+          const mensaje = mensajeDeError(fallo, 'No se pudo guardar el contorno.');
+          const conflicto =
+            typeof fallo === 'object' &&
+            fallo !== null &&
+            (fallo as { status?: number }).status === 409;
+          if (!conflicto) {
+            this.error.set(mensaje);
+            return;
+          }
+          this.error.set(mensaje + ' Tu trazado se conserva; vuelve a guardarlo.');
+          this.refrescarVersionYRecuperar(solicitud.parcelaId, enCurso);
+        },
+      });
+  }
+
+  /** Tras un conflicto: versión nueva del servidor, trazado intacto del usuario. */
+  private refrescarVersionYRecuperar(parcelaId: string, vertices: [number, number][]): void {
+    this.geo
+      .territorio()
+      .pipe(timeout(15000), takeUntilDestroyed(this.destruccion))
+      .subscribe({
+        next: (territorio) => {
+          this.territorio.set(territorio);
+          // La parcela puede estar en cualquiera de las dos listas: si todavía
+          // no tiene contorno no aparece entre las dibujadas, y buscarla solo
+          // ahí dejaría la versión vieja y el reintento fallaría igual.
+          const version =
+            territorio.parcelas.features.find((f) => f.properties.id === parcelaId)?.properties
+              .version ?? territorio.sin_geometria.find((p) => p.id === parcelaId)?.version;
+          if (version) this.versionDibujada = version;
+          this.mapa()?.recuperarTrazado(vertices);
+        },
+        error: () => {
+          // El trazado es lo único irreemplazable; se devuelve igualmente.
+          this.mapa()?.recuperarTrazado(vertices);
+        },
+      });
   }
 
   detalleSeleccion(): string {

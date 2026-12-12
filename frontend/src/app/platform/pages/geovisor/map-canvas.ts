@@ -43,6 +43,14 @@ import {
 } from '../../geo/geo.models';
 import { estiloDe, resumen } from '../../geo/incidence';
 import { LeafletModule, cargarLeaflet } from '../../geo/leaflet.loader';
+import { PolygonGeometry } from '../../geo/geo.models';
+import { DrawController, EstadoDibujo } from './draw-controller';
+
+/** Qué parcela se está delimitando, y con qué contorno de partida. */
+export interface SolicitudDibujo {
+  parcelaId: string;
+  geometria: PolygonGeometry | null;
+}
 
 interface CapaBase {
   url: string;
@@ -122,7 +130,10 @@ export class MapCanvas {
   readonly incidencia = input<Map<string, IncidenciaParcela>>(new Map());
   readonly capas = input.required<LayerFlags>();
   readonly base = input<BaseLayer>('mapa');
+  /** `null` sale del modo dibujo; un objeto entra en él. */
+  readonly solicitudDibujo = input<SolicitudDibujo | null>(null);
   readonly seleccionada = output<GeoFeature>();
+  readonly trazadoCambiado = output<EstadoDibujo>();
 
   readonly listo = signal(false);
   private readonly lienzo = viewChild.required<ElementRef<HTMLDivElement>>('lienzo');
@@ -132,6 +143,7 @@ export class MapCanvas {
   private teselas: Leaflet.TileLayer | null = null;
   private readonly grupos = new Map<string, Leaflet.LayerGroup>();
   private encuadrado: string | null = null;
+  private dibujo: DrawController | null = null;
 
   constructor() {
     const destroy = inject(DestroyRef);
@@ -144,6 +156,7 @@ export class MapCanvas {
       this.observador?.disconnect();
       // Leaflet no se limpia solo: sin esto quedan listeners de `resize` y
       // peticiones de teselas en vuelo por cada visita al geovisor.
+      this.dibujo?.destruir();
       this.mapa?.remove();
       this.mapa = null;
     });
@@ -156,6 +169,7 @@ export class MapCanvas {
     effect(() => this.pintarObservaciones());
     effect(() => this.cambiarBase());
     effect(() => this.encuadrar());
+    effect(() => this.sincronizarDibujo());
   }
 
   etiqueta(): string {
@@ -192,6 +206,42 @@ export class MapCanvas {
     this.pintarIncidencia();
     this.pintarObservaciones();
     this.encuadrar();
+    this.dibujo = new DrawController(L, this.mapa, (estado) => this.trazadoCambiado.emit(estado));
+    this.sincronizarDibujo();
+  }
+
+  private dibujando: string | null = null;
+
+  /** Entra o sale del modo dibujo según lo que pida la página. */
+  private sincronizarDibujo(): void {
+    const solicitud = this.solicitudDibujo();
+    if (!this.dibujo) return;
+    if (!solicitud) {
+      this.dibujando = null;
+      if (this.dibujo.activo()) this.dibujo.cancelar();
+      return;
+    }
+    // Reiniciar solo al cambiar de parcela. Sin esta guarda, cualquier otra
+    // señal que haga correr el efecto volvería a cargar el contorno original y
+    // borraría el trazado que la persona lleva hecho.
+    if (this.dibujando === solicitud.parcelaId) return;
+    this.dibujando = solicitud.parcelaId;
+    this.dibujo.iniciar(solicitud.geometria);
+  }
+
+  /**
+   * Devuelve al mapa un trazado que no se llegó a guardar.
+   *
+   * Lo llama la página tras un 409: el dibujo sigue en memoria y se puede
+   * reintentar con la versión recargada, en vez de volver a trazarlo entero.
+   */
+  recuperarTrazado(vertices: [number, number][]): void {
+    this.dibujo?.recuperar(vertices);
+  }
+
+  /** Vértices del trazado en curso, para conservarlos ante un conflicto. */
+  trazadoEnCurso(): [number, number][] {
+    return this.dibujo?.verticesActuales() ?? [];
   }
 
   /** Color real de un token del sistema de diseño, resuelto por el navegador. */

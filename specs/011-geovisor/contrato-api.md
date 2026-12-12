@@ -35,7 +35,7 @@ Todo lo que el mapa necesita para pintarse, en una sola petición.
   "fincas":   { "type": "FeatureCollection", "features": [] },
   "parcelas": { "type": "FeatureCollection", "features": [] },
   "sin_geometria": [
-    { "id": "…", "codigo": "PAR-001", "nombre": "…", "ubicacion": "…", "finca_id": "…" }
+    { "id": "…", "codigo": "PAR-001", "nombre": "…", "ubicacion": "…", "finca_id": "…", "version": 3 }
   ],
   "bbox": [-79.466, -1.0245, -79.46, -1.016]
 }
@@ -55,7 +55,14 @@ Cada `Feature` lleva `geometry` y estas `properties`, lista blanca:
   lento no recorra todas las coordenadas solo para encuadrar. Es `null` si no
   hay nada delimitado.
 - `sin_geometria` son las parcelas activas pendientes de delimitar, hasta 200.
-  Se muestran como lista, no como geometría inventada.
+  Se muestran como lista, no como geometría inventada. Llevan su `version`
+  porque es con ella con la que se delimitan: sin ese dato el cliente tendría
+  que suponer 1, y cualquier parcela ya editada daría un 409 en el primer
+  intento de dibujo, sin que nadie hubiera tocado nada en paralelo.
+- "Activa" aquí es `activo != false`, no `activo == true`: en esta base la
+  ausencia del campo significa activa (`store.public()` hace
+  `setdefault("activo", True)`), y exigirlo dejaría fuera precisamente a las
+  parcelas más antiguas, que son las que nadie ha delimitado.
 - **Alcance territorial**: un productor recibe únicamente sus fincas y parcelas.
   En una tabla ver la fila de otro es una fuga; en un mapa, ver su polígono es
   enseñar dónde está su predio.
@@ -196,6 +203,26 @@ Dos decisiones:
 Durante la importación los `PATCH` van **secuenciales**: `_audit_outbox` tiene
 un tope de 32 eventos por documento (`store.py`), y superarlo da un 503 que pide
 `bootstrap_platform --reconcile`.
+
+## Dibujo en el cliente
+
+El trazado lo gobierna `pages/geovisor/draw-controller.ts`, escrito a mano. Se
+descartó `leaflet-draw` (sin mantenimiento desde 2017, accesibilidad nula) y
+`geoman-free` (~110 kB, más que Leaflet entero) para tres gestos: poner un
+vértice, moverlo, quitarlo.
+
+Máquina de estados `inactivo → trazando → editando → inactivo`, con Escape para
+cancelar. Los vértices son marcadores con área de toque de 22 px, no
+`circleMarker`: con `preferCanvas` los círculos se pintan en el lienzo y ahí no
+se pueden arrastrar ni enfocar con teclado.
+
+Antes de enviar, `geo/ring.ts` arregla lo que no cambia la intención —cerrar el
+anillo, quitar vértices repetidos, orientar según RFC 7946— y **bloquea** el
+guardado si el contorno se cruza, señalando en rojo las dos aristas culpables.
+Nunca se manda algo que sabemos que el servidor rechazará.
+
+Un vértice no se puede quitar si quedarían menos de tres: dejar el trazado por
+debajo del mínimo lo volvería imposible de guardar sin explicar por qué.
 
 ## Área
 

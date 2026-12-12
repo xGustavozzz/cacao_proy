@@ -59,6 +59,8 @@ export interface ParcelaSinGeometria {
   nombre: string | null;
   ubicacion: string;
   finca_id: string | null;
+  /** Necesaria para delimitarla sin chocar con el bloqueo optimista. */
+  version: number;
 }
 
 /** `[oeste, sur, este, norte]`, calculado en servidor. */

@@ -16,6 +16,9 @@
   @if (error()) {
     <p class="error" role="alert">{{ error() }}</p>
   }
+  @if (notice()) {
+    <p class="success" role="status">{{ notice() }}</p>
+  }
   @if (busy()) {
     <p role="status">Consultando el territorio…</p>
   }
@@ -48,11 +51,38 @@
         [incidencia]="porParcela()"
         [capas]="capas()"
         [base]="base()"
+        [solicitudDibujo]="solicitudDibujo()"
         (seleccionada)="seleccionar($event)"
+        (trazadoCambiado)="cambiarTrazado($event)"
       />
     </div>
 
     <aside class="panel" aria-label="Capas y leyenda">
+      @if (solicitudDibujo()) {
+        <div class="dibujo" role="group" aria-labelledby="dibujo-titulo">
+          <p class="eyebrow">Delimitando</p>
+          <h3 id="dibujo-titulo">{{ nombreDibujada() }}</h3>
+          <p class="area">{{ areaTrazada() }}</p>
+          <p class="muted">
+            @if ((trazado()?.vertices ?? 0) < 3) {
+              Toca el mapa para marcar las esquinas del terreno. Hacen falta al menos tres.
+            } @else {
+              Arrastra un vértice para moverlo, toca un punto tenue para añadir otro y haz doble
+              clic sobre un vértice para quitarlo. Escape cancela.
+            }
+          </p>
+          @if (trazado()?.problema; as problema) {
+            <p class="error" role="alert">{{ problema }}</p>
+          }
+          <div class="acciones">
+            <button type="button" [disabled]="!puedeGuardar()" (click)="guardarTrazado()">
+              Guardar contorno
+            </button>
+            <button type="button" class="secondary" (click)="cancelarDibujo()">Cancelar</button>
+          </div>
+        </div>
+      }
+
       <app-layer-panel
         [capas]="capas()"
         [base]="base()"
@@ -72,6 +102,11 @@
           @if (feature.properties.ubicacion) {
             <p class="muted">{{ feature.properties.ubicacion }}</p>
           }
+          @if (puedeDelimitar() && feature.geometry.type === 'Polygon') {
+            <button type="button" class="secondary" (click)="redibujar(feature)">
+              Rehacer el contorno
+            </button>
+          }
         </div>
       }
     </aside>
@@ -84,10 +119,21 @@
         Estas parcelas existen en el sistema pero no tienen contorno, así que no pueden aparecer en
         el mapa. No se dibujan en una posición aproximada: un polígono inventado sería peor que una
         ausencia visible.
+        @if (puedeDelimitar()) {
+          Toca una para dibujarla sobre el mapa.
+        }
       </p>
       <p class="chips">
         @for (parcela of pendientes(); track parcela.id) {
-          <span class="tag">{{ parcela.codigo }} · {{ parcela.nombre }}</span>
+          @if (puedeDelimitar()) {
+            <button type="button" class="tag accionable" (click)="delimitar(parcela)">
+              {{ parcela.codigo }} · {{ parcela.nombre }}
+              <span aria-hidden="true">+</span>
+              <span class="visualmente-oculto">Delimitar en el mapa</span>
+            </button>
+          } @else {
+            <span class="tag">{{ parcela.codigo }} · {{ parcela.nombre }}</span>
+          }
         }
       </p>
     </section>

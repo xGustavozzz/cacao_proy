@@ -107,10 +107,14 @@ def territory(user=Depends(current_user), db=Depends(get_db)):
     fincas, geometrias_finca = collection_features(db, "fincas", farm_scope(user), "finca")
     parcelas, geometrias_parcela = collection_features(db, "parcelas", scope(user), "parcela")
 
+    # `$ne: False` y no `True`: en esta base la ausencia del campo significa
+    # activa —`store.public()` hace `setdefault("activo", True)` y `security.parcel`
+    # usa `get("activo", True)`—. Exigir que el campo exista dejaría fuera a las
+    # parcelas más antiguas, que son justo las que nadie ha delimitado todavía.
     pendientes = list(
         db.parcelas.find(
-            {**scope(user), "geometria": {"$exists": False}, "activo": True},
-            {"codigo": 1, "nombre": 1, "ubicacion": 1, "finca_id": 1},
+            {**scope(user), "geometria": {"$exists": False}, "activo": {"$ne": False}},
+            {"codigo": 1, "nombre": 1, "ubicacion": 1, "finca_id": 1, "version": 1},
         ).limit(200)
     )
     return {
@@ -123,6 +127,10 @@ def territory(user=Depends(current_user), db=Depends(get_db)):
                 "nombre": d.get("nombre"),
                 "ubicacion": d.get("ubicacion", ""),
                 "finca_id": str(d["finca_id"]) if d.get("finca_id") else None,
+                # Hace falta para delimitarla: sin la versión el cliente tendría
+                # que adivinarla, y cualquier parcela ya editada daría un 409 en
+                # el primer intento de dibujo.
+                "version": d.get("version", 1),
             }
             for d in pendientes
         ],

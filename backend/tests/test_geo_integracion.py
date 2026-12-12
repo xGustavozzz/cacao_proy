@@ -82,6 +82,60 @@ def test_un_productor_solo_ve_su_propio_territorio_en_el_mapa(platform_db):
         assert "LEGACY" not in codigos
 
 
+def test_una_parcela_sin_el_campo_activo_cuenta_como_pendiente(platform_db):
+    """La ausencia de `activo` significa activa en el resto del sistema.
+
+    Las parcelas del fixture —como las de `init_db`— no traen el campo. Si la
+    lista de pendientes exigiera `activo: True`, las más antiguas no aparecerían
+    nunca, y son precisamente las que nadie ha delimitado todavía: el geovisor
+    daría por delimitado todo lo que puede delimitarse.
+    """
+    assert "activo" not in platform_db.parcelas.find_one({"codigo": "A1"})
+    with TestClient(app) as client:
+        sign_in(client, "admin")
+        pendientes = client.get("/api/geo/territorio").json()["sin_geometria"]
+        assert {p["codigo"] for p in pendientes} == {"A1", "B1", "LEGACY"}
+
+        assert delimitar(client, platform_db, "A1").status_code == 200
+        pendientes = client.get("/api/geo/territorio").json()["sin_geometria"]
+        assert "A1" not in {p["codigo"] for p in pendientes}
+
+
+def test_la_lista_de_pendientes_lleva_la_version_para_poder_delimitar(platform_db):
+    """Sin la versión el cliente tendría que adivinarla.
+
+    Una parcela que ya se editó alguna vez —renombrada, o delimitada y vuelta a
+    vaciar— no está en la versión 1, así que el primer intento de dibujarla
+    chocaría contra el bloqueo optimista y daría un 409 sin que nadie hubiera
+    tocado nada en paralelo.
+    """
+    with TestClient(app) as client:
+        sign_in(client, "admin")
+        assert delimitar(client, platform_db, "A1").status_code == 200
+        quitar = client.patch(
+            f"/api/parcelas/{parcel_id(platform_db, 'A1')}/geometria",
+            json={"version": 2, "geometria": None},
+        )
+        assert quitar.status_code == 200
+
+        pendiente = next(
+            p
+            for p in client.get("/api/geo/territorio").json()["sin_geometria"]
+            if p["codigo"] == "A1"
+        )
+        assert pendiente["version"] == 3
+        # Y con esa versión se delimita a la primera, sin conflicto.
+        assert delimitar(client, platform_db, "A1", version=pendiente["version"]).status_code == 200
+
+
+def test_una_parcela_inactiva_no_se_ofrece_para_delimitar(platform_db):
+    platform_db.parcelas.update_one({"codigo": "A1"}, {"$set": {"activo": False}})
+    with TestClient(app) as client:
+        sign_in(client, "admin")
+        pendientes = client.get("/api/geo/territorio").json()["sin_geometria"]
+        assert "A1" not in {p["codigo"] for p in pendientes}
+
+
 def test_delimitar_una_parcela_ajena_devuelve_404_no_403(platform_db):
     """403 confirmaría que la parcela existe; 404 no revela nada."""
     with TestClient(app) as client:
