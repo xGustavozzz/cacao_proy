@@ -21,6 +21,9 @@ htmlcov/
 
 # Herramientas y archivos temporales
 .idea/
+# Configuración local de Claude Code: puertos y rutas de cada máquina.
+.claude/
+output/
 .DS_Store
 Thumbs.db
 *.log

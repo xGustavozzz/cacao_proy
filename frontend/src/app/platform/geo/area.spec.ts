@@ -10,7 +10,7 @@
  * en un solo lado, uno de los dos tests se cae.
  */
 
-import fixtureCrudo from '../../../../../specs/011-geovisor/casos-area.json';
+import fixtureCrudo from '../../../../../specs/015-geovisor/casos-area.json';
 import { Geometry } from './geo.models';
 import { areaDeTrazado, areaHectareas, formatearHectareas } from './area';
 

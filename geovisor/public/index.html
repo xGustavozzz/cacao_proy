@@ -1,0 +1,580 @@
+<!--
+Geovisor independiente de Vladimir — CONSERVADO, NO SE USA
+
+El geovisor del proyecto es el integrado en la aplicación: Angular en
+`frontend/src/app/platform/pages/geovisor/` y FastAPI en
+`backend/app/platform/geo_router.py`, accesible en la ruta /geovisor.
+
+Este prototipo se conserva comentado porque fue el primer intento del equipo y
+documenta de dónde salieron las coordenadas de El Oro que hoy usa la semilla
+real. No se borra, pero tampoco debe ejecutarse: no tiene autenticación ni
+alcance territorial —cualquiera que alcance el puerto 3060 ve todas las
+parcelas de todas las fincas—, lee un campo `geo` que el modelo real no usa
+(la geometría vive en `geometria`), y `server.js` apunta con `module.paths` a
+una carpeta concreta del ordenador de Vladimir, así que no arranca en ninguna
+otra máquina.
+
+Ver `geovisor/README.md`.
+-->
+
+<!-- Código original, desactivado:
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cacao Observa — Geovisor Territorial</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    :root {
+      --forest: #112e24;
+      --forest-soft: #1a3f32;
+      --paper: #f4f0e6;
+      --paper-card: #faf8f2;
+      --copper: #c99c70;
+      --copper-dark: #976d46;
+      --copper-ink: #a67547;
+      --sand: #d9bb95;
+      --sage-muted: #58695d;
+      --rule: #cdd3c4;
+      --cream-text: #d9dfd2;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--forest);
+      font-family: Arial, Helvetica, sans-serif;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+
+    ::selection {
+      background: #c6996e;
+      color: #102e23;
+    }
+
+    header {
+      background: var(--forest);
+      color: var(--paper);
+      padding: 18px 28px;
+      border-bottom: 1px solid #234739;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brand .overline {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--sand);
+      margin: 0 0 6px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font: 400 clamp(1.5rem, 2.2vw, 2.1rem) / 1.08 Georgia, serif;
+      letter-spacing: -0.03em;
+      color: var(--paper);
+    }
+
+    .brand h1 em {
+      font-style: italic;
+      font-weight: 400;
+      color: var(--copper);
+    }
+
+    .stats {
+      font-size: 12px;
+      color: var(--cream-text);
+      margin-top: 6px;
+      letter-spacing: 0.02em;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .controls label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--sand);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .controls input[type="number"] {
+      width: 68px;
+      background: #0b1f18;
+      color: var(--paper);
+      border: 1px solid #355d4e;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+
+    .controls input[type="number"]:focus {
+      outline: 2px solid var(--copper);
+      outline-offset: 2px;
+    }
+
+    .btn {
+      background: transparent;
+      color: var(--paper);
+      border: 1px solid rgba(226, 220, 194, 0.35);
+      padding: 10px 16px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .btn:hover {
+      border-color: var(--copper);
+      color: var(--copper);
+    }
+
+    .btn.primary {
+      background: var(--copper);
+      border-color: var(--copper);
+      color: var(--forest);
+    }
+
+    .btn.primary:hover {
+      background: #d9b28a;
+      border-color: #d9b28a;
+      color: var(--forest);
+    }
+
+    .main {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .map-stage {
+      position: relative;
+      flex: 2.1;
+      min-width: 0;
+      height: 100%;
+    }
+
+    #map {
+      width: 100%;
+      height: 100%;
+    }
+
+    .layer-bar {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 1000;
+      display: flex;
+      background: rgba(17, 46, 36, 0.94);
+      border: 1px solid rgba(201, 156, 112, 0.45);
+      box-shadow: 0 8px 24px rgba(17, 46, 36, 0.25);
+    }
+
+    .layer-btn {
+      background: transparent;
+      color: var(--cream-text);
+      border: none;
+      border-right: 1px solid rgba(205, 211, 196, 0.18);
+      padding: 9px 14px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .layer-btn:last-child {
+      border-right: none;
+    }
+
+    .layer-btn:hover {
+      color: var(--copper);
+    }
+
+    .layer-btn.active {
+      background: var(--copper);
+      color: var(--forest);
+    }
+
+    aside {
+      flex: 1;
+      min-width: 320px;
+      max-width: 410px;
+      background: var(--paper);
+      border-left: 1px solid var(--rule);
+      padding: 22px 24px;
+      overflow-y: auto;
+    }
+
+    .aside-overline {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--copper-dark);
+      margin: 0 0 8px;
+    }
+
+    aside h2 {
+      margin: 0 0 8px;
+      font: 400 24px / 1.15 Georgia, serif;
+      letter-spacing: -0.025em;
+      color: var(--forest);
+    }
+
+    .hint {
+      font-size: 13px;
+      line-height: 1.65;
+      color: var(--sage-muted);
+      margin: 0 0 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .card {
+      background: var(--paper-card);
+      border: 1px solid var(--rule);
+      border-top: 2px solid var(--forest);
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      cursor: pointer;
+      transition: border-color 0.15s, transform 0.15s;
+    }
+
+    .card:hover {
+      border-color: var(--copper-ink);
+      transform: translateY(-1px);
+    }
+
+    .card-code {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--copper-dark);
+      margin-bottom: 4px;
+    }
+
+    .card h3 {
+      margin: 0 0 6px;
+      font: 400 18px / 1.2 Georgia, serif;
+      color: var(--forest);
+    }
+
+    .card p {
+      margin: 3px 0;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--sage-muted);
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: #e9e3d5;
+      color: var(--forest);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 4px 9px;
+    }
+
+    .badge.obs {
+      background: var(--forest);
+      color: var(--paper);
+    }
+
+    .cacao-pin {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--forest);
+      border: 3px solid var(--copper);
+      box-shadow: 0 2px 8px rgba(17, 46, 36, 0.45);
+    }
+
+    .leaflet-popup-content-wrapper {
+      background: var(--paper);
+      color: var(--forest);
+      border-radius: 2px;
+      border: 1px solid var(--rule);
+      box-shadow: 0 10px 26px rgba(17, 46, 36, 0.22);
+    }
+
+    .leaflet-popup-tip {
+      background: var(--paper);
+    }
+
+    .popup-box {
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 12.5px;
+      line-height: 1.55;
+      min-width: 190px;
+    }
+
+    .popup-box .popup-code {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--copper-dark);
+    }
+
+    .popup-box strong {
+      display: block;
+      font: 400 16px / 1.2 Georgia, serif;
+      color: var(--forest);
+      margin: 3px 0 6px;
+    }
+
+    .leaflet-top.leaflet-right .leaflet-control-layers {
+      margin-top: 56px;
+      border: 1px solid var(--rule);
+      border-radius: 2px;
+      background: var(--paper);
+      color: var(--forest);
+      font-size: 12px;
+    }
+
+    @media (max-width: 900px) {
+      .main {
+        flex-direction: column;
+      }
+      .map-stage {
+        flex: 1.3;
+      }
+      aside {
+        max-width: none;
+        border-left: none;
+        border-top: 1px solid var(--rule);
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="overline">Territorio y Parcelas • Bitácora Geoespacial</div>
+      <h1>Cacao <em>Observa</em> — Geovisor</h1>
+      <div class="stats" id="stats">Conectando con la base de datos territorial...</div>
+    </div>
+    <div class="controls">
+      <label>Radio de zoneo (km):
+        <input id="radioKm" type="number" min="1" max="200" value="15" />
+      </label>
+      <button class="btn primary" onclick="cargarTodas()">Todas las parcelas</button>
+      <button class="btn" onclick="zonear(-79.9585, -3.2586, 'Machala')">Zonear Machala</button>
+      <button class="btn" onclick="zonear(-79.8070, -3.3256, 'Pasaje')">Zonear Pasaje</button>
+    </div>
+  </header>
+
+  <div class="main">
+    <div class="map-stage">
+      <div class="layer-bar" role="group" aria-label="Niveles de mapa">
+        <button class="layer-btn active" data-layer="OpenStreetMap" onclick="seleccionarCapa('OpenStreetMap')">OpenStreetMap</button>
+        <button class="layer-btn" data-layer="Esri" onclick="seleccionarCapa('Esri')">Esri</button>
+        <button class="layer-btn" data-layer="OpenTopoMap" onclick="seleccionarCapa('OpenTopoMap')">OpenTopoMap</button>
+      </div>
+      <div id="map"></div>
+    </div>
+
+    <aside>
+      <div class="aside-overline">Parcelas en zona</div>
+      <h2>Registros territoriales (<span id="count">0</span>)</h2>
+      <p class="hint" id="filterStatus">Mostrando todas las parcelas registradas. Haz clic en cualquier punto del mapa para zonear dentro del radio elegido.</p>
+      <div id="lista"></div>
+    </aside>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    const capaOSM = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; OpenStreetMap'
+    });
+
+    const capaEsri = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+      maxZoom: 19,
+      attribution: '&copy; Esri World Imagery'
+    });
+
+    const capaOpenTopo = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
+      maxZoom: 17,
+      attribution: '&copy; OpenTopoMap (CC-BY-SA)'
+    });
+
+    const baseLayers = {
+      'OpenStreetMap': capaOSM,
+      'Esri': capaEsri,
+      'OpenTopoMap': capaOpenTopo
+    };
+
+    const map = L.map('map', {
+      center: [-3.27, -79.88],
+      zoom: 11,
+      layers: [capaOSM]
+    });
+
+    L.control.layers(baseLayers, null, { position: 'topright', collapsed: true }).addTo(map);
+
+    let activeLayerName = 'OpenStreetMap';
+
+    function actualizarBotonesCapa(nombre) {
+      activeLayerName = nombre;
+      document.querySelectorAll('.layer-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.layer === nombre);
+      });
+    }
+
+    function seleccionarCapa(nombre) {
+      Object.entries(baseLayers).forEach(([key, layer]) => {
+        if (key === nombre) {
+          if (!map.hasLayer(layer)) map.addLayer(layer);
+        } else if (map.hasLayer(layer)) {
+          map.removeLayer(layer);
+        }
+      });
+      actualizarBotonesCapa(nombre);
+    }
+
+    map.on('baselayerchange', (e) => {
+      actualizarBotonesCapa(e.name);
+    });
+
+    const markersLayer = L.layerGroup().addTo(map);
+    const zoneLayer = L.layerGroup().addTo(map);
+
+    const cacaoPinIcon = L.divIcon({
+      className: '',
+      html: '<div class="cacao-pin"></div>',
+      iconSize: [18, 18],
+      iconAnchor: [9, 9],
+      popupAnchor: [0, -10]
+    });
+
+    async function cargarResumen() {
+      const res = await fetch('/api/resumen');
+      const r = await res.json();
+      document.getElementById('stats').textContent =
+        `Base ${r.baseDatos} • Parcelas: ${r.parcelas} (Geo: ${r.parcelasConGeo}) • Observaciones: ${r.observaciones} • Fincas: ${r.fincas}`;
+    }
+
+    function render(parcelas) {
+      markersLayer.clearLayers();
+      document.getElementById('count').textContent = parcelas.length;
+      const lista = document.getElementById('lista');
+      lista.innerHTML = '';
+
+      if (parcelas.length === 0) {
+        lista.innerHTML = '<p class="hint" style="border-bottom:none;">No se encontraron parcelas dentro del radio de zoneo actual. Aumenta los kilómetros o elige otro punto.</p>';
+        return;
+      }
+
+      parcelas.forEach((p) => {
+        const [lng, lat] = p.geo.coordinates;
+        const marker = L.marker([lat, lng], { icon: cacaoPinIcon }).addTo(markersLayer)
+          .bindPopup(
+            `<div class="popup-box">` +
+            `<div class="popup-code">${p.codigo}</div>` +
+            `<strong>${p.nombre}</strong>` +
+            `<div>${p.ubicacion || 'Sin ubicación'}</div>` +
+            `<div>Coordenadas: [${lng.toFixed(4)}, ${lat.toFixed(4)}]</div>` +
+            `<div>Observaciones registradas: ${p.observacionesCount}</div>` +
+            `</div>`
+          );
+
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML =
+          `<div class="card-code">${p.codigo}</div>` +
+          `<h3>${p.nombre}</h3>` +
+          `<p>${p.ubicacion || 'Sin ubicación'}</p>` +
+          `<p>Coordenadas: [${lng.toFixed(4)}, ${lat.toFixed(4)}]</p>` +
+          `<div class="tags">` +
+          `<span class="badge">${p.simulada ? 'Parcela demo' : 'Activa'}</span>` +
+          `<span class="badge obs">Observaciones: ${p.observacionesCount}</span>` +
+          `</div>`;
+        card.onclick = () => {
+          map.setView([lat, lng], 13);
+          marker.openPopup();
+        };
+        lista.appendChild(card);
+      });
+    }
+
+    async function cargarTodas() {
+      zoneLayer.clearLayers();
+      document.getElementById('filterStatus').textContent =
+        'Mostrando todas las parcelas registradas. Haz clic en cualquier punto del mapa para zonear dentro del radio elegido.';
+      const res = await fetch('/api/parcelas');
+      render(await res.json());
+    }
+
+    async function zonear(lng, lat, etiqueta) {
+      const km = Number(document.getElementById('radioKm').value || 15);
+      const metros = Math.max(1000, km * 1000);
+      zoneLayer.clearLayers();
+      L.circle([lat, lng], {
+        radius: metros,
+        color: '#a67547',
+        weight: 2,
+        fillColor: '#c99c70',
+        fillOpacity: 0.16
+      }).addTo(zoneLayer);
+      L.circleMarker([lat, lng], {
+        radius: 6,
+        color: '#112e24',
+        weight: 2,
+        fillColor: '#c99c70',
+        fillOpacity: 1
+      })
+        .addTo(zoneLayer)
+        .bindPopup(`<div class="popup-box"><div class="popup-code">Centro de zoneo</div><strong>${etiqueta}</strong><div>Radio: ${km} km</div></div>`);
+      map.setView([lat, lng], 11);
+      document.getElementById('filterStatus').textContent =
+        `Zoneo activo: ${km} km alrededor de ${etiqueta} ([${lng.toFixed(4)}, ${lat.toFixed(4)}]).`;
+      const res = await fetch(`/api/parcelas/cercanas?lng=${lng}&lat=${lat}&radio=${metros}`);
+      render(await res.json());
+    }
+
+    map.on('click', (e) => {
+      zonear(e.latlng.lng, e.latlng.lat, 'Punto seleccionado');
+    });
+
+    cargarResumen();
+    cargarTodas();
+  </script>
+</body>
+</html>
+-->

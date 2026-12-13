@@ -1,5 +1,5 @@
 /**
- * El contrato HTTP del geovisor, fijado contra `specs/011-geovisor/contrato-api.md`.
+ * El contrato HTTP del geovisor, fijado contra `specs/015-geovisor/contrato-api.md`.
  *
  * Importa sobre todo que la geometría se escriba en `/{coleccion}/{id}/geometria`
  * y nunca en `/{coleccion}/{id}`: ese endpoint vuelca el cuerpo completo con

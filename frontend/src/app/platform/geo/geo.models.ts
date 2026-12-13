@@ -1,5 +1,5 @@
 /**
- * Contratos del geovisor. Espejo de `specs/011-geovisor/contrato-api.md`.
+ * Contratos del geovisor. Espejo de `specs/015-geovisor/contrato-api.md`.
  *
  * Los `| null` de `IncidenciaParcela` no son laxitud: el servidor devuelve
  * `null` —nunca 0— cuando una parcela no tiene ninguna observación clasificada,
