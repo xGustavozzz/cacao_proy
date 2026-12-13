@@ -1,3 +1,23 @@
+<!--
+Geovisor independiente de Vladimir — CONSERVADO, NO SE USA
+
+El geovisor del proyecto es el integrado en la aplicación: Angular en
+`frontend/src/app/platform/pages/geovisor/` y FastAPI en
+`backend/app/platform/geo_router.py`, accesible en la ruta /geovisor.
+
+Este prototipo se conserva comentado porque fue el primer intento del equipo y
+documenta de dónde salieron las coordenadas de El Oro que hoy usa la semilla
+real. No se borra, pero tampoco debe ejecutarse: no tiene autenticación ni
+alcance territorial —cualquiera que alcance el puerto 3060 ve todas las
+parcelas de todas las fincas—, lee un campo `geo` que el modelo real no usa
+(la geometría vive en `geometria`), y `server.js` apunta con `module.paths` a
+una carpeta concreta del ordenador de Vladimir, así que no arranca en ninguna
+otra máquina.
+
+Ver `geovisor/README.md`.
+-->
+
+<!-- Código original, desactivado:
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -557,3 +577,4 @@
   </script>
 </body>
 </html>
+-->

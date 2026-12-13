@@ -24,7 +24,7 @@ from app.platform.geo import (
 from app.platform.geo_router import derivar, farm_scope, nivel
 
 CASOS_AREA = json.loads(
-    (Path(__file__).resolve().parents[2] / "specs/011-geovisor/casos-area.json").read_text(
+    (Path(__file__).resolve().parents[2] / "specs/015-geovisor/casos-area.json").read_text(
         encoding="utf-8"
     )
 )

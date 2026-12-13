@@ -99,7 +99,7 @@ El script no crea parcelas: solo añade geometría a las que ya existen, pasando
 
 ## Geovisor
 
-`/geovisor` muestra fincas y parcelas sobre un mapa y colorea cada parcela según la severidad derivada de sus observaciones clasificadas. El contrato completo está en [`specs/011-geovisor/contrato-api.md`](specs/011-geovisor/contrato-api.md).
+`/geovisor` muestra fincas y parcelas sobre un mapa y colorea cada parcela según la severidad derivada de sus observaciones clasificadas. El contrato completo está en [`specs/015-geovisor/contrato-api.md`](specs/015-geovisor/contrato-api.md).
 
 Dos cosas conviene saber antes de leer un color:
 

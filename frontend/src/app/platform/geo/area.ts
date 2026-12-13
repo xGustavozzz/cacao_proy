@@ -7,7 +7,7 @@
  * ser creíble y con él todo el mapa.
  *
  * Por eso: mismas constantes, mismo orden de operaciones, mismo redondeo, y
- * los casos numéricos viven en `specs/011-geovisor/casos-area.json`, que leen
+ * los casos numéricos viven en `specs/015-geovisor/casos-area.json`, que leen
  * tanto el test de Python como `area.spec.ts`. Cualquier cambio en la fórmula
  * tiene que pasar por ese fixture, en los dos lados.
  */
