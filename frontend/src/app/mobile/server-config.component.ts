@@ -97,12 +97,8 @@ export class ServerConfigComponent {
 
   readonly url = signal(this.mobileConfig.apiBaseUrl());
   readonly mensaje = signal('');
-  readonly mensajeError = this.mensaje;
-  readonly error = this.mensaje;
   readonly estadoPrueba = signal<'idle' | 'ok' | 'error'>('idle');
-  readonly estadoConexion = this.estadoPrueba;
   readonly detallePrueba = signal('');
-  readonly detalle = this.detallePrueba;
 
   guardar(): void {
     this.mensaje.set('');
@@ -119,7 +115,17 @@ export class ServerConfigComponent {
   probarConexion(): void {
     this.estadoPrueba.set('idle');
     this.detallePrueba.set('');
-    const endpoint = this.mobileConfig.resolverUrl('/api/health');
+    let base: string;
+    try {
+      base = this.mobileConfig.normalizarUrl(this.url());
+    } catch (error) {
+      this.estadoPrueba.set('error');
+      this.detallePrueba.set(
+        error instanceof Error ? error.message : 'La URL del servidor no es válida.',
+      );
+      return;
+    }
+    const endpoint = base ? `${base}/api/health` : '/api/health';
 
     this.http
       .get<{ status?: string }>(endpoint)
@@ -150,17 +156,5 @@ export class ServerConfigComponent {
     this.mobileConfig.restablecer();
     this.url.set(this.mobileConfig.apiBaseUrl());
     this.mensaje.set('Configuración restablecida por defecto.');
-  }
-
-  probar(): void {
-    this.probarConexion();
-  }
-
-  guardarUrl(): void {
-    this.guardar();
-  }
-
-  restablecerPorDefecto(): void {
-    this.restablecer();
   }
 }
