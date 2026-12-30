@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { PlatformApi } from '../api.service';
 import { FollowupCase } from '../models';
+import { MobileConfigService } from '../../mobile/mobile-config.service';
 import { Observacion } from '../../models/observacion';
 import { ViewState } from '../view-state';
 @Component({
@@ -14,6 +15,7 @@ export class NewCasePage extends ViewState {
   private readonly api = inject(PlatformApi);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly mobileConfig = inject(MobileConfigService);
   readonly observation = signal<Observacion | null>(null);
   readonly team = signal<{ id: string; nombre: string }[]>([]);
   planta = '';
@@ -36,6 +38,9 @@ export class NewCasePage extends ViewState {
         (team) => this.team.set(team.items),
       );
     });
+  }
+  resolverImagen(url: string): string {
+    return this.mobileConfig.resolverUrl(url);
   }
   save(): void {
     const obs = this.observation();
