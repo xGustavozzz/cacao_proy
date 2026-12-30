@@ -115,7 +115,9 @@ def territory(user=Depends(current_user), db=Depends(get_db)):
         db.parcelas.find(
             {**scope(user), "geometria": {"$exists": False}, "activo": {"$ne": False}},
             {"codigo": 1, "nombre": 1, "ubicacion": 1, "finca_id": 1, "version": 1},
-        ).limit(200)
+        )
+        .sort("codigo")
+        .limit(200)
     )
     return {
         "fincas": fincas,
@@ -151,6 +153,7 @@ def nivel(severidad):
 def derivar(conteos):
     """Métricas por parcela a partir de los conteos por categoría."""
     pendientes = conteos.get("pendiente", 0)
+    observaciones = sum(conteos.values())
     clasificadas = sum(total for clave, total in conteos.items() if clave in PESOS_SEVERIDAD)
     sintomaticas = sum(
         total for clave, total in conteos.items() if PESOS_SEVERIDAD.get(clave, 0) > 0
@@ -158,7 +161,7 @@ def derivar(conteos):
     if clasificadas == 0:
         # None, no 0: un cero se pintaría de verde "sano" y sería mentira.
         return {
-            "observaciones": pendientes,
+            "observaciones": observaciones,
             "clasificadas": 0,
             "pendientes": pendientes,
             "sintomaticas": 0,
@@ -170,7 +173,7 @@ def derivar(conteos):
     peso = sum(PESOS_SEVERIDAD[k] * conteos.get(k, 0) for k in PESOS_SEVERIDAD)
     severidad = round(peso / (clasificadas * PESO_MAXIMO), 4)
     return {
-        "observaciones": clasificadas + pendientes,
+        "observaciones": observaciones,
         "clasificadas": clasificadas,
         "pendientes": pendientes,
         "sintomaticas": sintomaticas,
@@ -235,7 +238,13 @@ def incidence(
 def preparar(body, *, allow_point):
     """Campos a escribir (o a borrar) para una geometría. Todo derivado en servidor."""
     if body.geometria is None:
-        return {}, {"geometria": "", "area_ha": "", "centroide": "", "geometria_origen": ""}
+        return {}, {
+            "geometria": "",
+            "area_ha": "",
+            "centroide": "",
+            "geometria_origen": "",
+            "geometria_actualizada_en": "",
+        }
     geometria = validate_geometry(body.geometria, allow_point=allow_point)
     return {
         "geometria": geometria,
