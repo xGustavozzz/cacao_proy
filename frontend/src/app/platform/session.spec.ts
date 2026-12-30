@@ -42,6 +42,26 @@ describe('Sesión y autorización web', () => {
     expect(await first).toEqual(user);
     expect(service.csrf()).toBe('csrf');
   });
+  it('conserva el usuario si ensure falla por red o timeout', async () => {
+    const service = TestBed.inject(SessionService);
+    service.user.set(user);
+    service.csrf.set('csrf');
+    const pending = service.ensure();
+    http.expectOne('/api/auth/me').error(new ProgressEvent('error'));
+    expect(await pending).toBeNull();
+    expect(service.user()).toEqual(user);
+    expect(service.csrf()).toBe('csrf');
+  });
+  it('expira la sesión solo ante un 401 o 403 real', async () => {
+    const service = TestBed.inject(SessionService);
+    service.user.set(user);
+    service.csrf.set('csrf');
+    const pending = service.ensure();
+    http.expectOne('/api/auth/me').flush({}, { status: 401, statusText: 'Unauthorized' });
+    expect(await pending).toBeNull();
+    expect(service.user()).toBeNull();
+    expect(service.csrf()).toBe('');
+  });
   it('envía CSRF en escrituras de la API y nunca a un sitio externo', () => {
     TestBed.inject(SessionService).csrf.set('csrf-secreto');
     const client = TestBed.inject(HttpClient);
