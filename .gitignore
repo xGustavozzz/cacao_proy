@@ -34,3 +34,12 @@ data/
 
 # Almacenamiento local de fotografías
 backend/storage/
+
+# Firma Android y artefactos de release (nunca versionar credenciales ni builds)
+*.jks
+*.jks.*
+*.keystore
+*.p12
+*.apk
+*.aab
+google-services.json
