@@ -262,7 +262,9 @@ fixture `platform_db` de los tests:
 
 ```python
 db.fincas.create_index([("geometria", "2dsphere")], name="fincas_geometria_2dsphere")
-db.parcelas.create_index([("geometria", "2dsphere")], name="parcelas_geometria_2dsphere")
+db.parcelas.create_index(
+    [("geometria", "2dsphere")], name="parcelas_geometria_2dsphere"
+)
 db.observaciones.create_index(
     [("parcela_id", 1), ("resultado.categoria", 1), ("fecha", -1)],
     name="observaciones_parcela_categoria_fecha",
@@ -273,9 +275,11 @@ El tercero sostiene la agregación de incidencia.
 
 ## Datos de demostración
 
-`python -m scripts.seed_geo_demo` delimita `PAR-001..003` en la zona cacaotera
-de Los Ríos. **No crea** fincas ni parcelas; solo añade geometría a las que ya
-existan, por `store.update()`, y sin `--confirm` hace un simulacro.
+`python -m scripts.seed_geo_demo` delimita `PAR-001..006` en la zona cacaotera
+de El Oro (Machala, El Guabo, Pasaje y Santa Rosa), según
+[`backend/scripts/seed_geo_demo.py`](../../backend/scripts/seed_geo_demo.py).
+**No crea** fincas ni parcelas; solo añade geometría a las que ya existan, por
+`store.update()`, y sin `--confirm` hace un simulacro.
 
 Sustituye a `init_geo_db.py`, retirado: escribía en otra base de datos
 (`cacao_geo`), identificaba parcelas por código en vez de por `ObjectId`,
