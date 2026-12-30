@@ -11,6 +11,7 @@ from pathlib import Path
 
 import pytest
 from fastapi import HTTPException
+from pydantic import ValidationError
 
 from app.platform.geo import (
     MAX_VERTICES_POR_ANILLO,
@@ -22,6 +23,7 @@ from app.platform.geo import (
     validate_geometry,
 )
 from app.platform.geo_router import derivar, farm_scope, nivel
+from app.platform.schemas import GeometryEdit
 
 CASOS_AREA = json.loads(
     (Path(__file__).resolve().parents[2] / "specs/015-geovisor/casos-area.json").read_text(
@@ -261,6 +263,19 @@ def test_los_niveles_siguen_cortes_fijos_no_cuantiles():
     assert nivel(0.50) == "critico"
     assert nivel(1.0) == "critico"
     assert nivel(None) is None
+
+
+# ---------- Edición de geometría ----------
+
+
+def test_geometry_edit_exige_geometria_explicita():
+    """Ausencia (422) no es lo mismo que `null` explícito (borrado autorizado)."""
+    with pytest.raises(ValidationError):
+        GeometryEdit.model_validate({"version": 1})
+    assert GeometryEdit.model_validate({"version": 1, "geometria": None}).geometria is None
+    assert (
+        GeometryEdit.model_validate({"version": 1, "geometria": cuadrado()}).geometria == cuadrado()
+    )
 
 
 # ---------- Alcance territorial ----------
