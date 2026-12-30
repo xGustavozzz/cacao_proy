@@ -80,12 +80,20 @@ def inicializar_almacenamiento(settings: Settings) -> None:
     logger.info("Directorio de almacenamiento verificado: %s", settings.storage_dir)
 
 
+def host_redactado(uri: str) -> str:
+    """Devuelve solo los hosts de la URI: sin usuario, contraseña, ruta ni opciones."""
+    resto = uri.split("://", 1)[-1]
+    hosts = resto.rsplit("@", 1)[-1].split("/", 1)[0].split("?", 1)[0]
+    return hosts or "<desconocido>"
+
+
 def init_db(settings: Optional[Settings] = None) -> bool:
     """Función principal de inicialización de base de datos."""
     cfg = settings or get_settings()
+    host = host_redactado(cfg.mongodb_uri)
     logger.info(
         "Conectando a MongoDB en: %s, base de datos: %s",
-        cfg.mongodb_uri,
+        host,
         cfg.mongodb_database,
     )
 
@@ -109,7 +117,14 @@ def init_db(settings: Optional[Settings] = None) -> bool:
         logger.info("Inicialización completada exitosamente.")
         return True
     except PyMongoError as exc:
-        logger.error("Error al conectar o inicializar MongoDB: %s", exc)
+        # No se registra el mensaje de la excepción: puede incluir la URI con
+        # credenciales. El tipo de error basta para diagnosticar.
+        logger.error(
+            "Error al conectar o inicializar MongoDB en %s (base de datos: %s): %s",
+            host,
+            cfg.mongodb_database,
+            type(exc).__name__,
+        )
         return False
 
 
