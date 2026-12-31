@@ -21,7 +21,7 @@ consultar el [README de la raíz](../README.md) y la
 | `012-movimiento-portadas/` | [Unificar el movimiento de las portadas](012-movimiento-portadas/spec.md) |
 | `013-resultado-vision-frontend/` | [Adaptación del frontend al resultado del clasificador de visión](013-resultado-vision-frontend/spec.md) |
 | `014-movil-android-capacitor/` | [Adaptación móvil Android con Capacitor (Etapa D)](014-movil-android-capacitor/spec.md) |
-| `015-geovisor/` | [Geovisor — contrato de la API](015-geovisor/contrato-api.md) y casos numéricos de área (`casos-area.json`) |
+| `015-geovisor/` | [Geovisor — especificación](015-geovisor/spec.md), [contrato de la API](015-geovisor/contrato-api.md) y casos numéricos de área (`casos-area.json`) |
 
 ## Nota sobre la numeración
 

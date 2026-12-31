@@ -106,7 +106,7 @@ El script no crea parcelas: solo añade geometría a las que ya existen, pasando
 
 ## Geovisor
 
-`/geovisor` muestra fincas y parcelas sobre un mapa y colorea cada parcela según la severidad derivada de sus observaciones clasificadas. El contrato completo está en [`specs/015-geovisor/contrato-api.md`](specs/015-geovisor/contrato-api.md).
+`/geovisor` muestra fincas y parcelas sobre un mapa y colorea cada parcela según la severidad derivada de sus observaciones clasificadas. La especificación está en [`specs/015-geovisor/spec.md`](specs/015-geovisor/spec.md) y el contrato completo en [`specs/015-geovisor/contrato-api.md`](specs/015-geovisor/contrato-api.md).
 
 Dos cosas conviene saber antes de leer un color:
 
@@ -160,12 +160,12 @@ Los avances posteriores añadieron autenticación/roles/CSRF, gestión de fincas
 
 Cubierto por CI: estilo y pruebas de las herramientas de datos de `vision/` (sin descarga ni entrenamiento), `ruff` y `pytest` del backend contra MongoDB 8.0 en `cacao_test`, y pruebas y construcción de Angular con artefacto.
 
-Implementado en `main` y comprobado con pruebas unitarias/de contrato, pero no cubierto por CI ni por pruebas de dispositivo: sesión, roles y CSRF, panel, usuarios, auditoría, seguimiento, geovisor y empaquetado Android con Capacitor.
+Implementado en `main` y comprobado con pruebas unitarias/de contrato, sin verificación en dispositivo: sesión, roles y CSRF, panel, usuarios, auditoría, seguimiento y empaquetado Android con Capacitor. El geovisor está integrado y cubierto por CI: `pytest` del backend con MongoDB 8.0 en `cacao_test` (`MONGODB_INTEGRATION_TEST=1`) ejecuta sus pruebas unitarias y de integración, y `npm test -- --watch=false` ejecuta las del frontend. De él queda pendiente solo la verificación manual en MongoDB real de uso y en dispositivo Android.
 
 Queda pendiente:
 
-- **Verificación física en Android:** permisos de cámara, envío de imágenes, error de red y reintento en un teléfono real ([guion](docs/version-movil-android.md)).
-- **Integración con MongoDB real de uso:** CI usa la base temporal `cacao_test` y el desarrollo local depende de Docker; falta acordar y comprobar una instancia compartida (con HTTPS, credenciales y respaldo) para el entorno operativo.
+- **Verificación física en Android:** permisos de cámara, envío de imágenes, error de red y reintento en un teléfono real ([guion](docs/version-movil-android.md)), además del [guion manual del geovisor](docs/geovisor-prueba-manual.md) (dibujo con el dedo, giro de pantalla, modo avión, conflicto de versión, teclado/lector de pantalla e importación de un archivo real).
+- **Integración con MongoDB real de uso:** CI usa la base temporal `cacao_test` y el desarrollo local depende de Docker; falta acordar y comprobar una instancia compartida (con HTTPS, credenciales y respaldo) para el entorno operativo, donde comprobar también manualmente el geovisor con datos reales.
 - **Decisión sobre la sesión móvil:** confirmar en dispositivo que la cookie HttpOnly `cacao_session` y `X-CSRF-Token` funcionan de forma fiable en el WebView de Capacitor, o acordar otra estrategia antes de cerrar el contrato móvil.
 - **Revisión agronómica del clasificador:** el mejor baseline deja 4 de 72 falsos negativos `m1`→`h0` incluso al 95% de confianza; por eso sigue apagado ([detalle](docs/entrenamiento-moniliasis.md)).
 
