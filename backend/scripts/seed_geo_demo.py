@@ -27,6 +27,8 @@ Uso:
 import argparse
 import logging
 
+from bson import ObjectId
+
 from app.config import get_settings
 from app.database import create_mongo_client
 from app.platform.geo import centroid, polygon_area_ha, validate_geometry
@@ -35,7 +37,15 @@ from app.platform.store import now, update
 logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 logger = logging.getLogger(__name__)
 
-ACTOR = {"_id": None, "nombre": "semilla geográfica"}
+# `store.update()` escribe `actor_id` en el outbox de auditoría: un `_id: None`
+# dejaría los cambios de la semilla sin autor identificable. Se usa un ObjectId
+# fijo y un correo del sistema, no un usuario real (el actor no inicia sesión).
+ACTOR = {
+    "_id": ObjectId("000000000000000000000001"),
+    "nombre": "Semilla geovisor",
+    "correo": "sistema@local",
+    "rol": "administrador",
+}
 
 
 def poligono(esquina_suroeste, esquina_noreste):
