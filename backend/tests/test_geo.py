@@ -22,8 +22,15 @@ from app.platform.geo import (
     rings_self_intersect,
     validate_geometry,
 )
-from app.platform.geo_router import derivar, farm_scope, nivel
-from app.platform.schemas import GeometryEdit
+from app.platform.geo_router import (
+    MAX_VERTICES_IMPORTACION,
+    contar_vertices,
+    derivar,
+    farm_scope,
+    nivel,
+    preview_import,
+)
+from app.platform.schemas import GeometryEdit, GeometryPreview
 
 CASOS_AREA = json.loads(
     (Path(__file__).resolve().parents[2] / "specs/015-geovisor/casos-area.json").read_text(
@@ -249,6 +256,7 @@ def test_severidad_recorre_toda_la_escala():
 def test_una_categoria_desconocida_no_contamina_el_indice():
     """Si el modelo gana una clase nueva, el índice no debe moverse a ciegas."""
     fila = derivar({"h0": 4, "m9_inventada": 100})
+    assert fila["observaciones"] == 104
     assert fila["clasificadas"] == 4
     assert fila["severidad"] == 0.0
 
@@ -290,3 +298,50 @@ def test_el_alcance_de_fincas_filtra_por_id_no_por_finca_id():
     assert farm_scope({"rol": "administrador"}) == {}
     assert farm_scope({"rol": "productor", "finca_ids": [1, 2]}) == {"_id": {"$in": [1, 2]}}
     assert farm_scope({"rol": "tecnico"}) == {"_id": {"$in": []}}
+
+
+# ---------- Presupuesto total de vértices en la importación ----------
+
+
+def test_contar_vertices_cuenta_poligonos_y_geometries_sin_reventar():
+    """El recuento previo es defensivo: la validación es quien da el motivo."""
+    assert contar_vertices(cuadrado()) == 5
+    assert (
+        contar_vertices({"type": "MultiPolygon", "coordinates": [cuadrado()["coordinates"]] * 2})
+        == 10
+    )
+    coleccion = {"type": "GeometryCollection", "geometries": [cuadrado(), cuadrado()]}
+    assert contar_vertices(coleccion) == 10
+    assert contar_vertices({"type": "Polygon", "coordinates": None}) == 0
+    assert contar_vertices("no soy un objeto") == 0
+
+
+def test_la_importacion_rechaza_el_presupuesto_total_de_vertices():
+    """Cada anillo cabe por separado, pero el archivo completo no.
+
+    21 anillos de 500 vértices superan MAX_VERTICES_IMPORTACION antes de
+    recorrer el bucle de validación.
+    """
+    anillo = [[LON, LAT]] * MAX_VERTICES_POR_ANILLO
+    geometrias = [{"type": "Polygon", "coordinates": [anillo]}] * 21
+    assert len(geometrias) <= 200
+    with pytest.raises(HTTPException) as fallo:
+        preview_import(GeometryPreview.model_validate({"geometrias": geometrias}))
+    assert fallo.value.status_code == 422
+    assert "El archivo tiene demasiados vértices para importarlo de una vez" in fallo.value.detail
+    assert str(MAX_VERTICES_IMPORTACION) in fallo.value.detail
+
+    # Justo en el límite (20 × 500 = 10000) sigue pasando.
+    en_el_limite = preview_import(GeometryPreview.model_validate({"geometrias": geometrias[:20]}))
+    assert en_el_limite["total"] == 20
+
+
+def test_una_importacion_pequena_pasa_el_presupuesto():
+    geojson_corbatin = {"type": "Polygon", "coordinates": [CORBATIN]}
+    respuesta = preview_import(
+        GeometryPreview.model_validate({"geometrias": [cuadrado(), geojson_corbatin]})
+    )
+    assert respuesta["total"] == 2
+    assert respuesta["validas"] == 1
+    assert respuesta["resultados"][0]["area_ha"] == pytest.approx(0.9999, abs=0.001)
+    assert "cruza" in respuesta["resultados"][1]["error"]

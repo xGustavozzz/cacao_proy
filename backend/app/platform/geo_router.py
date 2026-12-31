@@ -34,6 +34,11 @@ PESO_MAXIMO = 3
 # aunque esté perdida.
 CORTES_NIVEL = ((0.10, "bajo"), (0.25, "medio"), (0.50, "alto"))
 
+# Un archivo puede traer hasta 200 geometrías válidas por separado; sin un
+# presupuesto global, validarlas una a una puede costar millones de puntos antes
+# de responder. Se cuenta antes de entrar al bucle y se corta en cuanto se supera.
+MAX_VERTICES_IMPORTACION = 10000
+
 NOTA_INCIDENCIA = (
     "Índice calculado sobre observaciones fotográficas clasificadas; es orientativo "
     "y requiere revisión humana. No es prevalencia de campo ni área afectada."
@@ -298,6 +303,35 @@ def set_farm_geometry(
     return guardar(db, "fincas", previous, body, user, allow_point=True, entidad="finca")
 
 
+def contar_vertices(geometria, limite=MAX_VERTICES_IMPORTACION):
+    """Contar posiciones de coordenadas de un GeoJSON antes de validarlo.
+
+    Recorre Polygon, MultiPolygon y GeometryCollection sin suponer que la
+    entrada está bien formada: los errores de forma los explica después
+    `validate_geometry`. Iterativo y con corte temprano para no trabajar de más
+    con un archivo desproporcionado.
+    """
+    total = 0
+    pendientes = [geometria]
+    while pendientes:
+        item = pendientes.pop()
+        if isinstance(item, dict):
+            if item.get("type") == "GeometryCollection":
+                partes = item.get("geometries")
+                if isinstance(partes, (list, tuple)):
+                    pendientes.extend(partes)
+            else:
+                pendientes.append(item.get("coordinates"))
+        elif isinstance(item, (list, tuple)):
+            if item and isinstance(item[0], (int, float)):
+                total += 1
+                if total > limite:
+                    return total
+            else:
+                pendientes.extend(item)
+    return total
+
+
 @router.post("/geo/importaciones")
 def preview_import(
     body: GeometryPreview,
@@ -314,6 +348,16 @@ def preview_import(
     heurística por nombre o por cercanía acertaría a veces, y un emparejamiento
     equivocado asigna los síntomas de una parcela a otra. Lo empareja la persona.
     """
+    vertices = 0
+    for geometria in body.geometrias:
+        vertices += contar_vertices(geometria, limite=MAX_VERTICES_IMPORTACION - vertices)
+        if vertices > MAX_VERTICES_IMPORTACION:
+            raise HTTPException(
+                422,
+                "El archivo tiene demasiados vértices para importarlo de una vez. "
+                "Divide el archivo o simplifica los contornos "
+                f"(máximo {MAX_VERTICES_IMPORTACION} vértices).",
+            )
     resultados = []
     for indice, geometria in enumerate(body.geometrias):
         try:
