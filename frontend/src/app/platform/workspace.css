@@ -126,7 +126,7 @@
 }
 .workspace button:disabled {
   opacity: 0.5;
-  cursor: wait;
+  cursor: not-allowed;
 }
 .workspace :focus-visible {
   outline: var(--border-accent) solid var(--focus);
