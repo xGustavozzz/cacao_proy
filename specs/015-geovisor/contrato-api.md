@@ -37,6 +37,9 @@ Todo lo que el mapa necesita para pintarse, en una sola petición.
   "sin_geometria": [
     { "id": "…", "codigo": "PAR-001", "nombre": "…", "ubicacion": "…", "finca_id": "…", "version": 3 }
   ],
+  "fincas_sin_geometria": [
+    { "id": "…", "codigo": "FIN-01", "nombre": "…", "ubicacion": "…", "version": 1 }
+  ],
   "bbox": [-79.466, -1.0245, -79.46, -1.016]
 }
 ```
@@ -59,6 +62,11 @@ Cada `Feature` lleva `geometry` y estas `properties`, lista blanca:
   porque es con ella con la que se delimitan: sin ese dato el cliente tendría
   que suponer 1, y cualquier parcela ya editada daría un 409 en el primer
   intento de dibujo, sin que nadie hubiera tocado nada en paralelo.
+- `fincas_sin_geometria` son las fincas activas sin contorno: mismo criterio
+  `activo != false`, hasta 200, ordenadas por `codigo` y dentro del alcance
+  territorial. Llevan `version` para el bloqueo optimista y no incluyen
+  `finca_id` (las fincas no tienen ese campo). Las fincas ya delimitadas van en
+  `fincas.features`, no se repiten aquí.
 - "Activa" aquí es `activo != false`, no `activo == true`: en esta base la
   ausencia del campo significa activa (`store.public()` hace
   `setdefault("activo", True)`), y exigirlo dejaría fuera precisamente a las

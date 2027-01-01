@@ -10,6 +10,7 @@ import math
 from pathlib import Path
 
 import pytest
+from bson import ObjectId
 from fastapi import HTTPException
 from pydantic import ValidationError
 
@@ -29,6 +30,7 @@ from app.platform.geo_router import (
     farm_scope,
     nivel,
     preview_import,
+    territory,
 )
 from app.platform.schemas import GeometryEdit, GeometryPreview
 
@@ -345,3 +347,174 @@ def test_una_importacion_pequena_pasa_el_presupuesto():
     assert respuesta["validas"] == 1
     assert respuesta["resultados"][0]["area_ha"] == pytest.approx(0.9999, abs=0.001)
     assert "cruza" in respuesta["resultados"][1]["error"]
+
+
+# ---------- Territorio: pendientes de delimitar ----------
+
+
+def coincide(documento, filtro):
+    """Aplica los operadores que `territory` usa en sus consultas a Mongo."""
+    for campo, condicion in filtro.items():
+        if isinstance(condicion, dict):
+            for operador, valor in condicion.items():
+                if operador == "$exists":
+                    if (campo in documento) != valor:
+                        return False
+                elif operador == "$ne":
+                    if documento.get(campo) == valor:
+                        return False
+                elif operador == "$in":
+                    if documento.get(campo) not in valor:
+                        return False
+                else:
+                    raise AssertionError(f"Operador no contemplado: {operador}")
+        elif documento.get(campo) != condicion:
+            return False
+    return True
+
+
+def aplicar_proyeccion(documento, proyeccion):
+    """Aplica la proyección de MongoDB a un documento.
+
+    Las claves con valor 1 o True se incluyen; el `_id` se excluye solo si
+    la proyección lo pone en 0; el `_id` por defecto se incluye.
+    """
+    if proyeccion is None:
+        return dict(documento)
+    resultado = {}
+    for campo, condicion in proyeccion.items():
+        if campo == "_id":
+            if condicion in (0, False):
+                continue
+            if campo in documento:
+                resultado[campo] = documento[campo]
+        elif condicion in (1, True) and campo in documento:
+            resultado[campo] = documento[campo]
+    if "_id" not in proyeccion and "_id" in documento:
+        resultado["_id"] = documento["_id"]
+    return resultado
+
+
+class CursorFalso:
+    def __init__(self, documentos, filtro, proyeccion=None):
+        self.documentos = [
+            aplicar_proyeccion(d, proyeccion) for d in documentos if coincide(d, filtro)
+        ]
+
+    def sort(self, campo):
+        self.documentos.sort(key=lambda d: d.get(campo, ""))
+        return self
+
+    def limit(self, cantidad):
+        self.documentos = self.documentos[:cantidad]
+        return self
+
+    def __iter__(self):
+        return iter(self.documentos)
+
+
+class ColeccionFalsa:
+    def __init__(self, documentos):
+        self.documentos = documentos
+
+    def find(self, filtro, proyeccion=None):
+        return CursorFalso(self.documentos, filtro, proyeccion)
+
+
+class DbFalso:
+    """Suficiente para `territory`: expone colecciones por atributo y por clave."""
+
+    def __init__(self, fincas=(), parcelas=()):
+        self.fincas = ColeccionFalsa(list(fincas))
+        self.parcelas = ColeccionFalsa(list(parcelas))
+
+    def __getitem__(self, nombre):
+        return getattr(self, nombre)
+
+
+def test_ColeccionFalsa_respeta_la_proyeccion():
+    coleccion = ColeccionFalsa(
+        [
+            {"_id": 1, "codigo": "A", "nombre": "A", "version": 1},
+            {"_id": 2, "codigo": "B", "nombre": "B", "version": 2},
+        ]
+    )
+    # El `_id` se incluye por defecto; solo las claves con valor 1 o True.
+    cursor = coleccion.find({}, {"codigo": 1})
+    assert list(cursor) == [{"_id": 1, "codigo": "A"}, {"_id": 2, "codigo": "B"}]
+    # Una proyección que pone `_id: 0` lo excluye.
+    cursor = coleccion.find({}, {"codigo": 1, "_id": 0})
+    assert list(cursor) == [{"codigo": "A"}, {"codigo": "B"}]
+
+
+def test_fincas_sin_geometria_respetan_alcance_activo_y_version():
+    """Las fincas sin contorno se ofrecen igual que las parcelas, sin `finca_id`."""
+    finca_propia = ObjectId()
+    finca_ajena = ObjectId()
+    finca_delimitada = ObjectId()
+    db = DbFalso(
+        fincas=[
+            {
+                "_id": finca_propia,
+                "codigo": "FIN-01",
+                "nombre": "Finca Alta",
+                "ubicacion": "El Oro",
+                "version": 4,
+            },
+            {"_id": ObjectId(), "codigo": "FIN-02", "activo": False},
+            {
+                "_id": finca_delimitada,
+                "codigo": "FIN-03",
+                "geometria": cuadrado(),
+                "version": 2,
+            },
+            {"_id": finca_ajena, "codigo": "FIN-04", "version": 3},
+        ],
+        parcelas=[
+            {
+                "_id": ObjectId(),
+                "codigo": "PAR-01",
+                "nombre": "Parcela Uno",
+                "ubicacion": "junto al estero",
+                "finca_id": finca_propia,
+                "version": 3,
+            },
+            {"_id": ObjectId(), "codigo": "PAR-02", "finca_id": finca_ajena},
+        ],
+    )
+
+    cuerpo = territory({"rol": "administrador"}, db)
+    pendientes = cuerpo["fincas_sin_geometria"]
+    assert [f["codigo"] for f in pendientes] == ["FIN-01", "FIN-04"]
+    assert pendientes[0] == {
+        "id": str(finca_propia),
+        "codigo": "FIN-01",
+        "nombre": "Finca Alta",
+        "ubicacion": "El Oro",
+        "version": 4,
+    }
+    assert all("finca_id" not in f for f in pendientes)
+    # Las delimitadas siguen en el FeatureCollection, no se repiten como pendientes.
+    assert [f["properties"]["codigo"] for f in cuerpo["fincas"]["features"]] == ["FIN-03"]
+
+    # Regresión: `sin_geometria` sigue siendo la lista de parcelas, con `finca_id`.
+    assert [p["codigo"] for p in cuerpo["sin_geometria"]] == ["PAR-01", "PAR-02"]
+    assert cuerpo["sin_geometria"][0]["finca_id"] == str(finca_propia)
+    assert cuerpo["sin_geometria"][0]["version"] == 3
+
+    productor = {"rol": "productor", "finca_ids": [finca_propia]}
+    alcance = territory(productor, db)
+    assert [f["codigo"] for f in alcance["fincas_sin_geometria"]] == ["FIN-01"]
+    assert [p["codigo"] for p in alcance["sin_geometria"]] == ["PAR-01"]
+
+
+def test_fincas_sin_geometria_ordenadas_por_codigo_y_hasta_200():
+    fincas = [{"_id": str(i), "codigo": f"FIN-{i:03d}", "version": 1} for i in range(205, 0, -1)]
+    codigos = [
+        f["codigo"]
+        for f in territory({"rol": "administrador"}, DbFalso(fincas=fincas))["fincas_sin_geometria"]
+    ]
+    assert len(codigos) == 200
+    assert codigos == sorted(codigos)
+    assert codigos[0] == "FIN-001"
+    assert codigos[-1] == "FIN-200"

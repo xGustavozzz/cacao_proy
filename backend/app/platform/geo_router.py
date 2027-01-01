@@ -116,31 +116,39 @@ def territory(user=Depends(current_user), db=Depends(get_db)):
     # activa —`store.public()` hace `setdefault("activo", True)` y `security.parcel`
     # usa `get("activo", True)`—. Exigir que el campo exista dejaría fuera a las
     # parcelas más antiguas, que son justo las que nadie ha delimitado todavía.
+    filtro_sin_geometria = {"geometria": {"$exists": False}, "activo": {"$ne": False}}
+    campos_pendiente = {"codigo": 1, "nombre": 1, "ubicacion": 1, "finca_id": 1, "version": 1}
     pendientes = list(
-        db.parcelas.find(
-            {**scope(user), "geometria": {"$exists": False}, "activo": {"$ne": False}},
-            {"codigo": 1, "nombre": 1, "ubicacion": 1, "finca_id": 1, "version": 1},
-        )
+        db.parcelas.find({**scope(user), **filtro_sin_geometria}, campos_pendiente)
         .sort("codigo")
         .limit(200)
     )
+    fincas_pendientes = list(
+        db.fincas.find({**farm_scope(user), **filtro_sin_geometria}, campos_pendiente)
+        .sort("codigo")
+        .limit(200)
+    )
+
+    def pendiente(d, *, incluir_finca_id=False):
+        item = {
+            "id": str(d["_id"]),
+            "codigo": d.get("codigo"),
+            "nombre": d.get("nombre"),
+            "ubicacion": d.get("ubicacion", ""),
+            # Hace falta para delimitarla: sin la version el cliente tendria
+            # que adivinarla, y cualquier entidad ya editada daria un 409 en
+            # el primer intento de dibujo.
+            "version": d.get("version", 1),
+        }
+        if incluir_finca_id:
+            item["finca_id"] = str(d["finca_id"]) if d.get("finca_id") else None
+        return item
+
     return {
         "fincas": fincas,
         "parcelas": parcelas,
-        "sin_geometria": [
-            {
-                "id": str(d["_id"]),
-                "codigo": d.get("codigo"),
-                "nombre": d.get("nombre"),
-                "ubicacion": d.get("ubicacion", ""),
-                "finca_id": str(d["finca_id"]) if d.get("finca_id") else None,
-                # Hace falta para delimitarla: sin la versión el cliente tendría
-                # que adivinarla, y cualquier parcela ya editada daría un 409 en
-                # el primer intento de dibujo.
-                "version": d.get("version", 1),
-            }
-            for d in pendientes
-        ],
+        "sin_geometria": [pendiente(d, incluir_finca_id=True) for d in pendientes],
+        "fincas_sin_geometria": [pendiente(d) for d in fincas_pendientes],
         # Encuadre preferente sobre las parcelas: son el detalle que interesa.
         "bbox": bounds(geometrias_parcela) or bounds(geometrias_finca),
     }
