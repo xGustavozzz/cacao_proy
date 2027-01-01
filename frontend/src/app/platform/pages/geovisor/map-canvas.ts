@@ -296,7 +296,7 @@ export class MapCanvas {
   /** Color real de un token del sistema de diseño, resuelto por el navegador. */
   private color(token: string): string {
     const valor = getComputedStyle(document.documentElement).getPropertyValue(token).trim();
-    return valor || '#63746a';
+    return valor;
   }
 
   private grupo(nombre: string): Leaflet.LayerGroup | null {
