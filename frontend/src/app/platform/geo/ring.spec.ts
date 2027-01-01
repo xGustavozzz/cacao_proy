@@ -150,6 +150,17 @@ describe('Geometría a vértices editables', () => {
     if (!segunda.valido) return;
     expect(segunda.geometria).toEqual(primera.geometria);
   });
+
+  it('bloquea un polígono con huecos en vez de descartarlos en silencio', () => {
+    const conHueco = {
+      type: 'Polygon' as const,
+      coordinates: [
+        [...CUADRADO, A],
+        [A, B, C, A],
+      ],
+    };
+    expect(() => verticesDeGeometria(conHueco)).toThrow('huecos');
+  });
 });
 
 describe('Punto medio', () => {

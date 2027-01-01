@@ -25,6 +25,7 @@ export class App implements OnInit {
     void this.session.ensure();
   }
   protected async logout(): Promise<void> {
+    this.logoutError.set('');
     try {
       await this.session.logout();
       await this.router.navigate(['/']);

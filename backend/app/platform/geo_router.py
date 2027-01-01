@@ -34,6 +34,11 @@ PESO_MAXIMO = 3
 # aunque esté perdida.
 CORTES_NIVEL = ((0.10, "bajo"), (0.25, "medio"), (0.50, "alto"))
 
+# Un archivo puede traer hasta 200 geometrías válidas por separado; sin un
+# presupuesto global, validarlas una a una puede costar millones de puntos antes
+# de responder. Se cuenta antes de entrar al bucle y se corta en cuanto se supera.
+MAX_VERTICES_IMPORTACION = 10000
+
 NOTA_INCIDENCIA = (
     "Índice calculado sobre observaciones fotográficas clasificadas; es orientativo "
     "y requiere revisión humana. No es prevalencia de campo ni área afectada."
@@ -111,29 +116,39 @@ def territory(user=Depends(current_user), db=Depends(get_db)):
     # activa —`store.public()` hace `setdefault("activo", True)` y `security.parcel`
     # usa `get("activo", True)`—. Exigir que el campo exista dejaría fuera a las
     # parcelas más antiguas, que son justo las que nadie ha delimitado todavía.
+    filtro_sin_geometria = {"geometria": {"$exists": False}, "activo": {"$ne": False}}
+    campos_pendiente = {"codigo": 1, "nombre": 1, "ubicacion": 1, "finca_id": 1, "version": 1}
     pendientes = list(
-        db.parcelas.find(
-            {**scope(user), "geometria": {"$exists": False}, "activo": {"$ne": False}},
-            {"codigo": 1, "nombre": 1, "ubicacion": 1, "finca_id": 1, "version": 1},
-        ).limit(200)
+        db.parcelas.find({**scope(user), **filtro_sin_geometria}, campos_pendiente)
+        .sort("codigo")
+        .limit(200)
     )
+    fincas_pendientes = list(
+        db.fincas.find({**farm_scope(user), **filtro_sin_geometria}, campos_pendiente)
+        .sort("codigo")
+        .limit(200)
+    )
+
+    def pendiente(d, *, incluir_finca_id=False):
+        item = {
+            "id": str(d["_id"]),
+            "codigo": d.get("codigo"),
+            "nombre": d.get("nombre"),
+            "ubicacion": d.get("ubicacion", ""),
+            # Hace falta para delimitarla: sin la version el cliente tendria
+            # que adivinarla, y cualquier entidad ya editada daria un 409 en
+            # el primer intento de dibujo.
+            "version": d.get("version", 1),
+        }
+        if incluir_finca_id:
+            item["finca_id"] = str(d["finca_id"]) if d.get("finca_id") else None
+        return item
+
     return {
         "fincas": fincas,
         "parcelas": parcelas,
-        "sin_geometria": [
-            {
-                "id": str(d["_id"]),
-                "codigo": d.get("codigo"),
-                "nombre": d.get("nombre"),
-                "ubicacion": d.get("ubicacion", ""),
-                "finca_id": str(d["finca_id"]) if d.get("finca_id") else None,
-                # Hace falta para delimitarla: sin la versión el cliente tendría
-                # que adivinarla, y cualquier parcela ya editada daría un 409 en
-                # el primer intento de dibujo.
-                "version": d.get("version", 1),
-            }
-            for d in pendientes
-        ],
+        "sin_geometria": [pendiente(d, incluir_finca_id=True) for d in pendientes],
+        "fincas_sin_geometria": [pendiente(d) for d in fincas_pendientes],
         # Encuadre preferente sobre las parcelas: son el detalle que interesa.
         "bbox": bounds(geometrias_parcela) or bounds(geometrias_finca),
     }
@@ -151,6 +166,7 @@ def nivel(severidad):
 def derivar(conteos):
     """Métricas por parcela a partir de los conteos por categoría."""
     pendientes = conteos.get("pendiente", 0)
+    observaciones = sum(conteos.values())
     clasificadas = sum(total for clave, total in conteos.items() if clave in PESOS_SEVERIDAD)
     sintomaticas = sum(
         total for clave, total in conteos.items() if PESOS_SEVERIDAD.get(clave, 0) > 0
@@ -158,7 +174,7 @@ def derivar(conteos):
     if clasificadas == 0:
         # None, no 0: un cero se pintaría de verde "sano" y sería mentira.
         return {
-            "observaciones": pendientes,
+            "observaciones": observaciones,
             "clasificadas": 0,
             "pendientes": pendientes,
             "sintomaticas": 0,
@@ -170,7 +186,7 @@ def derivar(conteos):
     peso = sum(PESOS_SEVERIDAD[k] * conteos.get(k, 0) for k in PESOS_SEVERIDAD)
     severidad = round(peso / (clasificadas * PESO_MAXIMO), 4)
     return {
-        "observaciones": clasificadas + pendientes,
+        "observaciones": observaciones,
         "clasificadas": clasificadas,
         "pendientes": pendientes,
         "sintomaticas": sintomaticas,
@@ -235,7 +251,13 @@ def incidence(
 def preparar(body, *, allow_point):
     """Campos a escribir (o a borrar) para una geometría. Todo derivado en servidor."""
     if body.geometria is None:
-        return {}, {"geometria": "", "area_ha": "", "centroide": "", "geometria_origen": ""}
+        return {}, {
+            "geometria": "",
+            "area_ha": "",
+            "centroide": "",
+            "geometria_origen": "",
+            "geometria_actualizada_en": "",
+        }
     geometria = validate_geometry(body.geometria, allow_point=allow_point)
     return {
         "geometria": geometria,
@@ -289,6 +311,35 @@ def set_farm_geometry(
     return guardar(db, "fincas", previous, body, user, allow_point=True, entidad="finca")
 
 
+def contar_vertices(geometria, limite=MAX_VERTICES_IMPORTACION):
+    """Contar posiciones de coordenadas de un GeoJSON antes de validarlo.
+
+    Recorre Polygon, MultiPolygon y GeometryCollection sin suponer que la
+    entrada está bien formada: los errores de forma los explica después
+    `validate_geometry`. Iterativo y con corte temprano para no trabajar de más
+    con un archivo desproporcionado.
+    """
+    total = 0
+    pendientes = [geometria]
+    while pendientes:
+        item = pendientes.pop()
+        if isinstance(item, dict):
+            if item.get("type") == "GeometryCollection":
+                partes = item.get("geometries")
+                if isinstance(partes, (list, tuple)):
+                    pendientes.extend(partes)
+            else:
+                pendientes.append(item.get("coordinates"))
+        elif isinstance(item, (list, tuple)):
+            if item and isinstance(item[0], (int, float)):
+                total += 1
+                if total > limite:
+                    return total
+            else:
+                pendientes.extend(item)
+    return total
+
+
 @router.post("/geo/importaciones")
 def preview_import(
     body: GeometryPreview,
@@ -305,6 +356,16 @@ def preview_import(
     heurística por nombre o por cercanía acertaría a veces, y un emparejamiento
     equivocado asigna los síntomas de una parcela a otra. Lo empareja la persona.
     """
+    vertices = 0
+    for geometria in body.geometrias:
+        vertices += contar_vertices(geometria, limite=MAX_VERTICES_IMPORTACION - vertices)
+        if vertices > MAX_VERTICES_IMPORTACION:
+            raise HTTPException(
+                422,
+                "El archivo tiene demasiados vértices para importarlo de una vez. "
+                "Divide el archivo o simplifica los contornos "
+                f"(máximo {MAX_VERTICES_IMPORTACION} vértices).",
+            )
     resultados = []
     for indice, geometria in enumerate(body.geometrias):
         try:

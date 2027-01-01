@@ -1,5 +1,21 @@
 # Preparación de visión: estado comprobado
 
+## Actualización del 30 de diciembre de 2026
+
+La auditoría completa y el trabajo posterior están ejecutados y documentados en
+[vision/README.md](../vision/README.md) y
+[entrenamiento-moniliasis.md](entrenamiento-moniliasis.md): 1.950 fotografías
+auditadas, 2.028 anotaciones utilizables, manifiesto propio de grupos y splits
+70/15/15, 2.028 recortes y un baseline EfficientNet-B0 entrenado y evaluado. La
+tercera iteración (último bloque descongelado con aumento de datos) alcanzó
+~83,9% de accuracy a 98% de cobertura, pero dejó 4 de 72 falsos negativos
+`m1`→`h0` incluso al 95% de confianza.
+
+**Decisión vigente: el modelo no se integra en la aplicación.** La API sigue
+devolviendo `pendiente_modelo` por defecto y el checkpoint queda como evidencia
+de investigación reproducible. Las secciones fechadas de abajo conservan el
+estado de cada momento, no el actual.
+
 ## Actualización del 16 de noviembre de 2026
 
 Gustavo descargó el archivo oficial completo, que permanece excluido de Git en
@@ -15,11 +31,13 @@ la orientación EXIF antes de dibujar o recortar la imagen. El utilitario
 `vision/scripts/inspect_annotations.py` permite repetir esa revisión; no sustituye
 la auditoría completa ni prueba que todas las anotaciones sean correctas.
 
-**El clasificador sigue sin entrenarse.** La siguiente ejecución técnica es la
-auditoría completa. Antes de crear ejemplos de entrenamiento hay que revisar su
-informe, excluir o aclarar `m4`, congelar grupos/splits propios y confirmar el
-preprocesamiento EXIF a una escala más amplia. Los listados publicados no se usan
-como test independiente por la fuga ya confirmada.
+**Estado a esa fecha:** el clasificador aún no se había entrenado; la siguiente
+ejecución técnica era la auditoría completa, seguida de la exclusión o aclaración
+de `m4`, la congelación de grupos/splits propios y la confirmación del
+preprocesamiento EXIF a mayor escala. Ese trabajo se ejecutó después: ver la
+[actualización del 30 de diciembre](#actualización-del-30-de-diciembre-de-2026) y
+[vision/README.md](../vision/README.md). Los listados publicados no se usaron como
+test independiente por la fuga ya confirmada.
 
 **2 de noviembre de 2026**. Etapa B. Gustavo, con asistencia de Codex.
 Rama `codex/preparacion-clasificador`.
@@ -94,7 +112,10 @@ No se ejecutaron pruebas completas de Angular/API: no se modificó su comportami
 El [resumen JSON](../vision/reports/preparacion-2026-11-02.json) conserva evidencia
 y hashes sin imágenes. Los informes detallados están en `data/vision/`, fuera de Git.
 
-## Pendientes antes de entrenar
+## Pendientes antes de entrenar (estado del 2 de noviembre de 2026)
+
+Lista histórica; para el estado vigente y el orden actual del trabajo ver
+[vision/README.md](../vision/README.md).
 
 Falta auditar todos los píxeles extraídos; resolver `m4` y referencias
 repetidas; agrupar copias y capturas; comprobar COCO frente a EXIF a escala

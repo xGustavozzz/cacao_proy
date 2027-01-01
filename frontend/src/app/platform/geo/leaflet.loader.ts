@@ -16,7 +16,12 @@ export type LeafletModule = typeof Leaflet;
 let pendiente: Promise<LeafletModule> | null = null;
 
 export function cargarLeaflet(): Promise<LeafletModule> {
-  pendiente ??= import('leaflet');
+  pendiente ??= import('leaflet').then((modulo) => {
+    // Los bundlers tratan 'leaflet' como CommonJS: el namespace del
+    // import() expone la librería en `default`.
+    const moduloReal = (modulo as unknown as { default?: LeafletModule }).default ?? modulo;
+    return moduloReal;
+  });
   return pendiente;
 }
 

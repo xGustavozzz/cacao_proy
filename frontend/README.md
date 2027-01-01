@@ -1,59 +1,57 @@
-# Frontend
+# Frontend de Cacao Observa
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.27.
+Aplicación Angular 21 con la plataforma web (páginas públicas, acceso, panel,
+territorio, geovisor, usuarios, auditoría, seguimiento y observaciones) y el
+proyecto nativo Android generado con Capacitor. La instalación general y la
+ejecución del backend están en el [README de la raíz](../README.md).
 
-## Development server
+## Desarrollo local
 
-To start a local development server, run:
+Desde la raíz del repositorio, en PowerShell:
 
-```bash
-ng serve
+```powershell
+npm.cmd ci --prefix frontend
+npm.cmd start --prefix frontend
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+También se puede trabajar desde `frontend/` con `npm ci` y `npm start`. La
+interfaz queda en http://localhost:4200. `angular.json` usa
+[`proxy.conf.json`](proxy.conf.json) para redirigir `/api/**` a
+`http://127.0.0.1:8000` durante `ng serve`; el backend debe estar en marcha
+para las peticiones autenticadas y los recursos privados.
 
-## Code scaffolding
+## Pruebas y construcción
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+Desde `frontend/` (o con `--prefix frontend` desde la raíz):
 
-```bash
-ng generate component component-name
+```powershell
+npm test
+npm run build
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+`npm test` ejecuta `ng test` con Vitest; `npm run build` compila la aplicación
+y deja la salida en `dist/frontend/browser`, que es lo que consume Capacitor.
+Ambos comandos se comprueban en CI.
 
-```bash
-ng generate --help
+## Aplicación Android (Capacitor)
+
+```powershell
+npm run mobile:sync
+npm run mobile:open
 ```
 
-## Building
+`mobile:sync` ejecuta `ng build && cap sync android` para copiar la compilación
+web y sincronizar los plugins en [`android/`](android/); `mobile:open` abre el
+proyecto nativo en Android Studio.
 
-To build the project run:
+[`capacitor.config.ts`](capacitor.config.ts) define el identificador
+`ec.edu.utmach.cacaoobserva`, el nombre `Cacao Observa`, el directorio web
+`dist/frontend/browser`, el esquema `http` con `cleartext: true` para desarrollo
+local y `CapacitorCookies.enabled: true` para conservar la cookie de sesión
+`cacao_session` en el WebView. La URL del servidor se configura dentro de la
+app (`http://10.0.2.2:8000` en emulador, IP local del PC en un teléfono físico);
+no se guardan tokens ni contraseñas en `localStorage`.
 
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+La verificación en dispositivo físico sigue pendiente; el alcance y el guion
+están en [docs/version-movil-android.md](../docs/version-movil-android.md) y
+[specs/014-movil-android-capacitor/spec.md](../specs/014-movil-android-capacitor/spec.md).

@@ -124,6 +124,37 @@ Desde la raíz del repositorio en PowerShell:
 - **Respuesta `200 OK`:** Archivo binario con encabezado `image/jpeg` o `image/png`.
 - Requiere un archivo existente y vinculado a una observación: archivo no registrado, 404; base no disponible, 503.
 
+### F. Rutas del geovisor (`/geo/*`)
+
+Todas van bajo `/api`, exigen sesión (cookie `cacao_session`) y, en las escrituras, la cabecera `X-CSRF-Token`; los `PATCH` y el `POST` requieren rol `administrador`. El contrato completo —modelo de datos, lista blanca de propiedades, validaciones, códigos de error, concurrencia y auditoría— está en [`specs/015-geovisor/contrato-api.md`](../specs/015-geovisor/contrato-api.md), y el resumen de flujos en [`specs/015-geovisor/spec.md`](../specs/015-geovisor/spec.md).
+
+| Ruta | Uso |
+|---|---|
+| `GET /api/geo/territorio` | FeatureCollections de fincas y parcelas delimitadas, lista `sin_geometria` (hasta 200, con `version`) y `bbox` calculado en servidor en una sola petición. |
+| `GET /api/geo/incidencia?fecha_desde=&fecha_hasta=` | Conteos, `prevalencia`, `severidad`, `nivel`, `por_categoria`, `cortes` y `nota` por parcela, sin geometría. Por defecto últimos 30 días UTC; máximo 366 días (422 si el período es imposible). |
+| `PATCH /api/parcelas/{id}/geometria` | Escribe (`Polygon`/`MultiPolygon`) o borra (`"geometria": null`) el contorno de una parcela, con `version`, `origen` (`dibujo` \| `importacion`) y `area_ha`/`centroide` derivados en servidor. |
+| `PATCH /api/fincas/{id}/geometria` | Igual para una finca; admite además `Point` cuando solo se conoce la entrada. |
+| `POST /api/geo/importaciones?permitir_punto=false` | Previsualiza y valida de 1 a 200 geometrías (devuelve `total`, `validas` y `resultados` normalizados); **no escribe nada**. El guardado se hace después con los `PATCH` anteriores y emparejamiento manual. |
+
+Ejemplo en PowerShell con un administrador creado mediante `python -m scripts.bootstrap_platform` y la API en marcha:
+
+```powershell
+$base = 'http://127.0.0.1:8000/api'
+$login = Invoke-RestMethod -Method Post -Uri "$base/auth/login" -SessionVariable sesion `
+  -ContentType 'application/json' `
+  -Body '{"email":"admin@ejemplo.local","password":"contrasena-privada"}'
+$headers = @{ 'X-CSRF-Token' = $login.csrf_token }
+
+$territorio = Invoke-RestMethod -Uri "$base/geo/territorio" -WebSession $sesion
+$incidencia = Invoke-RestMethod -Uri "$base/geo/incidencia?fecha_desde=2026-12-01&fecha_hasta=2026-12-30" -WebSession $sesion
+$previsualizacion = Invoke-RestMethod -Method Post -Uri "$base/geo/importaciones" `
+  -WebSession $sesion -Headers $headers -ContentType 'application/json' `
+  -Body '{"geometrias":[{"type":"Polygon","coordinates":[[[-79.466,-1.0245],[-79.46,-1.0245],[-79.46,-1.016],[-79.466,-1.016],[-79.466,-1.0245]]]}]}'
+$previsualizacion | ConvertTo-Json -Depth 6
+```
+
+Para guardar uno de los contornos devueltos, enviar su `geometria` normalizada a `PATCH /api/parcelas/{id}/geometria` con `{"version": N, "geometria": <geometria>, "origen": "importacion"}`; `geometria: null` borra la geometría y sus campos derivados con `$unset`.
+
 ---
 
 ## 3. Estado de Integración con Gustavo (Visión)

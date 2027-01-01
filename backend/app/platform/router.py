@@ -215,7 +215,7 @@ def edit_farm(identifier: str, body: FarmEdit, user=Depends(administrator), db=D
 @router.post("/parcelas", status_code=201)
 def create_parcel(body: ParcelInput, user=Depends(administrator), db=Depends(get_db)):
     farm = find(db, "fincas", body.finca_id)
-    if not farm["activo"]:
+    if not farm.get("activo", True):
         raise HTTPException(409, "La finca está inactiva.")
     document = {
         **body.model_dump(exclude={"finca_id"}),

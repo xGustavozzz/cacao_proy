@@ -1,14 +1,14 @@
 # Cacao Observa
 
-Sistema de apoyo al registro, la revisión y el seguimiento visual de posibles síntomas de moniliasis en mazorcas de cacao, organizado por parcelas. Nació como práctica del primer parcial de Programación Móvil y evoluciona hacia un flujo web completo con usuarios, valoración humana, seguimiento y auditoría; después se preparará una primera aplicación Android conectada.
+Sistema de apoyo al registro, la revisión y el seguimiento visual de posibles síntomas de moniliasis en mazorcas de cacao, organizado por parcelas. Nació como práctica del primer parcial de Programación Móvil y hoy incluye una plataforma web con usuarios/roles, valoración humana, seguimiento, auditoría y geovisor, además de una primera aplicación Android conectada con Capacitor pendiente de verificación en dispositivo físico.
 
 ## Contexto compartido antes de contribuir
 
 Lee la [visión y el alcance del producto](docs/vision-y-alcance.md), la [hoja de ruta y el estado implementado](docs/hoja-ruta.md) y el [modelo de dominio propuesto](docs/modelo-dominio-propuesto.md). La [guía de documentación](docs/README.md) indica qué leer y cómo interpretar los documentos históricos.
 
-**Estado al 31 de octubre de 2026:** `main` permite registrar y consultar fotografías en parcelas demostrativas y preparar imágenes. El resultado sigue siendo `pendiente_modelo`: aún no hay clasificación agrícola, usuarios/roles, casos de seguimiento, revisiones humanas, dashboard, auditoría ni app móvil. La nueva landing está propuesta en el [PR #9](https://github.com/xGustavozzz/cacao_proy/pull/9); su integración se revisa por separado.
+**Estado al 30 de diciembre de 2026:** `main` incluye autenticación con roles y CSRF ([specs/008-acceso-gestion/spec.md](specs/008-acceso-gestion/spec.md)), la plataforma web con panel, usuarios, auditoría, seguimiento y geovisor ([frontend/src/app/app.routes.ts](frontend/src/app/app.routes.ts), [backend/app/platform/router.py](backend/app/platform/router.py), [backend/app/platform/geo_router.py](backend/app/platform/geo_router.py)), la landing y las páginas públicas, y el proyecto Android con Capacitor ([frontend/android/](frontend/android/), [specs/014-movil-android-capacitor/spec.md](specs/014-movil-android-capacitor/spec.md)). La clasificación automática **no está integrada**: la API devuelve `pendiente_modelo` por defecto y el baseline entrenado y evaluado no se activó por el riesgo de falsos negativos en síntomas tempranos ([vision/README.md](vision/README.md)).
 
-Las funciones futuras descritas son alcance por desarrollar, no capacidades ya disponibles. Las especificaciones del primer parcial conservan sus límites históricos. La API, las pruebas y los comandos de ejecución actuales se mantienen a continuación.
+Las partes que siguen abiertas se resumen en [Estado verificado (2026-12-30)](#estado-verificado-2026-12-30). Las especificaciones del primer parcial conservan sus límites históricos. La API, las pruebas y los comandos de ejecución actuales se mantienen a continuación.
 
 ## Tecnologías
 
@@ -23,8 +23,9 @@ El repositorio reúne ambas aplicaciones, con dependencias y ejecución independ
 ## Estructura
 
 ```text
-frontend/             Aplicación Angular
+frontend/             Aplicación Angular y proyecto Android (Capacitor)
 backend/              API FastAPI y pruebas
+vision/               Herramientas, auditoría y experimentos del clasificador
 specs/                Especificaciones y tareas
 docs/                 Decisiones y evidencias
 .github/workflows/    Automatización
@@ -86,7 +87,13 @@ La API puede arrancar sin MongoDB; la comprobación específica de la base devue
 .\.venv\Scripts\python.exe -m scripts.init_db
 ```
 
-La inicialización es idempotente. El formulario guarda observaciones reales en MongoDB y las fotografías originales en backend/storage/images, fuera de Git. Los escenarios agrícolas son simulados y el resultado permanece pendiente_modelo.
+La inicialización es idempotente, crea los índices de la plataforma y siembra tres parcelas demostrativas. Para crear el primer administrador (no hay cuenta ni contraseña predeterminada), ejecutar una sola vez desde `backend`:
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.bootstrap_platform
+```
+
+Pide correo, nombre y contraseña privada de al menos doce caracteres; las sesiones requieren ese acceso para usar los recursos privados. El formulario guarda observaciones reales en MongoDB y las fotografías originales en backend/storage/images, fuera de Git. Los escenarios agrícolas son simulados y, salvo configuración explícita de `VISION_MODEL_PATH`, el resultado permanece `pendiente_modelo`.
 
 Para que el geovisor tenga algo que dibujar, se puede delimitar las parcelas de demostración. Sin `--confirm` solo informa de lo que haría:
 
@@ -95,11 +102,11 @@ Para que el geovisor tenga algo que dibujar, se puede delimitar las parcelas de 
 .\.venv\Scripts\python.exe -m scripts.seed_geo_demo --confirm
 ```
 
-El script no crea parcelas: solo añade geometría a las que ya existen, pasando por el versionado y la auditoría igual que si alguien las hubiera dibujado a mano. Repetirlo no sobrescribe nada.
+El script no crea parcelas: solo añade geometría a las que ya existen, pasando por el versionado y la auditoría igual que si alguien las hubiera dibujado a mano. Repetirlo no pisa contornos dibujados a mano ni importados; solo actualiza los que puso la propia semilla.
 
 ## Geovisor
 
-`/geovisor` muestra fincas y parcelas sobre un mapa y colorea cada parcela según la severidad derivada de sus observaciones clasificadas. El contrato completo está en [`specs/015-geovisor/contrato-api.md`](specs/015-geovisor/contrato-api.md).
+`/geovisor` muestra fincas y parcelas sobre un mapa y colorea cada parcela según la severidad derivada de sus observaciones clasificadas. La especificación está en [`specs/015-geovisor/spec.md`](specs/015-geovisor/spec.md) y el contrato completo en [`specs/015-geovisor/contrato-api.md`](specs/015-geovisor/contrato-api.md).
 
 Dos cosas conviene saber antes de leer un color:
 
@@ -139,7 +146,7 @@ $env:MONGODB_INTEGRATION_TEST = '1'
 Remove-Item Env:MONGODB_INTEGRATION_TEST
 ```
 
-GitHub Actions prepara MongoDB y comprueba tanto su disponibilidad como el flujo de registro, persistencia, historial, detalle y fotografías con visión. La prueba del flujo usa una base temporal exclusiva, sin tocar cacao. El pipeline prueba y construye Angular y guarda su distribución; no despliega públicamente.
+GitHub Actions (`.github/workflows/ci.yml`) tiene tres trabajos: `vision-data` comprueba estilo/formato y ejecuta las pruebas de `vision/tests` sin descargar datos ni entrenar; `backend` ejecuta `ruff` y `pytest` con un servicio MongoDB 8.0 sobre la base temporal `cacao_test` (`MONGODB_INTEGRATION_TEST=1`), sin tocar `cacao`; `frontend` instala dependencias, ejecuta `npm test -- --watch=false`, construye Angular y guarda `dist/frontend/browser` como artefacto. El pipeline no compila el proyecto Android, no prueba en dispositivo ni despliega públicamente.
 
 ## Estado del primer avance
 
@@ -147,9 +154,22 @@ El avance de `chore/estructura-inicial` incluye las aplicaciones, las comprobaci
 
 El proyecto está publicado en [xGustavozzz/cacao_proy](https://github.com/xGustavozzz/cacao_proy). La base del [PR 1](https://github.com/xGustavozzz/cacao_proy/pull/1) ya está integrada; las comprobaciones se consultan en [GitHub Actions](https://github.com/xGustavozzz/cacao_proy/actions).
 
-El avance actual añade registro e historial de observaciones, detalle y preparación real de imágenes. Todavía no hay autenticación ni modelo agrícola entrenado. Consulta la [guía de visión](docs/vision-avance-inicial.md), la [guía de API](docs/backend-api-guide.md) y [las pantallas](docs/frontend-avance-inicial.md). El detalle de comprobaciones de visión está en [sus tareas](specs/003-preparacion-imagenes/tasks.md).
+Los avances posteriores añadieron autenticación/roles/CSRF, gestión de fincas y parcelas, casos y revisión humana, dashboard, auditoría, geovisor y el proyecto Android con Capacitor; la landing y las páginas públicas están integradas en `main`. El clasificador se entrenó y evaluó en `vision/`, pero no se integró en la aplicación ([decisión](docs/entrenamiento-moniliasis.md)), así que el flujo sigue devolviendo `pendiente_modelo` por defecto. Consulta la [guía de API](docs/backend-api-guide.md), la [guía de acceso](docs/acceso-y-gestion.md), el [contrato del geovisor](specs/015-geovisor/contrato-api.md), la [versión móvil](docs/version-movil-android.md) y la [guía de visión](vision/README.md). El detalle de comprobaciones de visión inicial está en [sus tareas](specs/003-preparacion-imagenes/tasks.md).
 
-Consulta [la especificación inicial](specs/001-inicializacion/spec.md), [el flujo de contribución](CONTRIBUTING.md) y [las decisiones de arquitectura](docs/arquitectura.md).
+## Estado verificado (2026-12-30)
+
+Cubierto por CI: estilo y pruebas de las herramientas de datos de `vision/` (sin descarga ni entrenamiento), `ruff` y `pytest` del backend contra MongoDB 8.0 en `cacao_test`, y pruebas y construcción de Angular con artefacto.
+
+Implementado en `main` y comprobado con pruebas unitarias/de contrato, sin verificación en dispositivo: sesión, roles y CSRF, panel, usuarios, auditoría, seguimiento y empaquetado Android con Capacitor. El geovisor está integrado y cubierto por CI: `pytest` del backend con MongoDB 8.0 en `cacao_test` (`MONGODB_INTEGRATION_TEST=1`) ejecuta sus pruebas unitarias y de integración, y `npm test -- --watch=false` ejecuta las del frontend. De él queda pendiente solo la verificación manual en MongoDB real de uso y en dispositivo Android.
+
+Queda pendiente:
+
+- **Verificación física en Android:** permisos de cámara, envío de imágenes, error de red y reintento en un teléfono real ([guion](docs/version-movil-android.md)), además del [guion manual del geovisor](docs/geovisor-prueba-manual.md) (dibujo con el dedo, giro de pantalla, modo avión, conflicto de versión, teclado/lector de pantalla e importación de un archivo real).
+- **Integración con MongoDB real de uso:** CI usa la base temporal `cacao_test` y el desarrollo local depende de Docker; falta acordar y comprobar una instancia compartida (con HTTPS, credenciales y respaldo) para el entorno operativo, donde comprobar también manualmente el geovisor con datos reales.
+- **Decisión sobre la sesión móvil:** confirmar en dispositivo que la cookie HttpOnly `cacao_session` y `X-CSRF-Token` funcionan de forma fiable en el WebView de Capacitor, o acordar otra estrategia antes de cerrar el contrato móvil.
+- **Revisión agronómica del clasificador:** el mejor baseline deja 4 de 72 falsos negativos `m1`→`h0` incluso al 95% de confianza; por eso sigue apagado ([detalle](docs/entrenamiento-moniliasis.md)).
+
+Consulta [la especificación inicial](specs/001-inicializacion/spec.md), [el índice de especificaciones](specs/README.md), [el flujo de contribución](CONTRIBUTING.md) y [las decisiones de arquitectura](docs/arquitectura.md).
 
 ## Evidencia del desarrollo
 

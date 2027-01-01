@@ -1,3 +1,8 @@
+/**
+ * Registro de observaciones. Mismos botones, campos, títulos y foco que
+ * `workspace.css` y el geovisor; aquí solo cambia la disposición del formulario.
+ */
+
 :host {
   display: block;
   color: var(--ink);
@@ -9,31 +14,33 @@
 
 .eyebrow {
   margin: 0;
-  color: var(--accent-quiet);
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-weight: 700;
-  letter-spacing: 0.16em;
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--accent-quiet);
 }
 
 h1 {
-  margin: 14px 0 16px;
+  margin: var(--space-5) 0;
   font-family: var(--font-serif);
-  font-size: clamp(30px, 5vw, 44px);
+  font-size: var(--text-h1);
   font-weight: 400;
-  letter-spacing: -0.02em;
+  letter-spacing: var(--tracking-display);
+  line-height: var(--leading-tight);
 }
 
 .intro {
   color: var(--muted);
-  line-height: 1.7;
+  line-height: var(--leading-body);
 }
 
 form {
   display: grid;
-  gap: 24px;
-  margin-top: 32px;
-  padding-top: 28px;
-  border-top: 1px solid var(--line);
+  gap: var(--space-6);
+  margin-top: var(--space-8);
+  padding-top: var(--space-6);
+  border-top: var(--border-hairline) solid var(--line);
   /* Evita que el ancho intrínseco de input[type=file] desborde en móvil. */
   min-width: 0;
 }
@@ -41,14 +48,14 @@ form {
 .campo {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-2);
   min-width: 0;
 }
 
 label {
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--forest-500);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: inherit;
 }
 
 input,
@@ -57,13 +64,13 @@ textarea {
   width: 100%;
   max-width: 100%;
   min-width: 0;
-  min-height: 44px;
-  padding: 10px 12px;
-  border: 1px solid var(--forest-200);
-  border-radius: 6px;
-  background: var(--surface);
+  min-height: var(--tap-target);
+  padding: 13px;
+  border: var(--border-hairline) solid var(--line-field);
+  border-radius: var(--radius-sharp);
+  background: var(--surface-field);
   font: inherit;
-  color: inherit;
+  color: var(--ink);
 }
 
 textarea {
@@ -73,50 +80,52 @@ textarea {
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-  outline: 3px solid var(--copper-600);
-  outline-offset: 2px;
+  outline: var(--border-accent) solid var(--focus);
+  outline-offset: 4px;
 }
 
 .ayuda {
   margin: 0;
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 .ayuda.excedido {
-  color: var(--danger);
+  color: var(--danger-ink);
   font-weight: 700;
 }
 
 .aviso-error {
   margin: 0;
-  color: var(--danger);
-  font-size: 14px;
+  color: var(--danger-ink);
+  font-size: var(--text-sm);
 }
 
 .aviso-error.caja {
-  padding: 16px;
-  border: 1px solid var(--danger-line-soft);
-  border-radius: 8px;
-  background: var(--paper-100);
+  padding: var(--space-4);
+  border: var(--border-hairline) solid var(--danger-line-soft);
+  border-left: var(--border-accent) solid var(--danger-line);
+  border-radius: var(--radius-sharp);
+  background: var(--danger-surface);
+  overflow-wrap: anywhere;
 }
 
 .vista-previa {
-  margin: 8px 0 0;
+  margin: var(--space-2) 0 0;
 }
 
 .vista-previa img {
   width: 100%;
   max-width: 320px;
   height: auto;
-  border-radius: 8px;
-  border: 1px solid var(--line);
+  border-radius: var(--radius-sharp);
+  border: var(--border-hairline) solid var(--line);
 }
 
 .vista-previa figcaption {
-  margin-top: 6px;
+  margin-top: var(--space-2);
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--text-sm);
   word-break: break-all;
 }
 
@@ -124,45 +133,55 @@ textarea:focus-visible {
 .acciones-camara {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--space-3);
   flex-wrap: wrap;
 }
 
 button,
 a.secundario {
-  min-height: 44px;
-  padding: 12px 20px;
-  border: 1px solid var(--forest-600);
-  border-radius: 6px;
-  background: var(--forest-600);
-  color: var(--surface);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--tap-target);
+  padding: 13px var(--space-5);
+  border: var(--border-hairline) solid var(--action-bg);
+  border-radius: var(--radius-sharp);
+  background: var(--action-bg);
+  color: var(--action-ink);
   font: inherit;
+  font-size: var(--text-sm);
   text-decoration: none;
   cursor: pointer;
+  transition: background var(--duration-fast) var(--ease-out);
 }
 
 button:hover:not(:disabled),
 a.secundario:hover {
-  background: var(--forest-800);
+  background: var(--action-bg-hover);
+  border-color: var(--action-bg-hover);
 }
 
 button:focus-visible,
 a.secundario:focus-visible {
-  outline: 3px solid var(--copper-600);
+  outline: var(--border-accent) solid var(--focus);
   outline-offset: 4px;
 }
 
 button:disabled {
-  opacity: 0.6;
-  cursor: wait;
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 button.secundario,
 a.secundario {
   background: transparent;
-  color: var(--forest-600);
+  color: var(--action-quiet-ink);
+  border-color: var(--action-quiet-line);
 }
 
-button.secundario:hover {
-  background: var(--surface-sunken);
+button.secundario:hover:not(:disabled),
+a.secundario:hover {
+  background: var(--surface-hover);
+  border-color: var(--line-strong);
 }

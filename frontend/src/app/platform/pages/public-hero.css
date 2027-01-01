@@ -63,7 +63,7 @@ em {
   font-weight: 600;
   color: inherit;
   text-decoration: none;
-  border-bottom: 1px solid #7c8d785e;
+  border-bottom: 1px solid var(--line-on-photo);
   padding: 14px 0;
 }
 .text-link span {
@@ -71,7 +71,7 @@ em {
   font-weight: 400;
 }
 .hero-copy .text-link {
-  border-color: #e2dcc252;
+  border-color: var(--accent-on-photo);
 }
 .hero-photo {
   margin: 0;
@@ -85,8 +85,8 @@ em {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(90deg, #112e2424, transparent 50%, #112e2420),
-    linear-gradient(0deg, #112e24b8, transparent 42%);
+    linear-gradient(90deg, var(--line-on-photo-mid), transparent 50%, var(--line-on-photo-soft)),
+    linear-gradient(0deg, var(--scrim-band), transparent 42%);
   pointer-events: none;
 }
 .hero-photo img {
@@ -125,7 +125,7 @@ em {
   color: var(--copper-300);
 }
 a:focus-visible {
-  outline: 3px solid var(--copper);
+  outline: var(--border-accent) solid var(--focus);
   outline-offset: 6px;
 }
 @media (max-width: 800px) {

@@ -147,7 +147,7 @@ export class DrawController {
   // ---------- Pintado ----------
 
   private color(token: string): string {
-    return getComputedStyle(document.documentElement).getPropertyValue(token).trim() || '#204e3a';
+    return getComputedStyle(document.documentElement).getPropertyValue(token).trim();
   }
 
   private aLatLng(posicion: GeoPosition): [number, number] {

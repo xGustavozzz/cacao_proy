@@ -13,7 +13,8 @@
  * es un error que se descubre mucho después, cuando ya se decidió algo con él.
  */
 
-import { Component, computed, inject, input, output, signal } from '@angular/core';
+import { Component, DestroyRef, computed, inject, input, output, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { concatMap, from, toArray } from 'rxjs';
 import { Geometry } from '../../geo/geo.models';
 import { GeoService } from '../../geo/geo.service';
@@ -43,13 +44,13 @@ export interface DestinoImportacion {
   template: `
     <p class="eyebrow">Importar</p>
     <p class="muted">
-      Sube un .kml de Google Earth o un .geojson. Se comprueba antes de guardar nada, y cada
-      contorno lo asignas tú a su parcela.
+      Sube un .kml de Google Earth o un .geojson. Si el archivo es .kmz, descomprímelo antes. Se
+      comprueba antes de guardar nada, y cada contorno lo asignas tú a su parcela.
     </p>
 
     <label class="archivo">
       <span>Archivo de contornos</span>
-      <input type="file" accept=".kml,.geojson,.json" (change)="elegirArchivo($event)" />
+      <input type="file" accept=".kml,.kmz,.geojson,.json" (change)="elegirArchivo($event)" />
     </label>
 
     @if (aviso()) {
@@ -175,6 +176,8 @@ export interface DestinoImportacion {
 })
 export class ImportPanel {
   private readonly geo = inject(GeoService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly limiteBytes = 2 * 1024 * 1024;
 
   readonly destinos = input.required<DestinoImportacion[]>();
   readonly importado = output<number>();
@@ -219,7 +222,16 @@ export class ImportPanel {
     const entrada = evento.target as HTMLInputElement;
     const archivo = entrada.files?.[0];
     if (!archivo) return;
+    if (this.ocupado()) {
+      entrada.value = '';
+      return;
+    }
     this.limpiar();
+    if (archivo.size > this.limiteBytes) {
+      this.aviso.set('El archivo supera el límite de 2 MiB. Divide el archivo o reduce su tamaño.');
+      entrada.value = '';
+      return;
+    }
     this.ocupado.set(true);
     try {
       const leidas = leerGeometrias(archivo.name, await archivo.text());
@@ -239,29 +251,38 @@ export class ImportPanel {
 
   /** El servidor dice qué es válido y cuánto mide. Aquí no se decide nada. */
   private previsualizar(leidas: { nombre: string; geometria: Geometry }[]): void {
-    this.geo.previsualizarImportacion(leidas.map((g) => g.geometria)).subscribe({
-      next: (respuesta) => {
-        this.ocupado.set(false);
-        this.candidatas.set(
-          respuesta.resultados.map((resultado, indice) => ({
-            nombre: leidas[indice]?.nombre ?? '',
-            // La geometría normalizada del servidor es la que conviene enviar.
-            geometria: resultado.geometria ?? leidas[indice].geometria,
-            valida: resultado.valida,
-            error: resultado.error,
-            areaHa: resultado.area_ha ?? null,
-            parcelaId: '',
-          })),
-        );
-        if (!respuesta.validas) {
-          this.aviso.set('Ningún contorno del archivo es utilizable. Revisa los motivos.');
-        }
-      },
-      error: () => {
-        this.ocupado.set(false);
-        this.aviso.set('No se pudo comprobar el archivo. Intenta de nuevo.');
-      },
-    });
+    this.geo
+      .previsualizarImportacion(leidas.map((g) => g.geometria))
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (respuesta) => {
+          this.ocupado.set(false);
+          this.candidatas.set(
+            respuesta.resultados.flatMap((resultado, indice) => {
+              const leida = leidas[indice];
+              if (!leida) return [];
+              return [
+                {
+                  nombre: leida.nombre,
+                  // La geometría normalizada del servidor es la que conviene enviar.
+                  geometria: resultado.geometria ?? leida.geometria,
+                  valida: resultado.valida,
+                  error: resultado.error,
+                  areaHa: resultado.area_ha ?? null,
+                  parcelaId: '',
+                },
+              ];
+            }),
+          );
+          if (!respuesta.validas) {
+            this.aviso.set('Ningún contorno del archivo es utilizable. Revisa los motivos.');
+          }
+        },
+        error: () => {
+          this.ocupado.set(false);
+          this.aviso.set('No se pudo comprobar el archivo. Intenta de nuevo.');
+        },
+      });
   }
 
   /**
@@ -290,6 +311,7 @@ export class ImportPanel {
           );
         }),
         toArray(),
+        takeUntilDestroyed(this.destroyRef),
       )
       .subscribe({
         next: (guardadas) => {

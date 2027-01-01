@@ -65,7 +65,7 @@ p {
   margin-top: -160px;
   transform: rotate(-4deg);
   overflow: hidden;
-  box-shadow: 0 16px 40px #0003;
+  box-shadow: 0 16px 40px var(--shadow-on-photo);
   border: 8px solid var(--paper-500);
 }
 .next-image img {
@@ -78,7 +78,7 @@ p {
   content: '';
   position: absolute;
   inset: 40% 0 0;
-  background: linear-gradient(transparent, #08291de6);
+  background: linear-gradient(transparent, var(--scrim-title));
 }
 .next-image > span {
   position: absolute;
@@ -147,6 +147,11 @@ a:focus-visible,
 button:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 5px;
+}
+/* La sección próxima tiene fondo oscuro: el cobre estándar no alcanza
+   contraste, así que se usa el tono pensado para fondo oscuro. */
+.next-step a:focus-visible {
+  outline-color: var(--focus-on-dark);
 }
 [data-reveal] {
   transition:

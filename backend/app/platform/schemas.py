@@ -87,7 +87,9 @@ class GeometryEdit(Input):
     """
 
     version: int = Field(ge=1)
-    geometria: dict | None = None
+    # Obligatorio a propósito: ausencia (422) no es lo mismo que `null`
+    # explícito, que el contrato autoriza como borrado desde el geovisor.
+    geometria: dict | None
     origen: Literal["dibujo", "importacion"] = "dibujo"
 
 

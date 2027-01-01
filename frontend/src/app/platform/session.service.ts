@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
 import { firstValueFrom, timeout } from 'rxjs';
 import { Session, User } from './models';
@@ -17,8 +17,13 @@ export class SessionService {
         this.apply(session);
         return session.usuario;
       })
-      .catch(() => {
-        this.expire();
+      .catch((error: unknown) => {
+        const status = error instanceof HttpErrorResponse ? error.status : undefined;
+        if (status === 401 || status === 403) {
+          this.expire();
+        } else {
+          this.pending = null;
+        }
         return null;
       }));
   }

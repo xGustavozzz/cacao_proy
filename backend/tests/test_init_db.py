@@ -1,5 +1,6 @@
 """Pruebas de la inicialización idempotente de la base de datos."""
 
+import logging
 from unittest.mock import MagicMock, patch
 
 from pymongo.errors import ServerSelectionTimeoutError
@@ -71,3 +72,24 @@ def test_init_db_failure_returns_false():
         exito = init_db(settings)
 
         assert exito is False
+
+
+def test_init_db_no_expone_credenciales_de_la_uri_en_logs(tmp_path, caplog):
+    settings = Settings(
+        mongodb_uri="mongodb://usuario:secreto-super@db.example.test:27017/cacao?authSource=admin",
+        mongodb_database="cacao_test",
+        storage_dir=tmp_path / "images",
+        _env_file=None,
+    )
+    with caplog.at_level(logging.INFO, logger="scripts.init_db"):
+        with patch("scripts.init_db.MongoClient") as mock_client:
+            mock_client.return_value.__enter__.side_effect = ServerSelectionTimeoutError(
+                "fallo mongodb://usuario:secreto-super@db.example.test:27017"
+            )
+
+            assert init_db(settings) is False
+
+    assert "secreto-super" not in caplog.text
+    assert "usuario" not in caplog.text
+    assert "db.example.test:27017" in caplog.text
+    assert "cacao_test" in caplog.text

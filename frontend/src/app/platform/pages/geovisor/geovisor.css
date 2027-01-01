@@ -56,6 +56,12 @@
   font-size: var(--text-sm);
   line-height: var(--leading-snug);
 }
+.geovisor .panel .seleccion .acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
 
 .geovisor .metrics .unidad {
   display: block;

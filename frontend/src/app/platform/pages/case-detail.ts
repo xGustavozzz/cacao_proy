@@ -41,10 +41,15 @@ export class CaseDetailPage extends ViewState {
   load(): void {
     this.run(
       forkJoin({
-        case: this.api.get<FollowupCase>('casos/' + this.id, { page: this.reviewPage }),
-        evidence: this.api.get<Page<Evidence>>('casos/' + this.id + '/observaciones', {
-          page: this.evidencePage,
+        case: this.api.get<FollowupCase>('casos/' + encodeURIComponent(this.id), {
+          page: this.reviewPage,
         }),
+        evidence: this.api.get<Page<Evidence>>(
+          'casos/' + encodeURIComponent(this.id) + '/observaciones',
+          {
+            page: this.evidencePage,
+          },
+        ),
       }),
       (result) => {
         this.data.set(result.case);
@@ -52,7 +57,7 @@ export class CaseDetailPage extends ViewState {
         this.evidenceTotal.set(result.evidence.total);
         if (!result.evidence.items.some((e) => e.id === this.observacion))
           this.observacion = result.evidence.items[0]?.id ?? '';
-        this.responsable = result.case.responsable_id ?? '';
+        if (!this.responsable) this.responsable = result.case.responsable_id ?? '';
         this.run(
           this.api.get<{ items: { id: string; nombre: string }[] }>('equipo', {
             parcela_id: result.case.parcela_id,
@@ -76,7 +81,7 @@ export class CaseDetailPage extends ViewState {
       return;
     }
     this.run(
-      this.api.post('casos/' + this.id + '/revisiones', {
+      this.api.post('casos/' + encodeURIComponent(this.id) + '/revisiones', {
         version: c.version,
         observacion_id: this.observacion,
         valoracion: this.valoracion,
@@ -97,7 +102,7 @@ export class CaseDetailPage extends ViewState {
   }
   reopen(): void {
     this.run(
-      this.api.post('casos/' + this.id + '/reabrir', {
+      this.api.post('casos/' + encodeURIComponent(this.id) + '/reabrir', {
         version: this.data()?.version,
         motivo: this.reapertura,
       }),
@@ -113,7 +118,7 @@ export class CaseDetailPage extends ViewState {
   }
   assign(): void {
     this.run(
-      this.api.patch('casos/' + this.id + '/responsable', {
+      this.api.patch('casos/' + encodeURIComponent(this.id) + '/responsable', {
         version: this.data()?.version,
         responsable_id: this.responsable,
       }),

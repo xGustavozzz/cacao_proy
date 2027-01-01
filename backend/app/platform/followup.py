@@ -377,6 +377,10 @@ def reopen(identifier: str, body: ReopenInput, user=Depends(current_user), db=De
 def assign(identifier: str, body: AssignInput, user=Depends(administrator), db=Depends(get_db)):
     document = get_case(db, identifier, user)
     plot = parcel(db, str(document["parcela_id"]), user)
+    if not plot.get("finca_id"):
+        raise HTTPException(
+            409, "La parcela histórica necesita una finca antes de asignar un responsable."
+        )
     responsible = technician(db, body.responsable_id, plot["finca_id"])
     return case_public(
         update(

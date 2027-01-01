@@ -46,9 +46,10 @@ import { LeafletModule, cargarLeaflet } from '../../geo/leaflet.loader';
 import { PolygonGeometry } from '../../geo/geo.models';
 import { DrawController, EstadoDibujo } from './draw-controller';
 
-/** Qué parcela se está delimitando, y con qué contorno de partida. */
+/** Qué entidad se está delimitando, en qué colección y con qué contorno de partida. */
 export interface SolicitudDibujo {
-  parcelaId: string;
+  id: string;
+  coleccion: 'parcelas' | 'fincas';
   geometria: PolygonGeometry | null;
 }
 
@@ -271,8 +272,9 @@ export class MapCanvas {
     // Reiniciar solo al cambiar de parcela. Sin esta guarda, cualquier otra
     // señal que haga correr el efecto volvería a cargar el contorno original y
     // borraría el trazado que la persona lleva hecho.
-    if (this.dibujando === solicitud.parcelaId) return;
-    this.dibujando = solicitud.parcelaId;
+    const clave = `${solicitud.coleccion}:${solicitud.id}`;
+    if (this.dibujando === clave) return;
+    this.dibujando = clave;
     this.dibujo.iniciar(solicitud.geometria);
   }
 
@@ -294,7 +296,7 @@ export class MapCanvas {
   /** Color real de un token del sistema de diseño, resuelto por el navegador. */
   private color(token: string): string {
     const valor = getComputedStyle(document.documentElement).getPropertyValue(token).trim();
-    return valor || '#63746a';
+    return valor;
   }
 
   private grupo(nombre: string): Leaflet.LayerGroup | null {

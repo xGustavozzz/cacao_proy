@@ -18,6 +18,7 @@ import { forkJoin, timeout } from 'rxjs';
 import { formatearHectareas } from '../../geo/area';
 import {
   BaseLayer,
+  FincaSinGeometria,
   GeoFeature,
   Incidencia,
   LayerFlags,
@@ -116,6 +117,41 @@ export class GeovisorPage extends ViewState {
   readonly delimitadas = computed(() => this.territorio()?.parcelas.features ?? []);
   readonly pendientes = computed(() => this.territorio()?.sin_geometria ?? []);
 
+  /**
+   * Fincas sin contorno dentro del FeatureCollection del territorio.
+   *
+   * Se conserva su versión porque el borrado y el dibujo pasan por el mismo
+   * bloqueo optimista que las parcelas.
+   */
+  readonly fincasPendientes = computed<FincaSinGeometria[]>(() => {
+    const t = this.territorio();
+    return t?.fincas_sin_geometria ?? [];
+  });
+
+  /** Solo un anillo simple se puede editar con el dibujador de vértices. */
+  esRedibujable(feature: GeoFeature): feature is GeoFeature & { geometry: PolygonGeometry } {
+    return feature.geometry.type === 'Polygon' && feature.geometry.coordinates.length === 1;
+  }
+
+  /**
+   * Mensaje para un contorno que el dibujador no puede rehacer: los polígonos
+   * con huecos o varias partes tienen su propio aviso; cualquier otro tipo
+   * (p. ej. un `Point`) no admite edición de vértice a vértice.
+   */
+  textoNoRedibujable(feature: GeoFeature): string {
+    const geometria = feature.geometry;
+    const huecosOVariasPartes =
+      geometria.type === 'MultiPolygon' ||
+      (geometria.type === 'Polygon' && geometria.coordinates.length > 1);
+    if (!huecosOVariasPartes) {
+      return 'Este tipo de contorno no admite edición de vértice a vértice.';
+    }
+    return (
+      'Este contorno tiene huecos o varias partes y no se puede editar vértice a vértice. ' +
+      'Para cambiarlo, impórtalo de nuevo desde un archivo o dibuja uno nuevo desde cero.'
+    );
+  }
+
   readonly hectareas = computed(() =>
     this.delimitadas().reduce((suma, f) => suma + (f.properties.area_ha ?? 0), 0),
   );
@@ -167,7 +203,7 @@ export class GeovisorPage extends ViewState {
     this.load();
   }
 
-  load(): void {
+  load(alTerminar?: () => void): void {
     this.run(
       forkJoin({
         territorio: this.geo.territorio(),
@@ -176,6 +212,7 @@ export class GeovisorPage extends ViewState {
       (datos) => {
         this.territorio.set(datos.territorio);
         this.incidencia.set(datos.incidencia);
+        alTerminar?.();
       },
     );
   }
@@ -220,36 +257,111 @@ export class GeovisorPage extends ViewState {
 
   /** Empieza a dibujar una parcela que todavía no tiene contorno. */
   delimitar(parcela: ParcelaSinGeometria): void {
-    this.empezar(parcela.id, parcela.codigo ?? '', parcela.version, null);
+    this.empezar(parcela.id, parcela.codigo ?? '', parcela.version, null, 'parcelas');
   }
 
-  /** Vuelve a dibujar una parcela ya delimitada, partiendo de su contorno. */
+  /** Empieza a dibujar una finca que todavía no tiene contorno. */
+  delimitarFinca(finca: FincaSinGeometria): void {
+    this.empezar(finca.id, finca.codigo ?? '', finca.version, null, 'fincas');
+  }
+
+  /**
+   * Vuelve a dibujar una geometría ya delimitada, partiendo de su contorno.
+   *
+   * El dibujador solo maneja un anillo: abrir un `Polygon` con huecos o un
+   * `MultiPolygon` y volver a guardarlo borraría las partes que no se mostraron.
+   * Se bloquea y se dice cómo rehacerlo sin perder datos.
+   */
   redibujar(feature: GeoFeature): void {
-    if (feature.geometry.type !== 'Polygon') return;
+    if (!this.esRedibujable(feature)) {
+      this.error.set(this.textoNoRedibujable(feature));
+      return;
+    }
     this.empezar(
       feature.properties.id,
       feature.properties.codigo ?? '',
       feature.properties.version,
       feature.geometry,
+      feature.properties.tipo === 'finca' ? 'fincas' : 'parcelas',
     );
   }
 
-  private empezar(id: string, codigo: string, version: number, geometria: PolygonGeometry | null) {
+  private empezar(
+    id: string,
+    codigo: string,
+    version: number,
+    geometria: PolygonGeometry | null,
+    coleccion: 'parcelas' | 'fincas',
+  ) {
     this.nombreDibujada.set(codigo);
     this.versionDibujada = version;
     this.error.set('');
     this.notice.set('');
-    this.solicitudDibujo.set({ parcelaId: id, geometria });
+    this.solicitudDibujo.set({ id, coleccion, geometria });
   }
 
   cambiarTrazado(estado: EstadoDibujo): void {
     this.trazado.set(estado);
+    // `DrawController` emite `inactivo` al pulsar Escape; sin esto el panel
+    // seguiría en modo dibujo aunque el mapa ya hubiera salido de él.
+    if (estado.modo === 'inactivo' && this.solicitudDibujo()) {
+      this.cancelarDibujo();
+    }
   }
 
   cancelarDibujo(): void {
     this.solicitudDibujo.set(null);
     this.trazado.set(null);
     this.nombreDibujada.set('');
+  }
+
+  /**
+   * Borra el contorno de una finca o parcela enviando `geometria: null` a su
+   * colección. El registro y sus observaciones quedan intactos; solo desaparece
+   * del mapa y vuelve a la lista de pendientes.
+   */
+  borrarContorno(feature: GeoFeature): void {
+    const coleccion = feature.properties.tipo === 'finca' ? 'fincas' : 'parcelas';
+    const codigo = feature.properties.codigo ?? '';
+    const etiqueta = `${codigo} · ${feature.properties.nombre ?? ''}`.trim();
+    if (
+      !window.confirm(
+        `¿Borrar el contorno de ${etiqueta}? El registro y sus observaciones se conservan.`,
+      )
+    ) {
+      return;
+    }
+    this.busy.set(true);
+    this.error.set('');
+    this.notice.set('');
+    this.geo
+      .guardar(coleccion, feature.properties.id, feature.properties.version, null)
+      .pipe(timeout(15000), takeUntilDestroyed(this.destruccion))
+      .subscribe({
+        next: () => {
+          this.busy.set(false);
+          this.seleccionada.set(null);
+          this.notice.set(`Contorno de ${etiqueta} borrado.`);
+          this.load();
+        },
+        error: (fallo: unknown) => {
+          this.busy.set(false);
+          const mensaje = mensajeDeError(fallo, 'No se pudo borrar el contorno.');
+          const conflicto =
+            typeof fallo === 'object' &&
+            fallo !== null &&
+            (fallo as { status?: number }).status === 409;
+          // Ante un 409 los datos locales ya no sirven: se recargan y el aviso
+          // se pone después, porque `load()` limpia `error` al empezar.
+          this.load(() =>
+            this.error.set(
+              conflicto
+                ? mensaje + ' Alguien cambió el registro; se recargaron los datos actuales.'
+                : mensaje,
+            ),
+          );
+        },
+      });
   }
 
   /**
@@ -270,7 +382,7 @@ export class GeovisorPage extends ViewState {
     this.busy.set(true);
     this.error.set('');
     this.geo
-      .guardar('parcelas', solicitud.parcelaId, this.versionDibujada, geometria)
+      .guardar(solicitud.coleccion, solicitud.id, this.versionDibujada, geometria)
       .pipe(timeout(15000), takeUntilDestroyed(this.destruccion))
       .subscribe({
         next: (guardada) => {
@@ -293,25 +405,36 @@ export class GeovisorPage extends ViewState {
             return;
           }
           this.error.set(mensaje + ' Tu trazado se conserva; vuelve a guardarlo.');
-          this.refrescarVersionYRecuperar(solicitud.parcelaId, enCurso);
+          this.refrescarVersionYRecuperar(solicitud.coleccion, solicitud.id, enCurso);
         },
       });
   }
 
   /** Tras un conflicto: versión nueva del servidor, trazado intacto del usuario. */
-  private refrescarVersionYRecuperar(parcelaId: string, vertices: [number, number][]): void {
+  private refrescarVersionYRecuperar(
+    coleccion: 'parcelas' | 'fincas',
+    id: string,
+    vertices: [number, number][],
+  ): void {
     this.geo
       .territorio()
       .pipe(timeout(15000), takeUntilDestroyed(this.destruccion))
       .subscribe({
         next: (territorio) => {
           this.territorio.set(territorio);
-          // La parcela puede estar en cualquiera de las dos listas: si todavía
+          // La entidad puede estar en cualquiera de las dos listas: si todavía
           // no tiene contorno no aparece entre las dibujadas, y buscarla solo
           // ahí dejaría la versión vieja y el reintento fallaría igual.
-          const version =
-            territorio.parcelas.features.find((f) => f.properties.id === parcelaId)?.properties
-              .version ?? territorio.sin_geometria.find((p) => p.id === parcelaId)?.version;
+          let version: number | undefined;
+          if (coleccion === 'fincas') {
+            version =
+              territorio.fincas.features.find((f) => f.properties.id === id)?.properties.version ??
+              territorio.fincas_sin_geometria.find((f) => f.id === id)?.version;
+          } else {
+            version =
+              territorio.parcelas.features.find((f) => f.properties.id === id)?.properties.version ??
+              territorio.sin_geometria.find((p) => p.id === id)?.version;
+          }
           if (version) this.versionDibujada = version;
           this.mapa()?.recuperarTrazado(vertices);
         },
@@ -352,3 +475,4 @@ function guardarCapas(capas: LayerFlags): void {
     // Sin persistencia el geovisor funciona igual; no hay nada que avisar.
   }
 }
+
