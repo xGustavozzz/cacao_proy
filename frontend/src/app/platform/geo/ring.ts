@@ -112,8 +112,15 @@ export function anilloAGeometria(vertices: GeoPosition[]): EstadoAnillo {
   };
 }
 
-/** Vértices editables de un `Polygon`: su contorno, sin el punto de cierre. */
+/**
+ * Vértices editables de un `Polygon` de un solo anillo: su contorno, sin el
+ * punto de cierre. Un polígono con huecos se bloquea en vez de descartar en
+ * silencio los anillos interiores al abrirlo para editarlo.
+ */
 export function verticesDeGeometria(geometria: PolygonGeometry): GeoPosition[] {
+  if (geometria.coordinates.length > 1) {
+    throw new Error('Un polígono con huecos no se puede editar como un anillo simple.');
+  }
   const anillo = geometria.coordinates[0] ?? [];
   if (anillo.length > 1 && mismaPosicion(anillo[0], anillo[anillo.length - 1])) {
     return anillo.slice(0, -1).map((p) => [p[0], p[1]] as GeoPosition);
