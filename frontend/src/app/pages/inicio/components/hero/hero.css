@@ -28,8 +28,8 @@ img {
 .shade {
   z-index: -1;
   background:
-    linear-gradient(90deg, #09251ae6 0%, #102c22b3 35%, #102c2210 75%),
-    linear-gradient(0deg, #0b271ee6, transparent 40%);
+    linear-gradient(90deg, var(--scrim-cover) 0%, var(--scrim-strong) 35%, var(--scrim-edge) 75%),
+    linear-gradient(0deg, var(--scrim-deep), transparent 40%);
 }
 .hero-copy {
   padding: clamp(80px, 10vh, 140px) clamp(24px, 7vw, 110px) 140px;
@@ -102,7 +102,7 @@ a {
   padding-inline: 0;
   gap: 16px;
   color: var(--danger-surface);
-  border-bottom: 1px solid #f3ead750;
+  border-bottom: 1px solid var(--line-paper-on-photo);
 }
 a:focus-visible {
   outline: 3px solid var(--focus-on-dark);
@@ -116,7 +116,7 @@ a:focus-visible {
   justify-content: space-between;
   gap: 18px;
   padding-top: 20px;
-  border-top: 1px solid #f3ead740;
+  border-top: 1px solid var(--line-paper-on-photo-soft);
   font-size: 9px;
   letter-spacing: 0.13em;
 }
@@ -181,7 +181,7 @@ a:focus-visible {
   }
   .shade {
     background:
-      linear-gradient(90deg, #09251ae6, #102c2270), linear-gradient(0deg, var(--forest-900), transparent 70%);
+      linear-gradient(90deg, var(--scrim-cover), var(--scrim-mid)), linear-gradient(0deg, var(--forest-900), transparent 70%);
   }
   .hero-bottom {
     font-size: 8px;
