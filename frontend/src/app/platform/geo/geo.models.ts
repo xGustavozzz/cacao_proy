@@ -63,6 +63,15 @@ export interface ParcelaSinGeometria {
   version: number;
 }
 
+/** Finca sin contorno: las fincas no tienen `finca_id`. */
+export interface FincaSinGeometria {
+  id: string;
+  codigo: string | null;
+  nombre: string | null;
+  ubicacion: string;
+  version: number;
+}
+
 /** `[oeste, sur, este, norte]`, calculado en servidor. */
 export type BoundingBox = [number, number, number, number];
 
@@ -70,10 +79,15 @@ export interface Territorio {
   fincas: GeoFeatureCollection;
   parcelas: GeoFeatureCollection;
   sin_geometria: ParcelaSinGeometria[];
+  /** Fincas registradas sin contorno; el backend siempre las incluye. */
+  fincas_sin_geometria: FincaSinGeometria[];
   bbox: BoundingBox | null;
 }
 
 export type NivelIncidencia = 'bajo' | 'medio' | 'alto' | 'critico';
+
+/** El servidor devuelve un corte por debajo de cada nivel salvo `critico` (franja abierta). */
+export type CorteIncidencia = Exclude<NivelIncidencia, 'critico'>;
 
 export interface IncidenciaParcela {
   parcela_id: string;
@@ -92,7 +106,7 @@ export interface IncidenciaParcela {
 export interface Incidencia {
   periodo: { desde: string; hasta: string; zona: string };
   parcelas: IncidenciaParcela[];
-  cortes: Record<NivelIncidencia, number>;
+  cortes: Record<CorteIncidencia, number>;
   nota: string;
 }
 

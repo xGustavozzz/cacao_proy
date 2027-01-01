@@ -41,7 +41,7 @@
     </article>
     <article>
       <small>Pendientes de delimitar</small
-      ><strong class="metric">{{ pendientes().length }}</strong>
+      ><strong class="metric">{{ pendientes().length + fincasPendientes().length }}</strong>
     </article>
   </div>
 
@@ -114,40 +114,68 @@
           @if (feature.properties.ubicacion) {
             <p class="muted">{{ feature.properties.ubicacion }}</p>
           }
-          @if (puedeDelimitar() && feature.geometry.type === 'Polygon') {
-            <button type="button" class="secondary" (click)="redibujar(feature)">
-              Rehacer el contorno
-            </button>
+          @if (puedeDelimitar() && !solicitudDibujo()) {
+            <div class="acciones">
+              @if (esRedibujable(feature)) {
+                <button type="button" class="secondary" (click)="redibujar(feature)">
+                  Rehacer el contorno
+                </button>
+              } @else {
+                <p class="muted">{{ textoNoRedibujable(feature) }}</p>
+              }
+              <button type="button" class="secondary" (click)="borrarContorno(feature)">
+                Borrar contorno
+              </button>
+            </div>
           }
         </div>
       }
     </aside>
   </div>
 
-  @if (pendientes().length) {
+  @if (pendientes().length || fincasPendientes().length) {
     <section class="sin-delimitar" aria-labelledby="pendientes-titulo">
       <h2 id="pendientes-titulo">Todavía sin delimitar</h2>
       <p class="muted">
-        Estas parcelas existen en el sistema pero no tienen contorno, así que no pueden aparecer en
-        el mapa. No se dibujan en una posición aproximada: un polígono inventado sería peor que una
-        ausencia visible.
+        Estas fincas y parcelas existen en el sistema pero no tienen contorno, así que no pueden
+        aparecer en el mapa. No se dibujan en una posición aproximada: un polígono inventado sería
+        peor que una ausencia visible.
         @if (puedeDelimitar()) {
           Toca una para dibujarla sobre el mapa.
         }
       </p>
-      <p class="chips">
-        @for (parcela of pendientes(); track parcela.id) {
-          @if (puedeDelimitar()) {
-            <button type="button" class="tag accionable" (click)="delimitar(parcela)">
-              {{ parcela.codigo }} · {{ parcela.nombre }}
-              <span aria-hidden="true">+</span>
-              <span class="visualmente-oculto">Delimitar en el mapa</span>
-            </button>
-          } @else {
-            <span class="tag">{{ parcela.codigo }} · {{ parcela.nombre }}</span>
+      @if (fincasPendientes().length) {
+        <h3>Fincas</h3>
+        <p class="chips">
+          @for (finca of fincasPendientes(); track finca.id) {
+            @if (puedeDelimitar()) {
+              <button type="button" class="tag accionable" (click)="delimitarFinca(finca)">
+                {{ finca.codigo }} · {{ finca.nombre }}
+                <span aria-hidden="true">+</span>
+                <span class="visualmente-oculto">Delimitar finca en el mapa</span>
+              </button>
+            } @else {
+              <span class="tag">{{ finca.codigo }} · {{ finca.nombre }}</span>
+            }
           }
-        }
-      </p>
+        </p>
+      }
+      @if (pendientes().length) {
+        <h3>Parcelas</h3>
+        <p class="chips">
+          @for (parcela of pendientes(); track parcela.id) {
+            @if (puedeDelimitar()) {
+              <button type="button" class="tag accionable" (click)="delimitar(parcela)">
+                {{ parcela.codigo }} · {{ parcela.nombre }}
+                <span aria-hidden="true">+</span>
+                <span class="visualmente-oculto">Delimitar en el mapa</span>
+              </button>
+            } @else {
+              <span class="tag">{{ parcela.codigo }} · {{ parcela.nombre }}</span>
+            }
+          }
+        </p>
+      }
     </section>
   }
 
@@ -190,7 +218,7 @@
     </section>
   }
 
-  @if (!busy() && !delimitadas().length && !pendientes().length) {
+  @if (!busy() && !delimitadas().length && !pendientes().length && !fincasPendientes().length) {
     <p class="empty">
       No hay parcelas en tu alcance todavía. Crea una en
       <a routerLink="/parcelas">Parcelas</a> y después delimítala.
