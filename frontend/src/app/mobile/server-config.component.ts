@@ -56,36 +56,42 @@ import { mensajeDeError } from '../utils/errores-api';
     `
       .server-config {
         display: grid;
-        gap: 12px;
-        padding: 16px;
-        border: 1px solid var(--line);
-        background: var(--paper-100);
+        gap: var(--space-3);
+        padding: var(--space-4);
+        border: var(--border-hairline) solid var(--line);
+        border-radius: var(--radius-sharp);
+        background: var(--surface);
       }
       .server-config__campo {
         display: grid;
-        gap: 6px;
-        font-size: 14px;
+        gap: var(--space-2);
+        font-size: var(--text-sm);
+        font-weight: 600;
       }
       .server-config__campo input {
-        min-height: 44px;
-        padding: 10px 12px;
-        border: 1px solid #b9b09f;
+        width: 100%;
+        min-height: var(--tap-target);
+        padding: 13px;
+        border: var(--border-hairline) solid var(--line-field);
+        border-radius: var(--radius-sharp);
+        background: var(--surface-field);
+        font: inherit;
+        color: var(--ink);
+      }
+      .server-config__campo input:focus-visible {
+        outline: var(--border-accent) solid var(--focus);
+        outline-offset: 4px;
       }
       .server-config__acciones {
         display: flex;
         flex-wrap: wrap;
-        gap: 8px;
-      }
-      .server-config__acciones button {
-        min-height: 44px;
-        padding: 10px 14px;
-        cursor: pointer;
+        gap: var(--space-2);
       }
       .server-config__prueba--ok {
-        color: var(--forest-600);
+        color: var(--success-ink);
       }
       .server-config__prueba--error {
-        color: var(--danger);
+        color: var(--danger-ink);
       }
     `,
   ],

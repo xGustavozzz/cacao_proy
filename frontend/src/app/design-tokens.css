@@ -135,6 +135,35 @@
      estándar no alcanza contraste suficiente contra el bosque profundo. */
   --focus-on-dark: #f1c38d;
 
+  /* Líneas y veladuras sobre el bosque de la cabecera y la portada: el mismo
+     lenguaje de papel sobre madera, sin literales de color en los componentes. */
+  --line-on-dark: #ffffff24;
+  --line-on-dark-soft: #e8e5cf99;
+  --wash-on-dark: #ffffff0c;
+  --scrim-login: #0a271df5;
+
+  /* Veladuras y filetes sobre fotografía (portada, historia y guía): siempre
+     derivados del bosque, el papel y la tinta, con alfa para dejar ver la foto. */
+  --scrim-cover: #09251ae6;
+  --scrim-deep: #0b271ee6;
+  --scrim-title: #08291de6;
+  --scrim-story: #09241acc;
+  --scrim-guide: #112e24df;
+  --scrim-band: #112e24b8;
+  --scrim-mid: #102c2270;
+  --scrim-strong: #102c22b3;
+  --scrim-edge: #102c2210;
+  --shadow-on-photo: #0003;
+  --line-on-photo: #7c8d785e;
+  --line-on-photo-soft: #112e2420;
+  --line-on-photo-mid: #112e2424;
+  --line-paper-on-photo: #f3ead750;
+  --line-paper-on-photo-soft: #f3ead740;
+  --line-white-on-photo: #ffffffa6;
+  --wash-white-soft: #ffffff80;
+  --wash-white-faint: #ffffff40;
+  --accent-on-photo: #e2dcc252;
+
   /* ===================================================================
      TIPOGRAFÍA
      =================================================================== */

@@ -27,7 +27,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(0deg, #0a271df5, transparent 95%);
+  background: linear-gradient(0deg, var(--scrim-login), transparent 95%);
 }
 .image-copy {
   position: absolute;
@@ -43,9 +43,7 @@
   margin-bottom: 26px;
 }
 .image-copy h2 {
-  font:
-    400 clamp(2.8rem, 4.4vw, 5rem)/1.04 Georgia,
-    serif;
+  font: 400 clamp(2.8rem, 4.4vw, 5rem)/1.04 var(--font-serif);
   letter-spacing: -0.05em;
   margin: 0 0 28px;
 }
@@ -96,10 +94,15 @@
   margin: 22px 0 10px;
 }
 .access-form input {
-  border-radius: 0;
-  background: var(--surface);
+  border-radius: var(--radius-sharp);
+  background: var(--surface-field);
   padding: 15px;
   min-height: 52px;
+}
+.access-form input:focus-visible,
+.access-form button:focus-visible {
+  outline: var(--border-accent) solid var(--focus);
+  outline-offset: 4px;
 }
 .access-form input::placeholder {
   color: var(--forest-300);
@@ -118,7 +121,7 @@
   bottom: 2px;
   background: transparent;
   border: 0;
-  border-radius: 0;
+  border-radius: var(--radius-sharp);
   color: var(--forest-500);
   padding: 8px 14px;
   font-size: 11px;
@@ -127,19 +130,22 @@
 .access-form .submit-access {
   width: 100%;
   justify-content: space-between;
-  border-radius: 0;
-  background: var(--forest-800);
+  border-radius: var(--radius-sharp);
+  background: var(--action-bg);
   padding: 17px 22px;
   margin-top: 26px;
-  font-size: 13px;
+  font-size: var(--text-sm);
+}
+.access-form .submit-access:hover:not(:disabled) {
+  background: var(--action-bg-hover);
 }
 .submit-access span {
   font-size: 23px;
 }
 .access-help {
-  border-top: 1px solid var(--line);
-  padding-top: 24px;
-  margin-top: 32px;
+  border-top: var(--border-hairline) solid var(--line);
+  padding-top: var(--space-6);
+  margin-top: var(--space-8);
 }
 .access-help > span {
   font-size: 12px;
