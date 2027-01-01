@@ -44,13 +44,13 @@ export interface DestinoImportacion {
   template: `
     <p class="eyebrow">Importar</p>
     <p class="muted">
-      Sube un .kml de Google Earth o un .geojson. Se comprueba antes de guardar nada, y cada
-      contorno lo asignas tú a su parcela.
+      Sube un .kml de Google Earth o un .geojson. Si el archivo es .kmz, descomprímelo antes. Se
+      comprueba antes de guardar nada, y cada contorno lo asignas tú a su parcela.
     </p>
 
     <label class="archivo">
       <span>Archivo de contornos</span>
-      <input type="file" accept=".kml,.geojson,.json" (change)="elegirArchivo($event)" />
+      <input type="file" accept=".kml,.kmz,.geojson,.json" (change)="elegirArchivo($event)" />
     </label>
 
     @if (aviso()) {
